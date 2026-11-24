@@ -23,6 +23,8 @@ def render_and_encode():
     scene.display.shading.light = 'STUDIO'
     scene.display.shading.color_type = 'TEXTURE'
     scene.display.shading.show_shadows = True
+    scene.display.shading.background_type = 'VIEWPORT'
+    scene.display.shading.background_color = (0.05, 0.08, 0.16)
 
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = os.path.join(frames_dir, "frame_")

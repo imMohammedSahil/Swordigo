@@ -111,6 +111,8 @@ def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
     if abs_path in ASSET_CACHE:
         template_root, template_children = ASSET_CACHE[abs_path]
         new_root = template_root.copy()
+        if new_root.animation_data:
+            new_root.animation_data_clear()
         new_root.name = name
         new_root.location = loc
         new_root.rotation_euler = rot
@@ -118,6 +120,8 @@ def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
         col.objects.link(new_root)
         for c in template_children:
             new_c = c.copy()
+            if new_c.animation_data:
+                new_c.animation_data_clear()
             new_c.parent = new_root
             col.objects.link(new_c)
         return new_root
@@ -155,13 +159,53 @@ def build_scene():
     moon.rotation_euler = (math.radians(50), math.radians(20), math.radians(-45))
     bpy.context.collection.objects.link(moon)
 
+    # Atmospheric Town Lighting (Warm Torches & Lanterns)
+    def add_torch(name, loc, color=(1.0, 0.65, 0.25), energy=60.0):
+        t_data = bpy.data.lights.new(name=name, type='POINT')
+        t_data.energy = energy
+        t_data.color = color
+        t_data.shadow_soft_size = 0.5
+        t_obj = bpy.data.objects.new(name, t_data)
+        t_obj.location = loc
+        bpy.context.collection.objects.link(t_obj)
+        return t_obj
+
+    # Strategic warm lantern & torch glows across the street
+    add_torch("Torch_Cover1", (-2.2, 2.5, 2.2), energy=85.0)
+    add_torch("Torch_Cover2", (2.2, 8.2, 2.2), energy=85.0)
+    add_torch("Torch_AlleyMarket", (-12.0, 13.0, 2.8), color=(1.0, 0.55, 0.2), energy=75.0)
+    add_torch("Torch_AlleyTavern", (-16.0, 19.0, 2.8), color=(1.0, 0.7, 0.3), energy=75.0)
+    add_torch("Torch_Gate_L", (-4.5, 27.0, 3.5), energy=95.0)
+    add_torch("Torch_Gate_R", (4.5, 27.0, 3.5), energy=95.0)
+    add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=65.0)
+    add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=65.0)
+
     # Ground Cobblestone
-    bpy.ops.mesh.primitive_plane_add(size=80, location=(-5, 15, 0))
+    bpy.ops.mesh.primitive_plane_add(size=90, location=(-5, 15, 0))
     ground = bpy.context.active_object
     ground.name = "Street_Cobblestone"
     mat = bpy.data.materials.new("Ground_Mat")
-    mat.use_nodes = True
+    mat.diffuse_color = (0.18, 0.20, 0.22, 1.0)
     ground.data.materials.append(mat)
+
+    # Atmospheric Midnight Sky Backdrop
+    if bpy.context.scene.world:
+        bpy.context.scene.world.color = (0.04, 0.07, 0.14)
+    bpy.ops.mesh.primitive_plane_add(size=160, location=(0, 68, 26))
+    sky_backdrop = bpy.context.active_object
+    sky_backdrop.name = "Sky_Backdrop"
+    sky_backdrop.rotation_euler = (math.radians(90), 0, 0)
+    sky_mat = bpy.data.materials.new("Sky_Mat")
+    sky_mat.diffuse_color = (0.05, 0.08, 0.16, 1.0)
+    sky_backdrop.data.materials.append(sky_mat)
+
+    # Stylized Glowing 3D Moon
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=2.0, location=(3.2, 44.0, 10.8))
+    moon_sphere = bpy.context.active_object
+    moon_sphere.name = "Moon_Sphere"
+    moon_mat = bpy.data.materials.new("Moon_Mat")
+    moon_mat.diffuse_color = (1.0, 0.98, 0.82, 1.0)
+    moon_sphere.data.materials.append(moon_mat)
 
     # =========================================================================
     # ASSET PATH DEFINITIONS
@@ -227,6 +271,9 @@ def build_scene():
     mountain_b = os.path.join(nature, "mountain_B_grass_trees.fbx")
     hills = os.path.join(nature, "hills_A_trees.fbx")
     hills_b = os.path.join(nature, "hills_B_trees.fbx")
+    cloud_big = os.path.join(env, "decoration", "nature", "cloud_big.fbx")
+    cloud_small = os.path.join(env, "decoration", "nature", "cloud_small.fbx")
+    proj_catapult = os.path.join(env, "buildings", "neutral", "projectile_catapult.fbx")
 
     # =========================================================================
     # 1. ARCHITECTURE & TOWN BUILDINGS
@@ -512,9 +559,12 @@ def build_scene():
     import_prop(flag_r, "GateFlag_TopR", (2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
 
     # North Main Exit Gate (Colossal Stone Archway at Y=28)
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(-6.5, 28, 6.0), scale=(2.5, 2.5, 12.0))
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(6.5, 28, 6.0), scale=(2.5, 2.5, 12.0))
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 28, 12.0), scale=(16.0, 3.0, 2.0))
+    gate_mat = bpy.data.materials.new("Gate_Stone_Mat")
+    gate_mat.diffuse_color = (0.28, 0.30, 0.33, 1.0)
+    for p_loc, p_scale in [((-6.5, 28, 6.0), (2.5, 2.5, 12.0)), ((6.5, 28, 6.0), (2.5, 2.5, 12.0)), ((0, 28, 12.0), (16.0, 3.0, 2.0))]:
+        bpy.ops.mesh.primitive_cube_add(size=1, location=p_loc, scale=p_scale)
+        p_obj = bpy.context.active_object
+        p_obj.data.materials.append(gate_mat)
 
     # =========================================================================
     # 11. ZONE: NATURE, TREES & BACKGROUND WILDERNESS
@@ -546,6 +596,57 @@ def build_scene():
     import_prop(tree_a, "Tree_GateNorth1", (-5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
     import_prop(tree_b, "Tree_GateNorth2", (5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
     import_prop(tree_a, "Tree_GateNorth3", (0.0, 39.0, 0), scale=(6.5, 6.5, 6.5))
+
+    # =========================================================================
+    # 11B. ZONE: ATMOSPHERIC 3D CLOUDS & SKY DYNAMICS
+    # =========================================================================
+    clouds = [
+        # Inside the archway portal & framing castle and moon
+        (cloud_big, "Cloud_Gate_CenterL", (-1.8, 38.0, 9.0), (3.6, 3.6, 2.8), -3.0),
+        (cloud_small, "Cloud_Gate_CenterR", (2.0, 39.0, 9.2), (3.4, 3.4, 2.6), -2.5),
+        (cloud_big, "Cloud_Castle_Top", (0.0, 43.0, 11.5), (4.2, 4.2, 3.2), -3.5),
+        (cloud_small, "Cloud_Gate_FarL", (-4.2, 36.0, 8.5), (3.2, 3.2, 2.5), -3.0),
+        (cloud_small, "Cloud_Gate_FarR", (4.2, 36.0, 8.5), (3.2, 3.2, 2.5), -3.0),
+        # Rooftop clouds framing street & towers
+        (cloud_big, "Cloud_Roof_L1", (-9.5, 2.0, 10.5), (3.8, 3.8, 3.0), -3.0),
+        (cloud_small, "Cloud_Roof_L2", (-10.5, 14.0, 11.0), (3.5, 3.5, 2.8), -3.0),
+        (cloud_big, "Cloud_Roof_R1", (9.5, 2.0, 10.5), (3.8, 3.8, 3.0), -3.0),
+        (cloud_small, "Cloud_Roof_R2", (10.5, 14.0, 11.0), (3.5, 3.5, 2.8), -3.0),
+        # Side alley clouds
+        (cloud_big, "Cloud_Alley1", (-16.0, 15.5, 10.5), (4.5, 4.5, 3.2), -3.5),
+        (cloud_small, "Cloud_Alley2", (-22.0, 15.5, 11.5), (4.0, 4.0, 3.0), -3.5),
+    ]
+    for c_path, c_name, (cx, cy, cz), c_scale, drift_dx in clouds:
+        c_obj = import_prop(c_path, c_name, (cx, cy, cz), (0, 0, math.radians(10)), c_scale)
+        if c_obj:
+            if c_obj.animation_data:
+                c_obj.animation_data_clear()
+            c_obj.location = (cx, cy, cz)
+            c_obj.keyframe_insert("location", frame=1)
+            c_obj.location = (cx + drift_dx, cy, cz)
+            c_obj.keyframe_insert("location", frame=360)
+            c_obj.location = (cx, cy, cz)
+
+    # =========================================================================
+    # 11C. ZONE: CATAPULT PROJECTILES & SIEGE FORTIFICATIONS
+    # =========================================================================
+    # Left Catapult Tower Ammo Pyramid (X=-10.5, Y=29.5)
+    import_prop(proj_catapult, "Ammo_L1", (-10.5, 29.5, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_L2", (-11.2, 29.5, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_L3", (-10.8, 30.2, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_L_Top", (-10.8, 29.8, 1.2), scale=(4.8, 4.8, 4.8))
+
+    # Right Catapult Tower Ammo Pyramid (X=10.5, Y=29.5)
+    import_prop(proj_catapult, "Ammo_R1", (10.5, 29.5, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_R2", (11.2, 29.5, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_R3", (10.8, 30.2, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(proj_catapult, "Ammo_R_Top", (10.8, 29.8, 1.2), scale=(4.8, 4.8, 4.8))
+
+    # Defensive Catapult Boulders on Battlements & Outposts
+    import_prop(proj_catapult, "Boulder_Gate_L", (-5.5, 27.5, 0.0), scale=(5.2, 5.2, 5.2))
+    import_prop(proj_catapult, "Boulder_Gate_R", (5.5, 27.5, 0.0), scale=(5.2, 5.2, 5.2))
+    import_prop(proj_catapult, "Boulder_Cover1", (-4.2, 4.5, 0.0), scale=(4.5, 4.5, 4.5))
+    import_prop(proj_catapult, "Boulder_Alley", (-8.5, 12.0, 0.0), scale=(4.5, 4.5, 4.5))
 
     # =========================================================================
     # 12. CHARACTERS
