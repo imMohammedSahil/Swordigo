@@ -29,10 +29,10 @@
 ---
 
 ## 4. Key Fixes & Improvements Implemented
-- **High-Density Town Clutter (4.5x Density, 255 Scene Objects):** Added over 160 realistic medieval props and structures across 11 zoned sectors (Cover 1 fortress, Cover 2 waystation, market alley stalls, archery range, barracks weapon racks, double-stacked barrels, and perimeter nature/trees).
-- **Template-Cached Asset Loading:** Instantaneous prop duplication system in `scene_director.py` enabling 250+ objects to build in seconds without memory or performance bottlenecks.
-- **Monumental Scale:** Buildings ($6.5\times - 8.5\times$) and crate clusters ($>2.3\text{m}$ tall) scaled to realistic architectural proportions.
-- **Line-of-Sight Concealment:** Left crate fortress positioned dead-center along the Knight's scan vector.
+- **Atmospheric Sky & Environment (311 Scene Objects):** Added dynamic 3D clouds (`cloud_big.fbx`, `cloud_small.fbx`) with slow drift animation across the sky, a glowing stylized 3D moon sphere, a deep midnight navy backdrop, and catapult siege ammo pyramids (`projectile_catapult.fbx`).
+- **Warm Medieval Street Lighting:** Added atmospheric warm lantern and torchlight point sources at cover outposts, market alley, tavern, and gate archways to bring the night town to life.
+- **Architectural & Fortification Expansion:** Integrated the Royal Castle, Cathedral church, catapult defense towers, scaffolding, stone town walls, and perimeter fences.
+- **High-Density Town Clutter (4.5x Density):** 160+ medieval props and structures across 11 zoned sectors.
 - **Zero Collision Clipping:** Validated clearance corridors for both characters; Knight's market alley walkway ($Y=14.2..16.8$) and Hero's central escape boulevard ($X=-0.8..+0.8$) remain 100% unobstructed.
 - **Hero-Centric Camera:** Camera stays anchored to the Hero throughout, avoiding whip-pans and crate penetration.
 
