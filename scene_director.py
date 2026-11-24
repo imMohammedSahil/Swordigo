@@ -318,15 +318,19 @@ def build_scene():
             mesh_obj.data.update()
             bm.free()
 
-            # Realistic 3D interior castle hallway with deep atmospheric darkness & lengthy perspective
+            # Realistic 3D interior castle hallway with stone stairs, pillars & deep darkness
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            hall_mat.diffuse_color = (0.006, 0.008, 0.012, 1.0)
+            hall_mat.diffuse_color = (0.008, 0.010, 0.015, 1.0)
+            stair_mat = bpy.data.materials.new("Hallway_Stair_Stone")
+            stair_mat.diffuse_color = (0.018, 0.021, 0.028, 1.0)
+
+            # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
             corridor_parts = [
-                ("Hallway_Wall_L", (-1.3, 48.0, 2.0), (0.2, 16.5, 4.2)),
-                ("Hallway_Wall_R", (1.3, 48.0, 2.0), (0.2, 16.5, 4.2)),
-                ("Hallway_Ceiling", (0.0, 48.0, 3.8), (2.8, 16.5, 0.2)),
-                ("Hallway_Floor", (0.0, 48.0, 0.0), (2.8, 16.5, 0.1)),
-                ("Hallway_BackWall", (0.0, 56.2, 2.0), (2.8, 0.2, 4.2)),
+                ("Hallway_Wall_L", (-1.55, 44.35, 2.0), (0.3, 8.0, 4.4)),
+                ("Hallway_Wall_R", (1.55, 44.35, 2.0), (0.3, 8.0, 4.4)),
+                ("Hallway_Ceiling", (0.0, 44.35, 4.1), (3.4, 8.0, 0.3)),
+                ("Hallway_Floor", (0.0, 44.35, -0.02), (3.4, 8.0, 0.1)),
+                ("Hallway_BackWall", (0.0, 47.8, 2.0), (3.4, 0.3, 4.4)),
             ]
             for w_name, w_loc, w_scale in corridor_parts:
                 bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc, scale=w_scale)
@@ -334,26 +338,27 @@ def build_scene():
                 w_obj.name = w_name
                 w_obj.data.materials.append(hall_mat)
 
-            # Repeating interior archway ribs deep inside the lengthy hallway (Y=46, 50, 54)
-            arch_mat = bpy.data.materials.new("Hallway_Arch_Rib")
-            arch_mat.diffuse_color = (0.010, 0.012, 0.018, 1.0)
-            for idx, arch_y in enumerate([46.0, 50.0, 54.0]):
-                for p_loc, p_scale in [
-                    ((-1.18, arch_y, 1.8), (0.15, 0.3, 3.6)),
-                    ((1.18, arch_y, 1.8), (0.15, 0.3, 3.6)),
-                    ((0.0, arch_y, 3.5), (2.5, 0.3, 0.25))
-                ]:
-                    bpy.ops.mesh.primitive_cube_add(size=1, location=p_loc, scale=p_scale)
-                    p_obj = bpy.context.active_object
-                    p_obj.data.materials.append(arch_mat)
+            # Stone pillars framing the interior corridor (Y=43.8, 46.2)
+            for idx, py in enumerate([43.8, 46.2]):
+                for sx in [-1.30, 1.30]:
+                    bpy.ops.mesh.primitive_cube_add(size=1, location=(sx, py, 2.0), scale=(0.28, 0.45, 4.0))
+                    p = bpy.context.active_object
+                    p.name = f"Hallway_Pillar_{idx}_{sx}"
+                    p.data.materials.append(stair_mat)
 
-            # Interior props recessed into lengthy shadowy hallway
-            # Left: Armory weapon rack brought inward to X=-0.65 for clear visibility & royal banner
-            import_prop(weaponrack, "Hallway_Weaponrack", (-0.65, 42.6, 0.0), (0, 0, math.radians(75)), (3.5, 3.5, 3.5))
-            import_prop(flag_b, "Hallway_Banner", (-1.15, 44.0, 1.8), (0, 0, math.radians(90)), (2.2, 2.2, 2.2))
-            # Right: Military long chest & bucket of arrows
-            import_prop(crate_long, "Hallway_Chest", (0.70, 43.2, 0.0), (0, 0, math.radians(90)), (3.6, 3.6, 3.6))
-            import_prop(bucket_arrows, "Hallway_Arrows", (0.75, 44.5, 0.0), scale=(3.4, 3.4, 3.4))
+            # Grand stone staircase ascending into the dark castle keep (Y=44.0 to 47.6)
+            for s_idx in range(7):
+                sy = 44.0 + s_idx * 0.55
+                sz = 0.14 + s_idx * 0.22
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.3, 0.60, sz))
+                st = bpy.context.active_object
+                st.name = f"Hallway_Stair_{s_idx}"
+                st.data.materials.append(stair_mat)
+
+            # Interior props cleanly placed with zero clipping
+            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 42.4, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3))
+            import_prop(crate_long, "Hallway_Chest", (0.88, 42.8, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
+            import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 41.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
