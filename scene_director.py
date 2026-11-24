@@ -1,0 +1,646 @@
+"""
+=============================================================================
+SWORDIGO 3D STEALTH ESCAPE - REVISED CINEMATIC DIRECTOR (HIGH DENSITY 4X)
+=============================================================================
+Directorial Sequence:
+1. Start: Knight looks away down the main street. Hero sneaks behind Crate 1.
+2. Doubt: Knight turns back in suspicion, scans, sees nothing, turns back.
+3. Advance: Knight walks forward; Hero sneaks to 2nd Crate.
+4. The Split: Knight turns LEFT into the side street.
+5. Hero moves STRAIGHT to exit.
+6. Camera: Turns to a SIDE-PROFILE shot showing Knight walking away into the side alley,
+   then swings back into TPP as Hero enters the exit gate!
+=============================================================================
+"""
+
+import bpy
+import math
+import os
+
+CONFIG = {
+    "fps": 24,
+    "total_frames": 360,
+    
+    # --- SCENE 1: START (Frames 1 - 55) ---
+    # Knight faces AWAY down the street.
+    # Hero enters and tucks behind the tall crate fortress on the LEFT at (-2.4, 0.6).
+    "scene_1": {
+        "start": 1, "end": 55,
+        "hero_start": (-1.0, -5.0, 0.0),
+        "hero_crate1": (-2.4, 0.6, 0.0),    # Safely south of Crate 1 (crate south face is Y=1.65)
+        "guard_pos": (0.0, 11.0, 0.0),
+    },
+    
+    # --- SCENE 2: DOUBT (Frames 56 - 140) ---
+    # Knight turns around in suspicion, scanning towards the LEFT crate!
+    "scene_2": {
+        "start": 56, "end": 140,
+        "guard_pos": (0.0, 11.0, 0.0),
+        "guard_rot_doubt": -25,
+    },
+
+    # --- SCENE 3: HERO TO CRATE 2 & KNIGHT TURNS LEFT (Frames 141 - 220) ---
+    "scene_3": {
+        "start": 141, "end": 220,
+        "hero_crate2": (2.2, 6.2, 0.0),     # Generously south of Crate 2 (crate south face is Y=7.35)
+        "guard_junction": (0.0, 15.5, 0.0), # Smoothly reaches junction center at Y=15.5
+    },
+
+    # --- SCENE 4: SIDE-PROFILE SHOT & STRAIGHT EXIT (Frames 221 - 360) ---
+    "scene_4": {
+        "start": 221, "end": 360,
+        "guard_side_alley": (-14.0, 15.5, 0.0), # Knight walks away down clear, open market alley
+        "hero_straight_gate": (0.0, 24.0, 0.0),  # Hero moves straight to exit
+        "hero_exit": (0.0, 30.0, 0.0),
+    }
+}
+
+ASSET_CACHE = {}
+
+def clean_scene():
+    global ASSET_CACHE
+    ASSET_CACHE = {}
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if "Collection" not in bpy.data.collections:
+        col = bpy.data.collections.new("Collection")
+        bpy.context.scene.collection.children.link(col)
+
+def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
+    abs_path = os.path.abspath(filepath)
+    old_objs = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=abs_path)
+    new_objs = list(set(bpy.data.objects) - old_objs)
+    
+    arm = next((o for o in new_objs if o.type == 'ARMATURE'), None)
+    if not arm:
+        arm = next((o for o in new_objs if o.parent is None), new_objs[0])
+        
+    arm.name = name
+    arm.rotation_mode = 'XYZ'
+    arm.location = loc
+    arm.rotation_euler = (0, 0, math.radians(rot_z_deg))
+    arm.scale = scale
+    
+    # Clean all unwanted glTF NLA tracks and attack animations
+    if arm.animation_data:
+        for track in list(arm.animation_data.nla_tracks):
+            arm.animation_data.nla_tracks.remove(track)
+        arm.animation_data.action = None
+        
+    # Parent any orphans
+    for o in new_objs:
+        if o != arm and o.parent is None:
+            o.parent = arm
+            
+    # Hide extra overlapping weapons
+    for o in new_objs:
+        if any(w in o.name.lower() for w in ['crossbow', 'throwable', 'offhand']):
+            o.hide_render = True
+            o.hide_viewport = True
+            
+    return arm
+
+def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
+    """Fast prop importer using template caching for instantaneous spawning."""
+    abs_path = os.path.abspath(filepath)
+    if not os.path.exists(abs_path):
+        return None
+        
+    col = bpy.data.collections.get("Collection") or bpy.context.scene.collection
+
+    if abs_path in ASSET_CACHE:
+        template_root, template_children = ASSET_CACHE[abs_path]
+        new_root = template_root.copy()
+        new_root.name = name
+        new_root.location = loc
+        new_root.rotation_euler = rot
+        new_root.scale = scale
+        col.objects.link(new_root)
+        for c in template_children:
+            new_c = c.copy()
+            new_c.parent = new_root
+            col.objects.link(new_c)
+        return new_root
+    else:
+        old_objs = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=abs_path)
+        new_objs = list(set(bpy.data.objects) - old_objs)
+        if not new_objs:
+            return None
+        root = next((o for o in new_objs if o.parent is None), new_objs[0])
+        children = [o for o in new_objs if o != root]
+        root.name = name
+        root.location = loc
+        root.rotation_euler = rot
+        root.scale = scale
+        ASSET_CACHE[abs_path] = (root, children)
+        return root
+
+def build_scene():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    clean_scene()
+    
+    scene = bpy.context.scene
+    scene.render.fps = CONFIG["fps"]
+    scene.frame_start = 1
+    scene.frame_end = CONFIG["total_frames"]
+    
+    env = os.path.join(base_dir, "assets", "medieval_env", "addons", "kaykit_medieval_hexagon_pack", "Assets", "fbx")
+    
+    # Moonlight
+    moon_data = bpy.data.lights.new(name="Moonlight", type='SUN')
+    moon_data.energy = 2.5
+    moon_data.color = (0.6, 0.75, 1.0)
+    moon = bpy.data.objects.new("Moonlight", moon_data)
+    moon.rotation_euler = (math.radians(50), math.radians(20), math.radians(-45))
+    bpy.context.collection.objects.link(moon)
+
+    # Ground Cobblestone
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(-5, 15, 0))
+    ground = bpy.context.active_object
+    ground.name = "Street_Cobblestone"
+    mat = bpy.data.materials.new("Ground_Mat")
+    mat.use_nodes = True
+    ground.data.materials.append(mat)
+
+    # =========================================================================
+    # ASSET PATH DEFINITIONS
+    # =========================================================================
+    # Buildings
+    b_home_a = os.path.join(env, "buildings", "blue", "building_home_A_blue.fbx")
+    b_home_b = os.path.join(env, "buildings", "blue", "building_home_B_blue.fbx")
+    b_barracks = os.path.join(env, "buildings", "blue", "building_barracks_blue.fbx")
+    b_tower = os.path.join(env, "buildings", "blue", "building_tower_A_blue.fbx")
+    b_tavern = os.path.join(env, "buildings", "blue", "building_tavern_blue.fbx")
+    b_market = os.path.join(env, "buildings", "blue", "building_market_blue.fbx")
+    b_blacksmith = os.path.join(env, "buildings", "blue", "building_blacksmith_blue.fbx")
+    b_well = os.path.join(env, "buildings", "blue", "building_well_blue.fbx")
+    b_archery = os.path.join(env, "buildings", "blue", "building_archeryrange_blue.fbx")
+
+    # Clutter Props
+    crate_big = os.path.join(env, "decoration", "props", "crate_A_big.fbx")
+    crate_big_b = os.path.join(env, "decoration", "props", "crate_B_big.fbx")
+    crate_sm = os.path.join(env, "decoration", "props", "crate_B_small.fbx")
+    crate_sm_a = os.path.join(env, "decoration", "props", "crate_A_small.fbx")
+    crate_long = os.path.join(env, "decoration", "props", "crate_long_A.fbx")
+    crate_long_b = os.path.join(env, "decoration", "props", "crate_long_B.fbx")
+    crate_long_c = os.path.join(env, "decoration", "props", "crate_long_C.fbx")
+    crate_open = os.path.join(env, "decoration", "props", "crate_open.fbx")
+    barrel = os.path.join(env, "decoration", "props", "barrel.fbx")
+    sack = os.path.join(env, "decoration", "props", "sack.fbx")
+    pallet = os.path.join(env, "decoration", "props", "pallet.fbx")
+    ladder = os.path.join(env, "decoration", "props", "ladder.fbx")
+    lumber = os.path.join(env, "decoration", "props", "resource_lumber.fbx")
+    stone = os.path.join(env, "decoration", "props", "resource_stone.fbx")
+    bucket = os.path.join(env, "decoration", "props", "bucket_water.fbx")
+    bucket_arrows = os.path.join(env, "decoration", "props", "bucket_arrows.fbx")
+    bucket_empty = os.path.join(env, "decoration", "props", "bucket_empty.fbx")
+    flag_b = os.path.join(env, "decoration", "props", "flag_blue.fbx")
+    flag_r = os.path.join(env, "decoration", "props", "flag_red.fbx")
+    flag_g = os.path.join(env, "decoration", "props", "flag_green.fbx")
+    flag_y = os.path.join(env, "decoration", "props", "flag_yellow.fbx")
+    weaponrack = os.path.join(env, "decoration", "props", "weaponrack.fbx")
+    target = os.path.join(env, "decoration", "props", "target.fbx")
+    wheelbarrow = os.path.join(env, "decoration", "props", "wheelbarrow.fbx")
+    tent = os.path.join(env, "decoration", "props", "tent.fbx")
+
+    # Nature & Scenery
+    nature = os.path.join(env, "decoration", "nature")
+    tree_a = os.path.join(nature, "tree_single_A.fbx")
+    tree_b = os.path.join(nature, "tree_single_B.fbx")
+    trees_large = os.path.join(nature, "trees_A_large.fbx")
+    trees_b_large = os.path.join(nature, "trees_B_large.fbx")
+    rock_a = os.path.join(nature, "rock_single_A.fbx")
+    rock_b = os.path.join(nature, "rock_single_B.fbx")
+    rock_c = os.path.join(nature, "rock_single_C.fbx")
+    mountain = os.path.join(nature, "mountain_A_grass_trees.fbx")
+    mountain_b = os.path.join(nature, "mountain_B_grass_trees.fbx")
+    hills = os.path.join(nature, "hills_A_trees.fbx")
+    hills_b = os.path.join(nature, "hills_B_trees.fbx")
+
+    # =========================================================================
+    # 1. ARCHITECTURE & TOWN BUILDINGS
+    # =========================================================================
+    # Left Street Buildings
+    import_prop(b_home_a, "House_L1", (-9.0, -3, 0), (0, 0, math.radians(90)), (6.5, 6.5, 6.5))
+    import_prop(b_blacksmith, "Blacksmith_L", (-10.0, -10, 0), (0, 0, math.radians(90)), (6.0, 6.0, 6.0))
+    import_prop(b_barracks, "Barracks_L", (-9.0, 8, 0), (0, 0, math.radians(90)), (6.5, 6.5, 6.5))
+    import_prop(b_tower, "Tower_L", (-9.5, 26, 0), (0, 0, math.radians(90)), (7.0, 7.0, 8.5))
+    
+    # Side Street Architecture (Left Alleyway)
+    import_prop(b_tavern, "Alley_North", (-20.0, 24, 0), (0, 0, 0), (6.5, 6.5, 7.0))
+    import_prop(b_home_b, "Alley_South", (-20.0, 10, 0), (0, 0, math.radians(180)), (6.5, 6.5, 6.5))
+    import_prop(b_market, "Alley_Market", (-16.0, 10, 0), (0, 0, math.radians(180)), (5.0, 5.0, 5.0))
+    import_prop(b_well, "Alley_Well", (-15.0, 21.0, 0), (0, 0, 0), (4.0, 4.0, 4.0))
+
+    # Right Street Buildings
+    import_prop(b_home_a, "House_R1", (9.0, -3, 0), (0, 0, math.radians(-90)), (6.5, 6.5, 6.5))
+    import_prop(b_home_b, "House_R2", (9.5, -10, 0), (0, 0, math.radians(-90)), (6.0, 6.0, 6.0))
+    import_prop(b_barracks, "Barracks_R", (9.0, 9, 0), (0, 0, math.radians(-90)), (6.5, 6.5, 6.5))
+    import_prop(b_archery, "Archery_R", (9.5, 17, 0), (0, 0, math.radians(-90)), (5.5, 5.5, 5.5))
+    import_prop(b_tower, "Tower_R", (9.5, 24, 0), (0, 0, math.radians(-90)), (7.0, 7.0, 8.5))
+
+    # =========================================================================
+    # 2. ZONE: COVER 1 FORTRESS (X=-1.2..-4.2, Y=1.6..4.5) - DENSE CONCEALMENT
+    # =========================================================================
+    # Pallet foundation
+    import_prop(pallet, "P1", (-2.2, 2.8, 0), scale=(8.0, 8.0, 4.0))
+    import_prop(pallet, "P1_b", (-3.5, 2.8, 0), scale=(7.0, 7.0, 4.0))
+    import_prop(pallet, "P1_c", (-2.2, 4.0, 0), scale=(7.5, 7.5, 4.0))
+
+    # Primary wooden fortress crates
+    import_prop(crate_big, "Crate_1_Base", (-2.2, 2.8, 0.0), scale=(11.0, 11.0, 11.0))
+    import_prop(crate_sm, "Crate_1_Top", (-2.2, 2.8, 2.3), (0, 0, math.radians(12)), scale=(8.5, 8.5, 8.5))
+    import_prop(crate_big_b, "Crate_1_Back", (-2.2, 4.0, 0.0), scale=(9.5, 9.5, 9.5))
+    import_prop(crate_open, "Crate_1_Open", (-1.4, 3.2, 0.0), (0, 0, math.radians(-15)), scale=(6.0, 6.0, 6.0))
+    import_prop(crate_long, "Crate_1_Long", (-1.3, 2.2, 0.0), (0, 0, math.radians(10)), scale=(5.5, 5.5, 5.0))
+    import_prop(crate_sm_a, "Crate_1_SmallA", (-3.2, 3.8, 0.0), (0, 0, math.radians(25)), scale=(7.0, 7.0, 7.0))
+    import_prop(crate_sm, "Crate_1_SmallB", (-3.2, 3.8, 1.4), (0, 0, math.radians(5)), scale=(6.0, 6.0, 6.0))
+
+    # Surrounding Barrels & Sacks
+    import_prop(barrel, "Barrel_1_Side", (-3.6, 2.8, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(barrel, "Barrel_1_Top", (-3.6, 2.8, 1.2), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Barrel_1_Rear", (-3.6, 3.8, 0), scale=(4.8, 4.8, 4.8))
+    import_prop(barrel, "Barrel_1_Front", (-3.4, 1.8, 0), scale=(4.6, 4.6, 4.6))
+    import_prop(sack, "Sack_1", (-3.4, 1.5, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(sack, "Sack_1b", (-3.0, 1.4, 0), (0, 0, math.radians(30)), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_1c", (-3.8, 1.6, 0), (0, 0, math.radians(-20)), scale=(4.8, 4.8, 4.8))
+
+    # Military & Utility Gear at Cover 1
+    import_prop(weaponrack, "Weaponrack_1", (-4.2, 3.2, 0), (0, 0, math.radians(85)), scale=(4.5, 4.5, 4.5))
+    import_prop(bucket_arrows, "Bucket_Arrows_1", (-2.9, 1.7, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket, "Bucket_Water_1", (-1.3, 3.9, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(wheelbarrow, "Wheelbarrow_1", (-4.3, 2.2, 0), (0, 0, math.radians(-40)), scale=(4.2, 4.2, 4.2))
+
+    # =========================================================================
+    # 3. ZONE: COVER 2 CLUSTER (X=1.4..4.5, Y=7.2..11.0) - RIGHT MIDGROUND
+    # =========================================================================
+    # Pallet foundation
+    import_prop(pallet, "P2", (2.2, 8.5, 0), scale=(7.5, 7.5, 4.0))
+    import_prop(pallet, "P2_b", (3.4, 8.5, 0), scale=(7.5, 7.5, 4.0))
+
+    # Large Crates
+    import_prop(crate_big, "Crate_2", (2.2, 8.5, 0), scale=(10.0, 10.0, 10.0))
+    import_prop(crate_long, "CrateLong_2", (3.4, 8.5, 0), (0, 0, math.radians(15)), (6.0, 6.0, 5.5))
+    import_prop(crate_sm, "Crate_2_Top", (2.2, 8.5, 2.1), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_big_b, "Crate_2_Back", (2.2, 9.8, 0), scale=(8.5, 8.5, 8.5))
+    import_prop(crate_open, "Crate_2_Open", (1.6, 9.2, 0), (0, 0, math.radians(40)), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_sm_a, "Crate_2_SmallA", (3.4, 9.8, 0), scale=(6.5, 6.5, 6.5))
+    import_prop(crate_sm, "Crate_2_SmallB", (3.4, 9.8, 1.3), (0, 0, math.radians(15)), scale=(5.5, 5.5, 5.5))
+
+    # Barrels & Sacks at Cover 2
+    import_prop(barrel, "Barrel_2", (1.4, 9.8, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(barrel, "Barrel_2_Top", (1.4, 9.8, 1.2), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Barrel_2_SideA", (3.8, 7.8, 0), scale=(4.8, 4.8, 4.8))
+    import_prop(barrel, "Barrel_2_SideB", (4.4, 8.2, 0), scale=(4.6, 4.6, 4.6))
+    import_prop(sack, "Sack_2a", (3.2, 7.5, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(sack, "Sack_2b", (3.6, 8.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(sack, "Sack_2c", (4.0, 7.5, 0), (0, 0, math.radians(-35)), scale=(4.8, 4.8, 4.8))
+    import_prop(sack, "Sack_2d", (2.8, 7.3, 0), (0, 0, math.radians(20)), scale=(4.5, 4.5, 4.5))
+
+    # Military & Crafting Goods
+    import_prop(weaponrack, "Weaponrack_2", (3.9, 9.2, 0), (0, 0, math.radians(-80)), scale=(4.5, 4.5, 4.5))
+    import_prop(bucket_arrows, "Bucket_Arrows_2", (1.8, 8.0, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(lumber, "Lumber_2", (4.2, 9.5, 0), (0, 0, math.radians(35)), scale=(5.0, 5.0, 5.0))
+    import_prop(ladder, "Ladder_2", (3.8, 10.2, 0), (math.radians(-10), 0, math.radians(-45)), scale=(3.5, 3.5, 4.0))
+
+    # =========================================================================
+    # 4. ZONE: SOUTH-LEFT CURB & ENTRANCE (X=-3.2..-5.2, Y=-5.0..1.5)
+    # =========================================================================
+    import_prop(barrel, "B_Left1", (-3.5, -1.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "B_Left2", (-4.0, -0.4, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "B_Left3", (-4.6, -1.2, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "B_Left4", (-4.2, -2.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "B_LeftTop", (-4.0, -0.4, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_big_b, "Crate_L_South1", (-4.5, -3.8, 0), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_sm, "Crate_L_South2", (-4.5, -3.8, 1.5), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_long_b, "Crate_L_SouthLong", (-4.2, -4.8, 0), (0, 0, math.radians(20)), scale=(5.0, 5.0, 5.0))
+    import_prop(sack, "Sack_L_South1", (-3.8, -3.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_L_South2", (-4.2, -3.4, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(wheelbarrow, "Wheelbarrow_SouthL", (-4.8, -1.8, 0), (0, 0, math.radians(45)), scale=(4.2, 4.2, 4.2))
+    import_prop(lumber, "Lumber_L", (-4.5, 2.0, 0), (0, 0, math.radians(45)), (5.0, 5.0, 5.0))
+    import_prop(ladder, "Ladder_L", (-4.8, 3.5, 0), (math.radians(15), 0, math.radians(90)), (3.5, 3.5, 4.0))
+    import_prop(bucket, "Bucket_L", (-3.0, 3.2, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket_arrows, "Bucket_Arrows_L", (-4.2, 0.8, 0), scale=(3.8, 3.8, 3.8))
+    import_prop(flag_b, "Flag_L1", (-4.6, 5.0, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(flag_r, "Flag_L2", (-4.6, -3.0, 0), scale=(2.5, 2.5, 2.5))
+
+    # =========================================================================
+    # 5. ZONE: SOUTH-RIGHT CURB & ENTRANCE (X=3.2..5.5, Y=-5.0..5.5)
+    # =========================================================================
+    import_prop(barrel, "B_Right1", (3.8, -1.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "B_Right2", (4.2, -0.4, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "B_Right3", (4.8, -1.5, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "B_Right4", (4.0, -2.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "B_Right5", (4.5, 2.5, 0), scale=(4.4, 4.4, 4.4))
+    import_prop(barrel, "B_Right6", (4.2, 4.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "B_RightTop", (4.2, -0.4, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_big, "Crate_R_South1", (4.5, -3.5, 0), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_long_c, "Crate_R_SouthLong", (4.2, 1.2, 0), (0, 0, math.radians(-25)), scale=(5.5, 5.5, 5.0))
+    import_prop(crate_open, "Crate_R_SouthOpen", (3.8, 4.8, 0), (0, 0, math.radians(15)), scale=(5.5, 5.5, 5.5))
+    import_prop(sack, "Sack_R_South1", (3.6, -2.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_R_South2", (4.0, -2.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_R_South3", (4.5, 0.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(weaponrack, "Weaponrack_R_South", (4.8, 0.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(target, "Target_R_South", (5.0, -2.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(bucket, "Bucket_Water_R", (3.5, 1.8, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(flag_b, "Flag_R1", (4.6, -3.0, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(flag_y, "Flag_R2", (4.6, 4.5, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(stone, "Stone_R_South", (4.8, 5.2, 0), scale=(4.0, 4.0, 4.0))
+
+    # =========================================================================
+    # 6. ZONE: LEFT STREET WALL & JUNCTION SOUTH CORNER (X=-3.8..-6.5, Y=5.0..13.0)
+    # =========================================================================
+    import_prop(crate_big, "Junc_Crate", (-5.5, 10.5, 0), scale=(9.0, 9.0, 9.0))
+    import_prop(barrel, "Junc_Barrel", (-4.5, 10.8, 0), scale=(4.8, 4.8, 4.8))
+    import_prop(sack, "Junc_Sack", (-3.8, 11.2, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(stone, "Junc_Stone", (-6.5, 11.5, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(flag_r, "Flag_Junc", (-5.5, 9.5, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(target, "Target_JuncL", (-6.2, 7.5, 0), (0, 0, math.radians(90)), scale=(4.5, 4.5, 4.5))
+    import_prop(weaponrack, "Weaponrack_JuncL", (-5.5, 6.5, 0), (0, 0, math.radians(90)), scale=(4.5, 4.5, 4.5))
+    import_prop(bucket_arrows, "Bucket_Arrows_JuncL", (-4.8, 7.0, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "Barrel_JuncL2", (-4.8, 8.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Barrel_JuncL3", (-5.4, 8.5, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "Barrel_JuncLTop", (-4.8, 8.5, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_sm_a, "Crate_JuncL2", (-5.8, 9.8, 0), scale=(6.5, 6.5, 6.5))
+    import_prop(crate_sm, "Crate_JuncL3", (-5.8, 9.8, 1.4), scale=(5.5, 5.5, 5.5))
+    import_prop(sack, "Sack_JuncL2", (-4.2, 10.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(wheelbarrow, "Wheelbarrow_JuncL", (-6.2, 8.8, 0), (0, 0, math.radians(110)), scale=(4.2, 4.2, 4.2))
+
+    # =========================================================================
+    # 7. ZONE: LEFT MARKET ALLEY - SOUTH SIDE (X=-7..-20, Y=10.0..13.2)
+    # Clear corridor along Y=15.5 preserved for the Knight's exit!
+    # =========================================================================
+    import_prop(tent, "Tent_Alley_S1", (-11.0, 11.5, 0), (0, 0, math.radians(180)), (4.5, 4.5, 4.5))
+    import_prop(tent, "Tent_Alley_S2", (-17.0, 11.5, 0), (0, 0, math.radians(180)), (4.5, 4.5, 4.5))
+    import_prop(crate_big, "Market_Crate1", (-9.0, 12.5, 0), scale=(7.0, 7.0, 7.0))
+    import_prop(crate_sm, "Market_Crate2", (-9.0, 12.5, 1.4), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_open, "Market_CrateOpen", (-13.2, 12.8, 0), (0, 0, math.radians(-10)), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_long_b, "Market_CrateLong", (-14.5, 12.5, 0), (0, 0, math.radians(30)), scale=(5.5, 5.5, 5.0))
+    import_prop(crate_sm_a, "Market_Crate3", (-18.0, 12.5, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(barrel, "Market_Barrel1", (-8.2, 12.8, 0), scale=(4.6, 4.6, 4.6))
+    import_prop(barrel, "Market_Barrel2", (-8.2, 12.8, 1.2), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "Market_Barrel3", (-12.2, 12.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Market_Barrel4", (-15.5, 12.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Market_Barrel5", (-19.0, 12.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Market_Sack1", (-10.0, 12.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Market_Sack2", (-10.5, 12.6, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Market_Sack3", (-13.8, 12.6, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Market_Sack4", (-16.5, 12.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(wheelbarrow, "Market_Wheelbarrow", (-12.0, 11.5, 0), (0, 0, math.radians(80)), scale=(4.2, 4.2, 4.2))
+    import_prop(ladder, "Market_Ladder", (-19.5, 12.0, 0), (math.radians(-15), 0, math.radians(45)), scale=(3.5, 3.5, 4.0))
+    import_prop(bucket, "Market_Bucket", (-14.8, 12.2, 0), scale=(3.8, 3.8, 3.8))
+    import_prop(flag_g, "Flag_Market_S", (-10.5, 13.0, 0), scale=(2.5, 2.5, 2.5))
+
+    # =========================================================================
+    # 8. ZONE: LEFT MARKET ALLEY - NORTH SIDE (X=-5..-20, Y=17.8..22.0)
+    # Clear corridor along Y=15.5 preserved for the Knight's exit!
+    # =========================================================================
+    import_prop(barrel, "Junc_North_Barrel", (-5.5, 20.5, 0), scale=(4.8, 4.8, 4.8))
+    import_prop(crate_sm, "Junc_North_Crate", (-5.0, 21.5, 0), scale=(7.0, 7.0, 7.0))
+    import_prop(barrel, "Alley_N_Barrel1", (-7.5, 18.2, 0), scale=(4.6, 4.6, 4.6))
+    import_prop(barrel, "Alley_N_Barrel2", (-8.2, 18.2, 0), scale=(4.4, 4.4, 4.4))
+    import_prop(barrel, "Alley_N_BarrelTop", (-7.5, 18.2, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "Alley_N_Barrel3", (-12.0, 18.5, 0), scale=(4.6, 4.6, 4.6))
+    import_prop(barrel, "Alley_N_Barrel4", (-15.5, 18.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Alley_N_Barrel5", (-18.0, 18.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(crate_big, "Alley_N_Crate1", (-9.5, 18.5, 0), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_sm, "Alley_N_Crate2", (-9.5, 18.5, 1.5), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_long_c, "Alley_N_CrateLong", (-13.5, 18.2, 0), (0, 0, math.radians(-25)), scale=(5.5, 5.5, 5.0))
+    import_prop(crate_open, "Alley_N_CrateOpen", (-14.5, 18.5, 0), scale=(5.5, 5.5, 5.5))
+    import_prop(crate_sm_a, "Alley_N_Crate3", (-17.0, 18.5, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(sack, "Alley_N_Sack1", (-10.5, 18.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Alley_N_Sack2", (-11.0, 18.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(weaponrack, "Alley_N_Weaponrack", (-16.5, 18.5, 0), (0, 0, math.radians(90)), scale=(4.5, 4.5, 4.5))
+    import_prop(wheelbarrow, "Alley_N_Wheelbarrow", (-11.5, 19.5, 0), (0, 0, math.radians(160)), scale=(4.2, 4.2, 4.2))
+    import_prop(lumber, "Alley_N_Lumber", (-13.0, 19.5, 0), (0, 0, math.radians(45)), scale=(5.0, 5.0, 5.0))
+    import_prop(ladder, "Alley_N_Ladder", (-17.8, 19.0, 0), (math.radians(15), 0, math.radians(90)), scale=(3.5, 3.5, 4.0))
+    import_prop(flag_b, "Flag_Alley_N", (-12.5, 18.8, 0), scale=(2.5, 2.5, 2.5))
+
+    # =========================================================================
+    # 9. ZONE: RIGHT FAR WALL & ARCHERY GROUNDS (X=3.5..5.8, Y=11.5..23.0)
+    # =========================================================================
+    import_prop(crate_long, "CrateLong_Far", (4.2, 14.0, 0), (0, 0, math.radians(-30)), (5.5, 5.5, 5.0))
+    import_prop(barrel, "Barrel_Far1", (4.5, 15.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Barrel_Far2", (4.0, 16.2, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "Barrel_Far3", (4.5, 15.5, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "Barrel_Far4", (4.8, 18.2, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "Barrel_Far5", (4.2, 20.2, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(lumber, "Lumber_R", (4.5, 19.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(ladder, "Ladder_R", (5.0, 21.0, 0), (math.radians(-15), 0, math.radians(-90)), (3.5, 3.5, 4.0))
+    import_prop(target, "Target_Far1", (5.2, 13.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(target, "Target_Far2", (5.2, 14.8, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(weaponrack, "Weaponrack_Far1", (4.8, 12.2, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(weaponrack, "Weaponrack_Far2", (4.8, 17.5, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(bucket_arrows, "Bucket_Arrows_Far1", (4.0, 12.5, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket_arrows, "Bucket_Arrows_Far2", (4.0, 17.2, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_big, "Crate_Far1", (4.6, 16.8, 0), scale=(7.0, 7.0, 7.0))
+    import_prop(crate_sm, "Crate_Far2", (4.6, 16.8, 1.4), scale=(5.0, 5.0, 5.0))
+    import_prop(crate_open, "Crate_FarOpen", (3.8, 18.0, 0), scale=(5.5, 5.5, 5.5))
+    import_prop(sack, "Sack_Far1", (3.8, 13.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_Far2", (4.2, 13.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "Sack_Far3", (4.5, 20.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(stone, "Stone_Far", (5.0, 19.8, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(flag_r, "Flag_Far_R1", (5.2, 12.0, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(flag_b, "Flag_Far_R2", (5.2, 18.5, 0), scale=(2.5, 2.5, 2.5))
+    import_prop(wheelbarrow, "Wheelbarrow_Far", (4.6, 22.0, 0), (0, 0, math.radians(-35)), scale=(4.2, 4.2, 4.2))
+
+    # =========================================================================
+    # 10. ZONE: NORTH EXIT GATE & FORTRESS (X=-6..6, Y=24.0..30.0)
+    # Clear central corridor (X=-1.2..1.2) for Hero's final escape!
+    # =========================================================================
+    import_prop(flag_b, "GateFlag_L", (-4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
+    import_prop(flag_b, "GateFlag_R", (4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
+    import_prop(barrel, "GateBarrel_L", (-3.5, 25.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "GateBarrel_R", (3.5, 25.5, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(barrel, "GateBarrel_L2", (-4.2, 25.5, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "GateBarrel_L_Top", (-3.5, 25.5, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_big, "GateCrate_L1", (-4.8, 26.5, 0), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_sm, "GateCrate_L2", (-4.8, 26.5, 1.5), scale=(5.5, 5.5, 5.5))
+    import_prop(weaponrack, "GateWeaponrack_L", (-5.2, 25.0, 0), (0, 0, math.radians(90)), scale=(4.5, 4.5, 4.5))
+    import_prop(target, "GateTarget_L", (-5.5, 24.0, 0), (0, 0, math.radians(90)), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "GateSack_L", (-3.8, 24.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(stone, "GateStone_L", (-5.0, 27.2, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(barrel, "GateBarrel_R2", (4.2, 25.5, 0), scale=(4.2, 4.2, 4.2))
+    import_prop(barrel, "GateBarrel_R_Top", (3.5, 25.5, 1.2), scale=(4.0, 4.0, 4.0))
+    import_prop(crate_big, "GateCrate_R1", (4.8, 26.5, 0), scale=(7.5, 7.5, 7.5))
+    import_prop(crate_sm, "GateCrate_R2", (4.8, 26.5, 1.5), scale=(5.5, 5.5, 5.5))
+    import_prop(weaponrack, "GateWeaponrack_R", (5.2, 25.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(target, "GateTarget_R", (5.5, 24.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
+    import_prop(sack, "GateSack_R", (3.8, 24.8, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(stone, "GateStone_R", (5.0, 27.2, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(flag_r, "GateFlag_TopL", (-2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
+    import_prop(flag_r, "GateFlag_TopR", (2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
+
+    # North Main Exit Gate (Colossal Stone Archway at Y=28)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(-6.5, 28, 6.0), scale=(2.5, 2.5, 12.0))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(6.5, 28, 6.0), scale=(2.5, 2.5, 12.0))
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 28, 12.0), scale=(16.0, 3.0, 2.0))
+
+    # =========================================================================
+    # 11. ZONE: NATURE, TREES & BACKGROUND WILDERNESS
+    # =========================================================================
+    # Left Outer Perimeter
+    import_prop(tree_a, "Tree_L1", (-13.0, -2.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(tree_b, "Tree_L2", (-14.0, 4.0, 0), scale=(5.5, 5.5, 5.5))
+    import_prop(tree_a, "Tree_L3", (-12.5, 28.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(trees_large, "Tree_L4", (-16.0, 32.0, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(rock_a, "Rock_L1", (-11.5, -4.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(rock_b, "Rock_L2", (-11.0, 6.0, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(rock_c, "Rock_L3", (-11.5, 27.0, 0), scale=(4.5, 4.5, 4.5))
+
+    # Right Outer Perimeter
+    import_prop(tree_a, "Tree_R1", (13.0, -2.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(tree_b, "Tree_R2", (14.0, 5.0, 0), scale=(5.5, 5.5, 5.5))
+    import_prop(tree_a, "Tree_R3", (12.5, 27.0, 0), scale=(5.0, 5.0, 5.0))
+    import_prop(trees_b_large, "Tree_R4", (16.0, 32.0, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(rock_a, "Rock_R1", (11.5, -4.0, 0), scale=(4.5, 4.5, 4.5))
+    import_prop(rock_b, "Rock_R2", (11.0, 7.0, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(rock_c, "Rock_R3", (11.5, 26.0, 0), scale=(4.5, 4.5, 4.5))
+
+    # Distant Mountains & Horizon Wilderness
+    import_prop(mountain, "BackMountain_Center", (0.0, 55.0, -2.0), scale=(8.0, 8.0, 8.0))
+    import_prop(hills, "BackHills_L", (-25.0, 48.0, -2.0), scale=(7.0, 7.0, 7.0))
+    import_prop(hills_b, "BackHills_R", (25.0, 48.0, -2.0), scale=(7.0, 7.0, 7.0))
+    import_prop(mountain_b, "BackMountain_L", (-42.0, 55.0, -3.0), scale=(9.0, 9.0, 9.0))
+    import_prop(mountain, "BackMountain_R", (42.0, 55.0, -3.0), scale=(9.0, 9.0, 9.0))
+    import_prop(tree_a, "Tree_GateNorth1", (-5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(tree_b, "Tree_GateNorth2", (5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
+    import_prop(tree_a, "Tree_GateNorth3", (0.0, 39.0, 0), scale=(6.5, 6.5, 6.5))
+
+    # =========================================================================
+    # 12. CHARACTERS
+    # =========================================================================
+    char_dir = os.path.join(base_dir, "assets", "characters", "addons", "kaykit_character_pack_adventures", "Characters", "gltf")
+    hero = import_character(os.path.join(char_dir, "Rogue_Hooded.glb"), "Hero", (0, -5, 0), rot_z_deg=180)
+    # Knight starts facing north (180 deg) down the street!
+    guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=180, scale=(1.1, 1.1, 1.1))
+
+    # Guard Spotlight
+    spot = bpy.data.lights.new("Guard_Spot", 'SPOT')
+    spot.energy = 300.0
+    spot.color = (1.0, 0.9, 0.4)
+    spot.spot_size = math.radians(45)
+    spot_obj = bpy.data.objects.new("Guard_Spot", spot)
+    spot_obj.location = (0, 0.4, 1.4)
+    spot_obj.rotation_euler = (math.radians(-65), 0, 0)
+    bpy.context.collection.objects.link(spot_obj)
+    spot_obj.parent = guard
+
+    # =========================================================================
+    # 13. DYNAMIC CAMERA & LOOK TARGET
+    # =========================================================================
+    cam_data = bpy.data.cameras.new("Cinematic_Cam")
+    cam_data.lens = 28
+    cam = bpy.data.objects.new("Cinematic_Cam", cam_data)
+    cam.rotation_mode = 'XYZ'
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+
+    look_target = bpy.data.objects.new("Cam_Target", None)
+    look_target.location = (0.0, 5.0, 1.4)
+    bpy.context.collection.objects.link(look_target)
+
+    tt = cam.constraints.new('TRACK_TO')
+    tt.target = look_target
+    tt.track_axis = 'TRACK_NEGATIVE_Z'
+    tt.up_axis = 'UP_Y'
+
+    # =========================================================================
+    # 14. KEYFRAME CHOREOGRAPHY
+    # =========================================================================
+    s1, s2, s3, s4 = CONFIG["scene_1"], CONFIG["scene_2"], CONFIG["scene_3"], CONFIG["scene_4"]
+
+    def key(obj, f, loc, rot_deg):
+        obj.location = loc
+        obj.rotation_euler = (math.radians(rot_deg[0]), math.radians(rot_deg[1]), math.radians(rot_deg[2]))
+        obj.keyframe_insert("location", frame=f)
+        obj.keyframe_insert("rotation_euler", frame=f)
+
+    # --- GUARD ANIMATION ---
+    # 1. Start: Facing away down the street
+    key(guard, 1, s1["guard_pos"], (0, 0, 180))
+    key(guard, 50, s1["guard_pos"], (0, 0, 180))
+    # 2. Doubt: Turns 180 around in suspicion towards LEFT Crate 1!
+    key(guard, 70, s1["guard_pos"], (0, 0, 0))
+    key(guard, 105, s1["guard_pos"], (0, 0, -25)) # Scans directly towards left crate!
+    key(guard, 130, s1["guard_pos"], (0, 0, 180)) # Turns back north
+    # 3. Walks to junction
+    key(guard, 190, s3["guard_junction"], (0, 0, 180))
+    # 4. TURNS LEFT into side alley!
+    key(guard, 210, s3["guard_junction"], (0, 0, 270)) # Pivots left towards -X
+    key(guard, 320, s4["guard_side_alley"], (0, 0, 270)) # Walks away down the side alley!
+
+    # --- HERO ANIMATION ---
+    # 1. Enters & slips behind Crate 1 on the LEFT
+    key(hero, 1, s1["hero_start"], (0, 0, 180))
+    key(hero, 45, s1["hero_crate1"], (0, 0, 195))
+    # 2. Hides behind Crate 1 on left during guard's scan
+    key(hero, 135, s1["hero_crate1"], (0, 0, 195))
+    # 3. Advances across to 2nd Crate on the right via clearance waypoints:
+    # Waypoint 1: Slide sideways to street center WHILE STAYING SAFELY SOUTH (Y=0.6, crate is at Y=2.8)
+    key(hero, 150, (0.2, 0.6, 0.0), (0, 0, 150))
+    # Waypoint 2: Dash forward straight through wide open street
+    key(hero, 170, (0.5, 4.2, 0.0), (0, 0, 165))
+    # Arrival at Cover 2: Tucked safely behind Crate 2 (at Y=6.2, crate south face is Y=7.2)
+    key(hero, 192, s3["hero_crate2"], (0, 0, 180))
+    key(hero, 218, s3["hero_crate2"], (0, 0, 180))
+    # 4. Hero moves STRAIGHT to exit gate:
+    # Waypoint 1: Slide sideways into street center safely south of Crate 2
+    key(hero, 235, (0.0, 6.2, 0.0), (0, 0, 180))
+    # Waypoint 2: Advance straight north through junction
+    key(hero, 260, (0.0, 12.0, 0.0), (0, 0, 180))
+    key(hero, 290, (0.0, 17.5, 0.0), (0, 0, 180))
+    key(hero, 330, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
+    key(hero, 360, s4["hero_exit"], (0, 0, 180))          # Escapes into freedom
+
+    # --- CAMERA CHOREOGRAPHY ---
+    # Camera follows Hero continuously, panning left at the junction so BOTH
+    # Hero (going straight ahead) and Knight (going down left alley) are framed together!
+    cam_keys = [
+        # Scene 1 & 2: Over Hero's right shoulder at Crate 1
+        (1,   (0.8, -8.0, 2.6)),
+        (45,  (-0.6, -3.2, 2.6)),
+        (135, (-0.6, -3.2, 2.6)),   # Tension hold (Knight scanning in doubt)
+        # Scene 3: Follows Hero across street to Cover 2
+        (165, (0.4, 0.5, 2.5)),
+        (192, (1.2, 2.8, 2.5)),     # Tucked behind Hero at Cover 2
+        (218, (1.2, 2.8, 2.5)),
+        # Scene 4: Follows Hero past Cover 2, panning left to capture both paths!
+        (240, (0.6, 4.2, 2.5)),     # Tracking Hero stepping into street
+        (265, (0.5, 8.5, 2.6)),     # Trailing Hero crossing junction (1.7m clear of Crate 2)
+        (295, (0.4, 13.5, 2.7)),    # Following Hero entering final stretch past junction
+        # FINALE: Camera smoothly straightens directly behind Hero in TPP for gate escape
+        (325, (0.0, 18.5, 3.2)),
+        (360, (0.0, 23.5, 4.2)),
+    ]
+    for f, loc in cam_keys:
+        cam.location = loc
+        cam.keyframe_insert("location", frame=f)
+
+    target_keys = [
+        (1,   (0.0, 5.0, 1.4)),
+        (45,  (0.0, 9.5, 1.5)),
+        (135, (0.0, 9.5, 1.5)),
+        (165, (0.5, 6.0, 1.4)),
+        (192, (1.8, 8.5, 1.4)),
+        (218, (0.8, 11.5, 1.4)),
+        # Junction Split: Pan gently to the left to capture BOTH Hero going straight & Knight going left!
+        (240, (-1.2, 13.0, 1.4)),
+        (265, (-3.0, 14.5, 1.5)),   # Frames both characters in split motion
+        (295, (-2.0, 17.5, 1.6)),   # Lingering on Knight in distance while following Hero ahead
+        # Finale: Recenter looking straight ahead through exit archway
+        (325, (0.0, 26.0, 2.0)),
+        (360, (0.0, 33.0, 2.2)),
+    ]
+    for f, loc in target_keys:
+        look_target.location = loc
+        look_target.keyframe_insert("location", frame=f)
+
+    out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=out_blend)
+    total_objects = len(bpy.data.objects)
+    print(f"[OK] Revised high-density cinematic scene built: {out_blend} (Total objects in scene: {total_objects})")
+
+if __name__ == "__main__":
+    build_scene()
