@@ -12,6 +12,7 @@
 - **Blender Scene File:** [`Swordigo_Stealth_Escape.blend`](file:///c:/Antigravity/Swordigo/Swordigo_Stealth_Escape.blend)
 - **Director Script (Scene Generator):** [`scene_director.py`](file:///c:/Antigravity/Swordigo/scene_director.py)
 - **Render Script:** [`render_video.py`](file:///c:/Antigravity/Swordigo/render_video.py)
+- **Preview Render Script (Final 3.5s):** [`render_preview_clip.py`](file:///c:/Antigravity/Swordigo/render_preview_clip.py)
 - **FCG Guide:** [`FCG_PROJECT_GUIDE.md`](file:///c:/Antigravity/Swordigo/FCG_PROJECT_GUIDE.md)
 - **Compiler Design Architecture:** [`COMPILER_DESIGN_INTEGRATION_GUIDE.md`](file:///c:/Antigravity/Swordigo/COMPILER_DESIGN_INTEGRATION_GUIDE.md)
 
@@ -30,8 +31,8 @@
 ---
 
 ## 4. Key Fixes & Improvements Implemented
-- **Atmospheric Sky & Environment (292 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, and catapult siege ammo pyramids (`projectile_catapult.fbx`).
-- **Cleaned Visibility & Sightlines:** Removed locked wooden castle door and inner recessed wall in the final shot to create a genuine open arched castle portal for the Hero's escape; removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
+- **Atmospheric Sky & Environment (301 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, catapult siege ammo pyramids (`projectile_catapult.fbx`), and realistic 3D interior castle hallway with weapon rack, barrels, crates, and wall banner subtly visible in shadow.
+- **Cleaned Visibility & Sightlines:** Removed locked wooden castle door and inner recessed wall in the final shot to create an authentic 3D open arched portal; removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
 - **Warm Medieval Street Lighting:** Added atmospheric warm lantern and torchlight point sources at cover outposts, market alley, tavern, and gate archways to bring the night town to life.
 - **Architectural & Fortification Expansion:** Integrated the Royal Castle, Cathedral church, catapult defense towers, scaffolding, stone town walls, and perimeter fences.
 - **High-Density Town Clutter (4.5x Density):** 160+ medieval props and structures across 11 zoned sectors.
