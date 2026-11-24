@@ -297,9 +297,8 @@ def build_scene():
     import_prop(b_archery, "Archery_R", (9.5, 17, 0), (0, 0, math.radians(-90)), (5.5, 5.5, 5.5))
     import_prop(b_tower, "Tower_R", (9.5, 24, 0), (0, 0, math.radians(-90)), (7.0, 7.0, 8.5))
 
-    # Grand Castle & Church Skyline
+    # Grand Castle Skyline
     import_prop(b_castle, "Castle_North", (0.0, 48.0, -1.0), scale=(8.5, 8.5, 8.5))
-    import_prop(b_church, "Church_Left", (-24.0, -6.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
@@ -587,45 +586,8 @@ def build_scene():
     import_prop(rock_b, "Rock_R2", (11.0, 7.0, 0), scale=(4.0, 4.0, 4.0))
     import_prop(rock_c, "Rock_R3", (11.5, 26.0, 0), scale=(4.5, 4.5, 4.5))
 
-    # Distant Mountains & Horizon Wilderness
+    # Distant Mountain Center Framing Castle
     import_prop(mountain, "BackMountain_Center", (0.0, 55.0, -2.0), scale=(8.0, 8.0, 8.0))
-    import_prop(hills, "BackHills_L", (-25.0, 48.0, -2.0), scale=(7.0, 7.0, 7.0))
-    import_prop(hills_b, "BackHills_R", (25.0, 48.0, -2.0), scale=(7.0, 7.0, 7.0))
-    import_prop(mountain_b, "BackMountain_L", (-42.0, 55.0, -3.0), scale=(9.0, 9.0, 9.0))
-    import_prop(mountain, "BackMountain_R", (42.0, 55.0, -3.0), scale=(9.0, 9.0, 9.0))
-    import_prop(tree_a, "Tree_GateNorth1", (-5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
-    import_prop(tree_b, "Tree_GateNorth2", (5.5, 34.0, 0), scale=(6.0, 6.0, 6.0))
-    import_prop(tree_a, "Tree_GateNorth3", (0.0, 39.0, 0), scale=(6.5, 6.5, 6.5))
-
-    # =========================================================================
-    # 11B. ZONE: ATMOSPHERIC 3D CLOUDS & SKY DYNAMICS
-    # =========================================================================
-    clouds = [
-        # Inside the archway portal & framing castle and moon
-        (cloud_big, "Cloud_Gate_CenterL", (-1.8, 38.0, 9.0), (3.6, 3.6, 2.8), -3.0),
-        (cloud_small, "Cloud_Gate_CenterR", (2.0, 39.0, 9.2), (3.4, 3.4, 2.6), -2.5),
-        (cloud_big, "Cloud_Castle_Top", (0.0, 43.0, 11.5), (4.2, 4.2, 3.2), -3.5),
-        (cloud_small, "Cloud_Gate_FarL", (-4.2, 36.0, 8.5), (3.2, 3.2, 2.5), -3.0),
-        (cloud_small, "Cloud_Gate_FarR", (4.2, 36.0, 8.5), (3.2, 3.2, 2.5), -3.0),
-        # Rooftop clouds framing street & towers
-        (cloud_big, "Cloud_Roof_L1", (-9.5, 2.0, 10.5), (3.8, 3.8, 3.0), -3.0),
-        (cloud_small, "Cloud_Roof_L2", (-10.5, 14.0, 11.0), (3.5, 3.5, 2.8), -3.0),
-        (cloud_big, "Cloud_Roof_R1", (9.5, 2.0, 10.5), (3.8, 3.8, 3.0), -3.0),
-        (cloud_small, "Cloud_Roof_R2", (10.5, 14.0, 11.0), (3.5, 3.5, 2.8), -3.0),
-        # Side alley clouds
-        (cloud_big, "Cloud_Alley1", (-16.0, 15.5, 10.5), (4.5, 4.5, 3.2), -3.5),
-        (cloud_small, "Cloud_Alley2", (-22.0, 15.5, 11.5), (4.0, 4.0, 3.0), -3.5),
-    ]
-    for c_path, c_name, (cx, cy, cz), c_scale, drift_dx in clouds:
-        c_obj = import_prop(c_path, c_name, (cx, cy, cz), (0, 0, math.radians(10)), c_scale)
-        if c_obj:
-            if c_obj.animation_data:
-                c_obj.animation_data_clear()
-            c_obj.location = (cx, cy, cz)
-            c_obj.keyframe_insert("location", frame=1)
-            c_obj.location = (cx + drift_dx, cy, cz)
-            c_obj.keyframe_insert("location", frame=360)
-            c_obj.location = (cx, cy, cz)
 
     # =========================================================================
     # 11C. ZONE: CATAPULT PROJECTILES & SIEGE FORTIFICATIONS
