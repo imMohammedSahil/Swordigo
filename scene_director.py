@@ -318,13 +318,26 @@ def build_scene():
             mesh_obj.data.update()
             bm.free()
 
-            # Dark interior doorway passage leading into castle hall
-            tunnel_mat = bpy.data.materials.new("Castle_Interior_Dark")
-            tunnel_mat.diffuse_color = (0.02, 0.02, 0.04, 1.0)
-            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 43.0, 1.6), scale=(2.8, 6.0, 3.6))
-            c_tunnel = bpy.context.active_object
-            c_tunnel.name = "Castle_Open_Doorway_Tunnel"
-            c_tunnel.data.materials.append(tunnel_mat)
+            # Realistic 3D interior castle hallway with atmospheric depth
+            hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
+            hall_mat.diffuse_color = (0.07, 0.08, 0.11, 1.0)
+            for w_name, w_loc, w_scale in [
+                ("Hallway_Wall_L", (-1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
+                ("Hallway_Wall_R", (1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
+                ("Hallway_Ceiling", (0.0, 43.0, 3.6), (2.8, 6.5, 0.2)),
+                ("Hallway_BackWall", (0.0, 46.2, 1.8), (2.8, 0.2, 3.8)),
+                ("Hallway_Floor", (0.0, 43.0, 0.0), (2.8, 6.5, 0.1)),
+            ]:
+                bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc, scale=w_scale)
+                w_obj = bpy.context.active_object
+                w_obj.name = w_name
+                w_obj.data.materials.append(hall_mat)
+
+            # Interior props subtly visible in darkness
+            import_prop(weaponrack, "Hallway_Weaponrack", (-0.72, 41.6, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
+            import_prop(barrel, "Hallway_Barrel", (0.75, 41.8, 0.0), scale=(3.4, 3.4, 3.4))
+            import_prop(crate_sm, "Hallway_Crate", (0.72, 42.8, 0.0), scale=(3.8, 3.8, 3.8))
+            import_prop(flag_b, "Hallway_Banner", (-1.15, 43.2, 1.8), (0, 0, math.radians(90)), (2.2, 2.2, 2.2))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))

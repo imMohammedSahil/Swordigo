@@ -8,6 +8,7 @@
 
 ## 2. Master Deliverables
 - **Cutscene Video (720p, 24 fps, 15 sec):** [`swordigo_stealth_escape_720p.mp4`](file:///c:/Antigravity/Swordigo/swordigo_stealth_escape_720p.mp4)
+- **Final Shot Preview Video (3.5 sec, Frames 276-360):** [`swordigo_final_shot.mp4`](file:///c:/Antigravity/Swordigo/swordigo_final_shot.mp4)
 - **Blender Scene File:** [`Swordigo_Stealth_Escape.blend`](file:///c:/Antigravity/Swordigo/Swordigo_Stealth_Escape.blend)
 - **Director Script (Scene Generator):** [`scene_director.py`](file:///c:/Antigravity/Swordigo/scene_director.py)
 - **Render Script:** [`render_video.py`](file:///c:/Antigravity/Swordigo/render_video.py)
