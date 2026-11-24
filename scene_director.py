@@ -318,9 +318,9 @@ def build_scene():
             mesh_obj.data.update()
             bm.free()
 
-            # Realistic 3D interior castle hallway with atmospheric depth
+            # Realistic 3D interior castle hallway with deep atmospheric darkness
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            hall_mat.diffuse_color = (0.07, 0.08, 0.11, 1.0)
+            hall_mat.diffuse_color = (0.012, 0.015, 0.022, 1.0)
             for w_name, w_loc, w_scale in [
                 ("Hallway_Wall_L", (-1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
                 ("Hallway_Wall_R", (1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
@@ -333,11 +333,13 @@ def build_scene():
                 w_obj.name = w_name
                 w_obj.data.materials.append(hall_mat)
 
-            # Interior props subtly visible in darkness
-            import_prop(weaponrack, "Hallway_Weaponrack", (-0.72, 41.6, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
-            import_prop(barrel, "Hallway_Barrel", (0.75, 41.8, 0.0), scale=(3.4, 3.4, 3.4))
-            import_prop(crate_sm, "Hallway_Crate", (0.72, 42.8, 0.0), scale=(3.8, 3.8, 3.8))
-            import_prop(flag_b, "Hallway_Banner", (-1.15, 43.2, 1.8), (0, 0, math.radians(90)), (2.2, 2.2, 2.2))
+            # Interior props recessed deeper into shadow ("in darkness they are vis but less")
+            # Left: Armory weapon rack & royal banner deep in gloom
+            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
+            import_prop(flag_b, "Hallway_Banner", (-1.15, 44.0, 1.8), (0, 0, math.radians(90)), (2.2, 2.2, 2.2))
+            # Right: Military long chest & bucket of arrows (replacing the barrel / jug)
+            import_prop(crate_long, "Hallway_Chest", (0.75, 43.2, 0.0), (0, 0, math.radians(90)), (3.8, 3.8, 3.8))
+            import_prop(bucket_arrows, "Hallway_Arrows", (0.78, 44.2, 0.0), scale=(3.4, 3.4, 3.4))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))

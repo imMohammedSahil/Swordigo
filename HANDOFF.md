@@ -31,8 +31,8 @@
 ---
 
 ## 4. Key Fixes & Improvements Implemented
-- **Atmospheric Sky & Environment (301 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, catapult siege ammo pyramids (`projectile_catapult.fbx`), and realistic 3D interior castle hallway with weapon rack, barrels, crates, and wall banner subtly visible in shadow.
-- **Cleaned Visibility & Sightlines:** Removed locked wooden castle door and inner recessed wall in the final shot to create an authentic 3D open arched portal; removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
+- **Atmospheric Sky & Environment (301 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, catapult siege ammo pyramids (`projectile_catapult.fbx`), and realistic 3D interior castle hallway with weapon rack, military weapons chest, and quiver of arrows subtly visible in deep atmospheric shadow.
+- **Cleaned Visibility & Sightlines:** Replaced the barrel ("jug") with a military long chest and quiver of arrows, and darkened the hallway walls and floor to deep shadow so interior props remain subtly visible without excessive brightness; removed locked wooden castle door and inner recessed wall in the final shot to create an authentic 3D open arched portal; removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
 - **Warm Medieval Street Lighting:** Added atmospheric warm lantern and torchlight point sources at cover outposts, market alley, tavern, and gate archways to bring the night town to life.
 - **Architectural & Fortification Expansion:** Integrated the Royal Castle, Cathedral church, catapult defense towers, scaffolding, stone town walls, and perimeter fences.
 - **High-Density Town Clutter (4.5x Density):** 160+ medieval props and structures across 11 zoned sectors.
