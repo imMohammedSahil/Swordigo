@@ -346,19 +346,19 @@ def build_scene():
                     p.name = f"Hallway_Pillar_{idx}_{sx}"
                     p.data.materials.append(stair_mat)
 
-            # Grand stone staircase ascending into the dark castle keep (Y=44.0 to 47.6)
+            # Grand stone staircase ascending into the dark castle keep (Y=44.5 to 48.0)
             for s_idx in range(7):
-                sy = 44.0 + s_idx * 0.55
+                sy = 44.5 + s_idx * 0.55
                 sz = 0.14 + s_idx * 0.22
                 bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.3, 0.60, sz))
                 st = bpy.context.active_object
                 st.name = f"Hallway_Stair_{s_idx}"
                 st.data.materials.append(stair_mat)
 
-            # Interior props cleanly placed with zero clipping
-            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 42.4, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3))
-            import_prop(crate_long, "Hallway_Chest", (0.88, 42.8, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
-            import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 41.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2))
+            # Interior props pushed deeper into shadow with zero clipping
+            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3))
+            import_prop(crate_long, "Hallway_Chest", (0.88, 43.5, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
+            import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 42.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
