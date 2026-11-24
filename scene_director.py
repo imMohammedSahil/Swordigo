@@ -318,28 +318,42 @@ def build_scene():
             mesh_obj.data.update()
             bm.free()
 
-            # Realistic 3D interior castle hallway with deep atmospheric darkness
+            # Realistic 3D interior castle hallway with deep atmospheric darkness & lengthy perspective
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            hall_mat.diffuse_color = (0.012, 0.015, 0.022, 1.0)
-            for w_name, w_loc, w_scale in [
-                ("Hallway_Wall_L", (-1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
-                ("Hallway_Wall_R", (1.3, 43.0, 1.8), (0.2, 6.5, 3.8)),
-                ("Hallway_Ceiling", (0.0, 43.0, 3.6), (2.8, 6.5, 0.2)),
-                ("Hallway_BackWall", (0.0, 46.2, 1.8), (2.8, 0.2, 3.8)),
-                ("Hallway_Floor", (0.0, 43.0, 0.0), (2.8, 6.5, 0.1)),
-            ]:
+            hall_mat.diffuse_color = (0.006, 0.008, 0.012, 1.0)
+            corridor_parts = [
+                ("Hallway_Wall_L", (-1.3, 48.0, 2.0), (0.2, 16.5, 4.2)),
+                ("Hallway_Wall_R", (1.3, 48.0, 2.0), (0.2, 16.5, 4.2)),
+                ("Hallway_Ceiling", (0.0, 48.0, 3.8), (2.8, 16.5, 0.2)),
+                ("Hallway_Floor", (0.0, 48.0, 0.0), (2.8, 16.5, 0.1)),
+                ("Hallway_BackWall", (0.0, 56.2, 2.0), (2.8, 0.2, 4.2)),
+            ]
+            for w_name, w_loc, w_scale in corridor_parts:
                 bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc, scale=w_scale)
                 w_obj = bpy.context.active_object
                 w_obj.name = w_name
                 w_obj.data.materials.append(hall_mat)
 
-            # Interior props recessed deeper into shadow ("in darkness they are vis but less")
-            # Left: Armory weapon rack & royal banner deep in gloom
-            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
+            # Repeating interior archway ribs deep inside the lengthy hallway (Y=46, 50, 54)
+            arch_mat = bpy.data.materials.new("Hallway_Arch_Rib")
+            arch_mat.diffuse_color = (0.010, 0.012, 0.018, 1.0)
+            for idx, arch_y in enumerate([46.0, 50.0, 54.0]):
+                for p_loc, p_scale in [
+                    ((-1.18, arch_y, 1.8), (0.15, 0.3, 3.6)),
+                    ((1.18, arch_y, 1.8), (0.15, 0.3, 3.6)),
+                    ((0.0, arch_y, 3.5), (2.5, 0.3, 0.25))
+                ]:
+                    bpy.ops.mesh.primitive_cube_add(size=1, location=p_loc, scale=p_scale)
+                    p_obj = bpy.context.active_object
+                    p_obj.data.materials.append(arch_mat)
+
+            # Interior props recessed into lengthy shadowy hallway
+            # Left: Armory weapon rack brought inward to X=-0.65 for clear visibility & royal banner
+            import_prop(weaponrack, "Hallway_Weaponrack", (-0.65, 42.6, 0.0), (0, 0, math.radians(75)), (3.5, 3.5, 3.5))
             import_prop(flag_b, "Hallway_Banner", (-1.15, 44.0, 1.8), (0, 0, math.radians(90)), (2.2, 2.2, 2.2))
-            # Right: Military long chest & bucket of arrows (replacing the barrel / jug)
-            import_prop(crate_long, "Hallway_Chest", (0.75, 43.2, 0.0), (0, 0, math.radians(90)), (3.8, 3.8, 3.8))
-            import_prop(bucket_arrows, "Hallway_Arrows", (0.78, 44.2, 0.0), scale=(3.4, 3.4, 3.4))
+            # Right: Military long chest & bucket of arrows
+            import_prop(crate_long, "Hallway_Chest", (0.70, 43.2, 0.0), (0, 0, math.radians(90)), (3.6, 3.6, 3.6))
+            import_prop(bucket_arrows, "Hallway_Arrows", (0.75, 44.5, 0.0), scale=(3.4, 3.4, 3.4))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
