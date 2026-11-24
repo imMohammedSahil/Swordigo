@@ -30,7 +30,7 @@
 
 ## 4. Key Fixes & Improvements Implemented
 - **Atmospheric Sky & Environment (292 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, and catapult siege ammo pyramids (`projectile_catapult.fbx`).
-- **Cleaned Visibility & Sightlines:** Removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
+- **Cleaned Visibility & Sightlines:** Removed locked wooden castle door and inner recessed wall in the final shot to create a genuine open arched castle portal for the Hero's escape; removed center gate tree to keep castle doorway completely open and unobstructed; removed off-camera distant mountains and side church to optimize scene cleanliness and performance; removed clouds per presentation requirements.
 - **Warm Medieval Street Lighting:** Added atmospheric warm lantern and torchlight point sources at cover outposts, market alley, tavern, and gate archways to bring the night town to life.
 - **Architectural & Fortification Expansion:** Integrated the Royal Castle, Cathedral church, catapult defense towers, scaffolding, stone town walls, and perimeter fences.
 - **High-Density Town Clutter (4.5x Density):** 160+ medieval props and structures across 11 zoned sectors.

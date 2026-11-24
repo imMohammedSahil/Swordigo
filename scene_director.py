@@ -297,8 +297,34 @@ def build_scene():
     import_prop(b_archery, "Archery_R", (9.5, 17, 0), (0, 0, math.radians(-90)), (5.5, 5.5, 5.5))
     import_prop(b_tower, "Tower_R", (9.5, 24, 0), (0, 0, math.radians(-90)), (7.0, 7.0, 8.5))
 
-    # Grand Castle Skyline
-    import_prop(b_castle, "Castle_North", (0.0, 48.0, -1.0), scale=(8.5, 8.5, 8.5))
+    # Grand Castle Skyline with Open Entrance (locked wooden door removed)
+    castle_obj = import_prop(b_castle, "Castle_North", (0.0, 48.0, -1.0), scale=(8.5, 8.5, 8.5))
+    if castle_obj:
+        mesh_obj = castle_obj if castle_obj.type == 'MESH' else next((c for c in castle_obj.children if c.type == 'MESH'), None)
+        if mesh_obj:
+            import bmesh
+            bm = bmesh.new()
+            bm.from_mesh(mesh_obj.data)
+            # Remove closed wooden door faces, handles, and recessed back wall to keep castle door open
+            del_indices = [2299, 2300, 2301, 2302, 2304] + [
+                f.index for f in bm.faces 
+                if abs(f.calc_center_median().x) < 0.22 
+                and -0.86 < f.calc_center_median().y < -0.80 
+                and f.calc_center_median().z < 0.52
+            ]
+            del_faces = [f for f in bm.faces if f.index in del_indices]
+            bmesh.ops.delete(bm, geom=del_faces, context='FACES_ONLY')
+            bm.to_mesh(mesh_obj.data)
+            mesh_obj.data.update()
+            bm.free()
+
+            # Dark interior doorway passage leading into castle hall
+            tunnel_mat = bpy.data.materials.new("Castle_Interior_Dark")
+            tunnel_mat.diffuse_color = (0.02, 0.02, 0.04, 1.0)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 43.0, 1.6), scale=(2.8, 6.0, 3.6))
+            c_tunnel = bpy.context.active_object
+            c_tunnel.name = "Castle_Open_Doorway_Tunnel"
+            c_tunnel.data.materials.append(tunnel_mat)
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
