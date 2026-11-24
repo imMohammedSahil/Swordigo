@@ -176,6 +176,16 @@ def build_scene():
     b_blacksmith = os.path.join(env, "buildings", "blue", "building_blacksmith_blue.fbx")
     b_well = os.path.join(env, "buildings", "blue", "building_well_blue.fbx")
     b_archery = os.path.join(env, "buildings", "blue", "building_archeryrange_blue.fbx")
+    b_castle = os.path.join(env, "buildings", "blue", "building_castle_blue.fbx")
+    b_church = os.path.join(env, "buildings", "blue", "building_church_blue.fbx")
+    b_tower_catapult = os.path.join(env, "buildings", "blue", "building_tower_catapult_blue.fbx")
+    b_scaffolding = os.path.join(env, "buildings", "neutral", "building_scaffolding.fbx")
+
+    # Walls & Fortifications
+    wall_straight = os.path.join(env, "buildings", "neutral", "wall_straight.fbx")
+    wall_gate = os.path.join(env, "buildings", "neutral", "wall_straight_gate.fbx")
+    fence_stone = os.path.join(env, "buildings", "neutral", "fence_stone_straight.fbx")
+    fence_wood = os.path.join(env, "buildings", "neutral", "fence_wood_straight.fbx")
 
     # Clutter Props
     crate_big = os.path.join(env, "decoration", "props", "crate_A_big.fbx")
@@ -239,6 +249,35 @@ def build_scene():
     import_prop(b_barracks, "Barracks_R", (9.0, 9, 0), (0, 0, math.radians(-90)), (6.5, 6.5, 6.5))
     import_prop(b_archery, "Archery_R", (9.5, 17, 0), (0, 0, math.radians(-90)), (5.5, 5.5, 5.5))
     import_prop(b_tower, "Tower_R", (9.5, 24, 0), (0, 0, math.radians(-90)), (7.0, 7.0, 8.5))
+
+    # Grand Castle & Church Skyline
+    import_prop(b_castle, "Castle_North", (0.0, 48.0, -1.0), scale=(8.5, 8.5, 8.5))
+    import_prop(b_church, "Church_Left", (-24.0, -6.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
+    
+    # Catapult Defense Towers Flanking Main North Wall
+    import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
+    import_prop(b_tower_catapult, "Catapult_Tower_R", (11.0, 31.0, 0.0), (0, 0, math.radians(-90)), (6.5, 6.5, 7.5))
+
+    # Building Scaffolding
+    import_prop(b_scaffolding, "Scaffolding_Barracks_L", (-7.2, 4.0, 0.0), (0, 0, math.radians(90)), (4.0, 4.0, 4.5))
+    import_prop(b_scaffolding, "Scaffolding_Archery_R", (7.2, 15.5, 0.0), (0, 0, math.radians(-90)), (4.0, 4.0, 4.5))
+
+    # Defensive Walls & Side Alley Wall Gate
+    import_prop(wall_gate, "Alley_Wall_Gate", (-20.0, 15.5, 0.0), (0, 0, math.radians(90)), (6.0, 6.0, 6.0))
+    import_prop(wall_straight, "North_Wall_L1", (-13.0, 28.0, 0.0), scale=(6.0, 6.0, 6.0))
+    import_prop(wall_straight, "North_Wall_L2", (-19.0, 28.0, 0.0), scale=(6.0, 6.0, 6.0))
+    import_prop(wall_straight, "North_Wall_R1", (13.0, 28.0, 0.0), scale=(6.0, 6.0, 6.0))
+    import_prop(wall_straight, "North_Wall_R2", (19.0, 28.0, 0.0), scale=(6.0, 6.0, 6.0))
+
+    # Stone Fences (Courtyard boundaries)
+    import_prop(fence_stone, "Fence_Stone_R1", (6.5, 13.5, 0.0), (0, 0, math.radians(90)), (5.0, 5.0, 5.0))
+    import_prop(fence_stone, "Fence_Stone_R2", (6.5, 18.5, 0.0), (0, 0, math.radians(90)), (5.0, 5.0, 5.0))
+    import_prop(fence_stone, "Fence_Stone_L1", (-6.5, -6.5, 0.0), (0, 0, math.radians(90)), (5.0, 5.0, 5.0))
+
+    # Wood Fences (Market perimeter)
+    import_prop(fence_wood, "Fence_Wood_Alley_S1", (-10.0, 10.2, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(fence_wood, "Fence_Wood_Alley_S2", (-14.0, 10.2, 0.0), scale=(5.0, 5.0, 5.0))
+    import_prop(fence_wood, "Fence_Wood_Alley_S3", (-18.0, 10.2, 0.0), scale=(5.0, 5.0, 5.0))
 
     # =========================================================================
     # 2. ZONE: COVER 1 FORTRESS (X=-1.2..-4.2, Y=1.6..4.5) - DENSE CONCEALMENT
