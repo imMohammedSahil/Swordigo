@@ -21,7 +21,7 @@ import random
 
 CONFIG = {
     "fps": 24,
-    "total_frames": 360,
+    "total_frames": 560,
     
     # --- SCENE 1: START (Frames 1 - 55) ---
     # Knight faces AWAY down the street.
@@ -48,12 +48,19 @@ CONFIG = {
         "guard_junction": (0.0, 15.5, 0.0), # Smoothly reaches junction center at Y=15.5
     },
 
-    # --- SCENE 4: SIDE-PROFILE SHOT & STRAIGHT EXIT (Frames 221 - 360) ---
+    # --- SCENE 4: SNEAK PAST JUNCTION (Frames 221 - 330) ---
     "scene_4": {
-        "start": 221, "end": 360,
-        "guard_side_alley": (-14.0, 15.5, 0.0), # Knight walks away down clear, open market alley
-        "hero_straight_gate": (0.0, 14.5, 0.0),  # Slow stealth sneak down center open street
-        "hero_exit": (0.0, 18.0, 0.0),          # Undetected past junction in the shadows
+        "start": 221, "end": 330,
+        "guard_side_alley": (-15.0, 15.5, 0.0), # Knight walks away down clear, open market alley
+        "hero_junction": (0.0, 15.5, 0.0),     # Hero reaches junction in the shadows
+    },
+
+    # --- SCENE 5: GRAND CASTLE APPROACH & ENTRANCE (Frames 331 - 560) ---
+    "scene_5": {
+        "start": 331, "end": 560,
+        "hero_carpet_start": (0.0, 28.5, 0.0),   # Steps onto grand red royal carpet
+        "hero_castle_gate": (0.0, 40.5, 0.0),    # Passes through grand castle archway
+        "hero_castle_interior": (0.0, 45.0, 0.36), # Enters castle keep onto torchlit grand stairs
     }
 }
 
@@ -1170,7 +1177,7 @@ def build_scene():
     # =========================================================================
     # 14. KEYFRAME CHOREOGRAPHY & CHARACTER ACTIONS
     # =========================================================================
-    s1, s2, s3, s4 = CONFIG["scene_1"], CONFIG["scene_2"], CONFIG["scene_3"], CONFIG["scene_4"]
+    s1, s2, s3, s4, s5 = CONFIG["scene_1"], CONFIG["scene_2"], CONFIG["scene_3"], CONFIG["scene_4"], CONFIG["scene_5"]
 
     def key(obj, f, loc, rot_deg):
         obj.location = loc
@@ -1208,15 +1215,15 @@ def build_scene():
     key(guard, 190, s3["guard_junction"], (0, 0, 180))
     # 4. Turns 90 degrees left to face directly down the side alley (-X)!
     key(guard, 210, s3["guard_junction"], (0, 0, 270))
-    key(guard, 320, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
-    key(guard, 360, s4["guard_side_alley"], (0, 0, 270))
+    key(guard, 330, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
+    key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips with overlapping blend_in (prevents T-pose arm dip)
     add_character_clip(guard, "Idle", 1, duration_f=135, blend_in=0, blend_out=0)
     add_character_clip(guard, "Walking_B", 128, duration_f=68, blend_in=8, blend_out=0)
     add_character_clip(guard, "Idle", 188, duration_f=28, blend_in=8, blend_out=0)
-    add_character_clip(guard, "Walking_B", 208, duration_f=118, blend_in=8, blend_out=0)
-    add_character_clip(guard, "Idle", 318, duration_f=45, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Walking_B", 208, duration_f=128, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Idle", 328, duration_f=232, blend_in=8, blend_out=0)
 
     # --- HERO ANIMATION ---
     # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT
@@ -1237,8 +1244,14 @@ def build_scene():
     key(hero, 270, (0.8, 6.4, 0.0), (0, 0, 165))
     key(hero, 285, (0.2, 7.5, 0.0), (0, 0, 180))
     key(hero, 310, (0.0, 11.0, 0.0), (0, 0, 180))
-    key(hero, 335, s4["hero_straight_gate"], (0, 0, 180))
-    key(hero, 360, s4["hero_exit"], (0, 0, 180))
+    key(hero, 335, s4["hero_junction"], (0, 0, 180))
+    # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and into castle!
+    key(hero, 375, (0.0, 21.0, 0.0), (0, 0, 180))
+    key(hero, 420, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
+    key(hero, 470, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
+    key(hero, 515, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
+    key(hero, 545, (0.0, 43.5, 0.14), (0, 0, 180))       # Steps into dark castle hallway between interior pillars
+    key(hero, 560, s5["hero_castle_interior"], (0, 0, 180)) # Y=45.0, Z=0.36 (ascends castle stairs in silhouette)
 
     # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
     # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low -> rise
@@ -1252,7 +1265,9 @@ def build_scene():
     add_character_clip(hero, "Sit_Floor_StandUp", 255, scale=1.3, blend_in=0, blend_out=8)
     
     # 3. Slow, quiet stealth sneak down clear street while Knight walks away
-    add_character_clip(hero, "Walking_C", 268, duration_f=92, blend_in=8, blend_out=0)
+    add_character_clip(hero, "Walking_C", 268, duration_f=68, blend_in=8, blend_out=8)
+    # 4. Resolute walking stride down royal red carpet through castle arch into keep!
+    add_character_clip(hero, "Walking_B", 330, duration_f=230, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1267,11 +1282,15 @@ def build_scene():
         (170, (-0.2, 0.5, 2.4)),
         (205, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
         (255, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
-        # Scene 4: Follows Hero slowly sneaking forward, keeping both Hero and retreating Knight in frame!
-        (280, (0.5, 4.5, 2.4)),
-        (310, (0.2, 7.5, 2.4)),
-        (335, (0.0, 10.5, 2.5)),
-        (360, (0.0, 13.0, 2.6)),
+        # Scene 4: Follows Hero slowly sneaking past junction
+        (285, (0.5, 5.0, 2.4)),
+        (335, (0.2, 10.5, 2.5)),
+        # Scene 5: Cinematic tracking camera following Hero all the way into the castle
+        (375, (0.4, 15.0, 2.7)),    # Tracking down central avenue
+        (420, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
+        (470, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
+        (515, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
+        (560, (0.0, 37.5, 2.4)),    # Framing Hero stepping through castle portal into dark interior
     ]
     for f, loc in cam_keys:
         cam.location = loc
@@ -1287,8 +1306,12 @@ def build_scene():
         # Junction Split: Watch Knight walking away down left alley while Hero creeps forward
         (255, (-1.5, 14.5, 1.4)),
         (285, (0.2, 11.5, 1.4)),
-        (320, (0.0, 14.5, 1.4)),
-        (360, (0.0, 18.0, 1.5)),
+        (335, (0.0, 16.5, 1.5)),
+        (375, (0.0, 24.0, 1.6)),
+        (420, (0.0, 30.5, 1.7)),
+        (470, (0.0, 38.0, 1.8)),
+        (515, (0.0, 42.0, 1.8)),
+        (560, (0.0, 45.5, 1.8)),
     ]
     for f, loc in target_keys:
         look_target.location = loc

@@ -16,7 +16,8 @@ def render_and_encode():
     scene.render.resolution_percentage = 100
     scene.render.fps = 24
     scene.frame_start = 1
-    scene.frame_end = 360
+    # Maintain full timeline set by scene_director (e.g. 560 frames)
+    total_frames = scene.frame_end
 
     # Workbench for high-speed stylized render
     scene.render.engine = 'BLENDER_WORKBENCH'
@@ -29,7 +30,7 @@ def render_and_encode():
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = os.path.join(frames_dir, "frame_")
 
-    print("[1/2] Rendering 360 frames (720p)...")
+    print(f"[1/2] Rendering {total_frames} frames (720p)...")
     bpy.ops.render.render(animation=True)
     print("[1/2] Frames render complete!")
 
