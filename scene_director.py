@@ -331,13 +331,6 @@ def build_scene():
     sky_mat.diffuse_color = (0.05, 0.08, 0.16, 1.0)
     sky_backdrop.data.materials.append(sky_mat)
 
-    # Stylized Glowing 3D Moon
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=2.0, location=(3.2, 44.0, 10.8))
-    moon_sphere = bpy.context.active_object
-    moon_sphere.name = "Moon_Sphere"
-    moon_mat = bpy.data.materials.new("Moon_Mat")
-    moon_mat.diffuse_color = (1.0, 0.98, 0.82, 1.0)
-    moon_sphere.data.materials.append(moon_mat)
 
     # =========================================================================
     # ASSET PATH DEFINITIONS
