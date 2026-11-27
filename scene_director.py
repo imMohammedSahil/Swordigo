@@ -194,9 +194,19 @@ def build_scene():
     scene.frame_start = 1
     scene.frame_end = CONFIG["total_frames"]
 
-    # Cinematic EEVEE Next + Raytraced AO/GI + AgX Color Management
+    # Cinematic EEVEE Next + Clean Raytraced AO + High-Precision Shadows + AgX
     scene.render.engine = 'BLENDER_EEVEE'
     scene.eevee.use_shadows = True
+    if hasattr(scene.eevee, "shadow_pool_size"):
+        scene.eevee.shadow_pool_size = '1024'
+    if hasattr(scene.eevee, "shadow_ray_count"):
+        scene.eevee.shadow_ray_count = 4
+    if hasattr(scene.eevee, "shadow_step_count"):
+        scene.eevee.shadow_step_count = 16
+    if hasattr(scene.eevee, "shadow_resolution_scale"):
+        scene.eevee.shadow_resolution_scale = 2.0
+    if hasattr(scene.eevee, "use_shadow_jitter_viewport"):
+        scene.eevee.use_shadow_jitter_viewport = True
     if hasattr(scene.eevee, "use_raytracing"):
         scene.eevee.use_raytracing = True
     if hasattr(scene.eevee, "use_fast_gi"):
@@ -209,6 +219,8 @@ def build_scene():
         scene.eevee.clamp_surface_indirect = 2.0
     if hasattr(scene.eevee, "gi_glossy_clamp"):
         scene.eevee.gi_glossy_clamp = 2.0
+    if hasattr(scene.eevee, "taa_samples"):
+        scene.eevee.taa_samples = 32
     if hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples = 32
     scene.view_settings.view_transform = 'AgX'
@@ -256,21 +268,31 @@ def build_scene():
 
     env = os.path.join(base_dir, "assets", "medieval_env", "addons", "kaykit_medieval_hexagon_pack", "Assets", "fbx")
     
-    # Cool Blue-Silver Moonlight (balanced for dark stealth atmosphere)
+    # Cool Blue-Silver Moonlight (focused cascade for ultra-crisp shadows)
     moon_data = bpy.data.lights.new(name="Moonlight", type='SUN')
     moon_data.energy = 1.4
     moon_data.color = (0.48, 0.64, 1.0)
-    moon_data.angle = math.radians(3.0)
+    moon_data.angle = math.radians(1.5)
+    if hasattr(moon_data, "shadow_cascade_max_distance"):
+        moon_data.shadow_cascade_max_distance = 65.0
+    if hasattr(moon_data, "shadow_filter_radius"):
+        moon_data.shadow_filter_radius = 2.0
+    if hasattr(moon_data, "use_shadow_jitter"):
+        moon_data.use_shadow_jitter = True
     moon = bpy.data.objects.new("Moonlight", moon_data)
     moon.rotation_euler = (math.radians(50), math.radians(20), math.radians(-45))
     bpy.context.collection.objects.link(moon)
 
-    # Atmospheric Town Lighting (Warm Torches & Lanterns)
+    # Atmospheric Town Lighting (Warm Torches & Lanterns - crisp clean cast shadows)
     def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0):
         t_data = bpy.data.lights.new(name=name, type='POINT')
         t_data.energy = energy
         t_data.color = color
-        t_data.shadow_soft_size = 0.45
+        t_data.shadow_soft_size = 0.08
+        if hasattr(t_data, "shadow_filter_radius"):
+            t_data.shadow_filter_radius = 2.0
+        if hasattr(t_data, "use_shadow_jitter"):
+            t_data.use_shadow_jitter = True
         t_obj = bpy.data.objects.new(name, t_data)
         t_obj.location = loc
         bpy.context.collection.objects.link(t_obj)
@@ -1238,7 +1260,11 @@ def build_scene():
         gt_light_data = bpy.data.lights.new("Guard_Torch_Light", 'POINT')
         gt_light_data.energy = 160.0
         gt_light_data.color = (1.0, 0.56, 0.18)
-        gt_light_data.shadow_soft_size = 0.25
+        gt_light_data.shadow_soft_size = 0.08
+        if hasattr(gt_light_data, "shadow_filter_radius"):
+            gt_light_data.shadow_filter_radius = 2.0
+        if hasattr(gt_light_data, "use_shadow_jitter"):
+            gt_light_data.use_shadow_jitter = True
         gt_light = bpy.data.objects.new("Guard_Torch_Light", gt_light_data)
         gt_light.location = (0.0, 0.0, 1.15)
         bpy.context.collection.objects.link(gt_light)
@@ -1482,6 +1508,14 @@ def build_scene():
         look_target.keyframe_insert("location", frame=f)
 
     print("[CAPE] Grounded capes with subtle micro-sway active (zero 90-degree flapping).")
+
+    # Fix low-poly shadow terminator stepping across all mesh characters and props
+    for o in bpy.data.objects:
+        if o.type == 'MESH':
+            if hasattr(o, 'shadow_terminator_shading_offset'):
+                o.shadow_terminator_shading_offset = 0.15
+            if hasattr(o, 'shadow_terminator_normal_offset'):
+                o.shadow_terminator_normal_offset = 0.15
 
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)

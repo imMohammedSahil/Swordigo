@@ -16,6 +16,7 @@
 5. **Stealth & Camera Sync:** Hero and Camera hold behind Crate 1 until frame 172. Hero only dashes to Cover 2 after Knight completely turns north and begins walking.
 6. **Cinematic EEVEE Lighting, Dark Sky & Torch Fix:** Switched `render_video.py` and `scene_director.py` to `BLENDER_EEVEE` (`AgX`, raytraced AO/GI, 16-sample render), created a dark midnight `Night_World` shader + matte `Sky_Mat` (eliminating white sky), set high-roughness PBR cobblestone materials (fixing white tile borders in shadows), and attached a physical handheld `Guard_Torch` (`torch_lit.glb` + flickering flame & forward `Guard_Spot`) to the Knight's right hand (`handslot.r`).
 7. **Elimination of Red Dot Fireflies (Fast GI Noise):** Switched EEVEE fast GI method from noisy screen-space `GLOBAL_ILLUMINATION` to `AMBIENT_OCCLUSION_ONLY` with indirect surface and glossy clamping ($2.0$). Completely eliminates the stippled red/orange firefly dots bouncing off the royal carpet and torchlight around the castle archway.
+8. **Crisp Shadow Edges & Terminator Smoothing:** Upgraded EEVEE shadow engine (`shadow_pool_size='1024'`, `shadow_ray_count=4`, `shadow_step_count=16`, `shadow_resolution_scale=2.0`), tightened torch soft radius from $0.45\text{m}$ to $0.08\text{m}$ with `use_shadow_jitter=True`, tightened Moonlight cascade to $65\text{m}$, and added `shadow_terminator_shading_offset=0.15` across all meshes. Completely removes blurry dither noise, shadow crawling, and blocky terminator stepping on Hero's cloak and props.
 
 ---
 
