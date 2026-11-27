@@ -28,7 +28,7 @@ CONFIG = {
     # Hero enters and tucks behind the tall crate fortress on the LEFT at (-2.4, 0.6).
     "scene_1": {
         "start": 1, "end": 55,
-        "hero_start": (-1.0, -5.0, 0.0),
+        "hero_start": (-2.0, -2.0, 0.0),    # Measured slow stealth start close to cover
         "hero_crate1": (-2.4, 0.6, 0.0),    # Safely south of Crate 1 (crate south face is Y=1.65)
         "guard_pos": (0.0, 11.0, 0.0),
     },
@@ -52,8 +52,8 @@ CONFIG = {
     "scene_4": {
         "start": 221, "end": 360,
         "guard_side_alley": (-14.0, 15.5, 0.0), # Knight walks away down clear, open market alley
-        "hero_straight_gate": (0.0, 24.0, 0.0),  # Hero moves straight to exit
-        "hero_exit": (0.0, 30.0, 0.0),
+        "hero_straight_gate": (0.4, 13.5, 0.0),  # Slow stealth sneak towards junction
+        "hero_exit": (0.0, 17.5, 0.0),          # Undetected past junction in the shadows
     }
 }
 
@@ -1219,76 +1219,72 @@ def build_scene():
     add_character_clip(guard, "Idle", 318, duration_f=45, blend_in=8, blend_out=0)
 
     # --- HERO ANIMATION ---
-    # 1. Enters & slips behind Crate 1 on the LEFT
+    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT
     key(hero, 1, s1["hero_start"], (0, 0, 180))
     key(hero, 45, s1["hero_crate1"], (0, 0, 195))
     # 2. Hides behind Crate 1 on left during guard's scan (stationary hold)
-    key(hero, 135, s1["hero_crate1"], (0, 0, 195))
-    # 3. Advances across to 2nd Crate on the right via clearance waypoints:
-    key(hero, 150, (0.2, 0.6, 0.0), (0, 0, 150))
-    key(hero, 170, (0.5, 4.2, 0.0), (0, 0, 165))
-    key(hero, 192, s3["hero_crate2"], (0, 0, 180))
+    key(hero, 140, s1["hero_crate1"], (0, 0, 195))
+    # 3. Sneaks slowly across to 2nd Crate on the right via cautious waypoints:
+    key(hero, 155, (-1.5, 1.2, 0.0), (0, 0, 160))
+    key(hero, 175, (0.2, 3.5, 0.0), (0, 0, 165))
+    key(hero, 200, s3["hero_crate2"], (0, 0, 180))
     # PATIENT HOLD: Hero stays hidden crouched in cover until Knight turns and passes down the left alley!
-    key(hero, 245, s3["hero_crate2"], (0, 0, 180))
-    # 4. Once Knight has safely passed, Hero stands and moves forward to exit gate:
-    key(hero, 262, (1.2, 4.5, 0.0), (0, 0, 180))
-    key(hero, 280, (0.0, 8.5, 0.0), (0, 0, 180))
-    key(hero, 305, (0.0, 14.0, 0.0), (0, 0, 180))
-    key(hero, 332, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
-    key(hero, 360, s4["hero_exit"], (0, 0, 180))          # Escapes into freedom
+    key(hero, 255, s3["hero_crate2"], (0, 0, 180))
+    # 4. Once Knight has safely turned down the alley, Hero rises and sneaks forward slowly:
+    key(hero, 275, (1.8, 7.5, 0.0), (0, 0, 180))
+    key(hero, 305, (1.0, 10.8, 0.0), (0, 0, 180))
+    key(hero, 335, s4["hero_straight_gate"], (0, 0, 180))
+    key(hero, 360, s4["hero_exit"], (0, 0, 180))
 
-    # Hero natural walking and single, smooth, patient crouch sequences
-    # 1. Approach Cover 1 (walk) -> smooth gradual crouch descent -> hold low -> rise
-    add_character_clip(hero, "Walking_B", 1, duration_f=46, blend_in=0, blend_out=8)
+    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
+    # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low -> rise
+    add_character_clip(hero, "Walking_C", 1, duration_f=44, blend_in=0, blend_out=8)
     add_character_clip(hero, "Sit_Floor_Down", 38, scale=1.4, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 130, scale=1.3, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_StandUp", 136, scale=1.3, blend_in=0, blend_out=8)
     
-    # 2. Advance to Cover 2 (walk) -> smooth crouch descent -> hold low while Knight passes -> rise
-    add_character_clip(hero, "Walking_B", 150, duration_f=42, blend_in=8, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 184, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 245, scale=1.3, blend_in=0, blend_out=8)
+    # 2. Quiet stealth cross to Cover 2 -> crouch descent -> hold low while Knight passes -> rise
+    add_character_clip(hero, "Walking_C", 152, duration_f=48, blend_in=8, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 194, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(hero, "Sit_Floor_StandUp", 255, scale=1.3, blend_in=0, blend_out=8)
     
-    # 3. Final escape stride down royal red carpet through gate
-    add_character_clip(hero, "Walking_B", 260, duration_f=100, blend_in=8, blend_out=0)
+    # 3. Slow, quiet stealth sneak past junction while Knight walks away
+    add_character_clip(hero, "Walking_C", 272, duration_f=88, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
 
     # --- CAMERA CHOREOGRAPHY ---
-    # Camera follows Hero continuously, panning left at the junction so BOTH
-    # Hero (going straight ahead) and Knight (going down left alley) are framed together!
     cam_keys = [
         # Scene 1 & 2: Over Hero's right shoulder at Crate 1
-        (1,   (0.8, -8.0, 2.6)),
-        (45,  (-0.6, -3.2, 2.6)),
-        (135, (-0.6, -3.2, 2.6)),   # Tension hold (Knight scanning in doubt)
+        (1,   (-1.2, -5.2, 2.2)),
+        (45,  (-1.2, -2.4, 2.2)),
+        (140, (-1.2, -2.4, 2.2)),   # Tension hold (Knight scanning in doubt)
         # Scene 3: Follows Hero across street to Cover 2
-        (165, (0.4, 0.5, 2.5)),
-        (192, (1.2, 2.8, 2.5)),     # Tucked behind Hero at Cover 2
-        (245, (1.2, 2.8, 2.5)),     # Tension hold: watching Knight pass down left alley
-        # Scene 4: Follows Hero past Cover 2 as he strides straight to gate
-        (270, (0.8, 5.0, 2.5)),     # Tracking Hero stepping onto red carpet
-        (295, (0.5, 10.0, 2.6)),    # Trailing Hero crossing junction
-        (325, (0.0, 16.5, 3.0)),    # Following Hero entering gate
-        (360, (0.0, 23.5, 4.2)),    # Gate escape finale
+        (170, (0.0, 0.8, 2.4)),
+        (200, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
+        (255, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
+        # Scene 4: Follows Hero slowly sneaking forward, keeping both Hero and retreating Knight in frame!
+        (280, (0.8, 4.8, 2.4)),
+        (310, (0.5, 7.8, 2.4)),
+        (335, (0.2, 10.5, 2.5)),
+        (360, (0.0, 13.0, 2.6)),
     ]
     for f, loc in cam_keys:
         cam.location = loc
         cam.keyframe_insert("location", frame=f)
 
     target_keys = [
-        (1,   (0.0, 5.0, 1.4)),
-        (45,  (0.0, 9.5, 1.5)),
-        (135, (0.0, 9.5, 1.5)),
-        (165, (0.5, 6.0, 1.4)),
-        (192, (1.8, 8.5, 1.4)),
-        (218, (0.0, 12.0, 1.4)),
-        # Junction Split: Watch Knight walking away down left alley while Hero waits in cover!
-        (245, (-1.5, 14.5, 1.4)),
-        (270, (-0.5, 16.0, 1.5)),   # Refocus on Hero stepping forward
-        (300, (0.0, 20.0, 1.8)),
-        (330, (0.0, 26.0, 2.0)),
-        (360, (0.0, 33.0, 2.2)),
+        (1,   (-1.8, 3.0, 1.4)),
+        (45,  (-0.5, 8.5, 1.4)),
+        (140, (-0.5, 8.5, 1.4)),
+        (170, (0.5, 6.0, 1.4)),
+        (200, (1.5, 8.5, 1.4)),
+        (225, (0.0, 12.0, 1.4)),
+        # Junction Split: Watch Knight walking away down left alley while Hero creeps forward
+        (255, (-1.5, 14.5, 1.4)),
+        (285, (0.5, 12.0, 1.4)),
+        (320, (0.0, 15.0, 1.4)),
+        (360, (0.0, 18.0, 1.5)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
