@@ -67,11 +67,16 @@ def clean_scene():
         col = bpy.data.collections.new("Collection")
         bpy.context.scene.collection.children.link(col)
 
+CHAR_ACTIONS = {}
+
 def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
     abs_path = os.path.abspath(filepath)
     old_objs = set(bpy.data.objects)
+    old_actions = set(bpy.data.actions)
     bpy.ops.import_scene.gltf(filepath=abs_path)
     new_objs = list(set(bpy.data.objects) - old_objs)
+    new_actions = {a.name.split('.')[0]: a for a in set(bpy.data.actions) - old_actions}
+    CHAR_ACTIONS[name] = new_actions
     
     arm = next((o for o in new_objs if o.type == 'ARMATURE'), None)
     if not arm:
@@ -83,7 +88,7 @@ def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
     arm.rotation_euler = (0, 0, math.radians(rot_z_deg))
     arm.scale = scale
     
-    # Clean all unwanted glTF NLA tracks and attack animations
+    # Clean default glTF NLA tracks
     if arm.animation_data:
         for track in list(arm.animation_data.nla_tracks):
             arm.animation_data.nla_tracks.remove(track)
@@ -101,6 +106,30 @@ def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
             o.hide_viewport = True
             
     return arm
+
+def add_character_clip(arm, action_key, start_f, duration_f, blend=4):
+    char_name = arm.name
+    actions_map = CHAR_ACTIONS.get(char_name, {})
+    act = actions_map.get(action_key)
+    if not act:
+        return None
+    ad = arm.animation_data
+    if not ad:
+        ad = arm.animation_data_create()
+    trk = ad.nla_tracks.get("Locomotion")
+    if not trk:
+        trk = ad.nla_tracks.new()
+        trk.name = "Locomotion"
+    strip = trk.strips.new(action_key, int(start_f), act)
+    strip.action_frame_start = 0
+    strip.action_frame_end = act.frame_range[1]
+    raw_len = act.frame_range[1] - act.frame_range[0]
+    if raw_len > 0:
+        strip.repeat = duration_f / raw_len
+    if blend > 0:
+        strip.blend_in = blend
+        strip.blend_out = blend
+    return strip
 
 def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
     """Fast prop importer using template caching for instantaneous spawning."""
@@ -1068,7 +1097,7 @@ def build_scene():
     tt.up_axis = 'UP_Y'
 
     # =========================================================================
-    # 14. KEYFRAME CHOREOGRAPHY
+    # 14. KEYFRAME CHOREOGRAPHY & CHARACTER ACTIONS
     # =========================================================================
     s1, s2, s3, s4 = CONFIG["scene_1"], CONFIG["scene_2"], CONFIG["scene_3"], CONFIG["scene_4"]
 
@@ -1077,6 +1106,24 @@ def build_scene():
         obj.rotation_euler = (math.radians(rot_deg[0]), math.radians(rot_deg[1]), math.radians(rot_deg[2]))
         obj.keyframe_insert("location", frame=f)
         obj.keyframe_insert("rotation_euler", frame=f)
+
+    def smooth_object_animation(obj):
+        if not obj.animation_data or not obj.animation_data.action:
+            return
+        action = obj.animation_data.action
+        all_fcurves = []
+        if hasattr(action, "layers"):
+            for layer in action.layers:
+                for strip in layer.strips:
+                    for cb in getattr(strip, "channelbags", []):
+                        all_fcurves.extend(getattr(cb, "fcurves", []))
+        elif hasattr(action, "fcurves"):
+            all_fcurves.extend(action.fcurves)
+        for fc in all_fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'BEZIER'
+                kp.handle_left_type = 'AUTO'
+                kp.handle_right_type = 'AUTO'
 
     # --- GUARD ANIMATION ---
     # 1. Start: Facing away down the street
@@ -1091,29 +1138,46 @@ def build_scene():
     # 4. TURNS LEFT into side alley!
     key(guard, 210, s3["guard_junction"], (0, 0, 270)) # Pivots left towards -X
     key(guard, 320, s4["guard_side_alley"], (0, 0, 270)) # Walks away down the side alley!
+    key(guard, 360, s4["guard_side_alley"], (0, 0, 270))
+
+    # Guard natural locomotion & idle clips
+    add_character_clip(guard, "Idle", 1, 129, blend=0)
+    add_character_clip(guard, "Walking_B", 130, 60, blend=4)
+    add_character_clip(guard, "Idle", 190, 20, blend=3)
+    add_character_clip(guard, "Walking_B", 210, 110, blend=4)
+    add_character_clip(guard, "Idle", 320, 40, blend=4)
 
     # --- HERO ANIMATION ---
     # 1. Enters & slips behind Crate 1 on the LEFT
     key(hero, 1, s1["hero_start"], (0, 0, 180))
     key(hero, 45, s1["hero_crate1"], (0, 0, 195))
-    # 2. Hides behind Crate 1 on left during guard's scan
+    # 2. Hides behind Crate 1 on left during guard's scan (stationary hold)
     key(hero, 135, s1["hero_crate1"], (0, 0, 195))
     # 3. Advances across to 2nd Crate on the right via clearance waypoints:
-    # Waypoint 1: Slide sideways to street center WHILE STAYING SAFELY SOUTH (Y=0.6, crate is at Y=2.8)
     key(hero, 150, (0.2, 0.6, 0.0), (0, 0, 150))
-    # Waypoint 2: Dash forward straight through wide open street
     key(hero, 170, (0.5, 4.2, 0.0), (0, 0, 165))
-    # Arrival at Cover 2: Tucked safely behind Crate 2 (at Y=6.2, crate south face is Y=7.2)
     key(hero, 192, s3["hero_crate2"], (0, 0, 180))
     key(hero, 218, s3["hero_crate2"], (0, 0, 180))
     # 4. Hero moves STRAIGHT to exit gate:
-    # Waypoint 1: Slide sideways into street center safely south of Crate 2
     key(hero, 235, (0.0, 6.2, 0.0), (0, 0, 180))
-    # Waypoint 2: Advance straight north through junction
     key(hero, 260, (0.0, 12.0, 0.0), (0, 0, 180))
     key(hero, 290, (0.0, 17.5, 0.0), (0, 0, 180))
     key(hero, 330, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
     key(hero, 360, s4["hero_exit"], (0, 0, 180))          # Escapes into freedom
+
+    # Hero natural walking, hiding crouch, and escape locomotion clips
+    add_character_clip(hero, "Walking_B", 1, 44, blend=0)
+    add_character_clip(hero, "Sit_Floor_Down", 45, 20, blend=4)     # Smoothly crouches into cover
+    add_character_clip(hero, "Sit_Floor_Idle", 65, 70, blend=4)     # Deep hiding crouch during scan
+    add_character_clip(hero, "Sit_Floor_StandUp", 135, 15, blend=4) # Rises from crouch to move
+    add_character_clip(hero, "Walking_B", 150, 42, blend=4)         # Stealth walk across to Cover 2
+    add_character_clip(hero, "Sit_Floor_Down", 192, 13, blend=3)    # Tucks down into Cover 2
+    add_character_clip(hero, "Sit_Floor_Idle", 205, 15, blend=3)    # Crouched hold while Guard turns
+    add_character_clip(hero, "Sit_Floor_StandUp", 220, 15, blend=3) # Rises smoothly
+    add_character_clip(hero, "Walking_B", 235, 125, blend=4)        # Strides down red carpet to freedom
+
+    smooth_object_animation(hero)
+    smooth_object_animation(guard)
 
     # --- CAMERA CHOREOGRAPHY ---
     # Camera follows Hero continuously, panning left at the junction so BOTH
