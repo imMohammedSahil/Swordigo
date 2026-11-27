@@ -1067,8 +1067,8 @@ def build_scene():
     # =========================================================================
     char_dir = os.path.join(base_dir, "assets", "characters", "addons", "kaykit_character_pack_adventures", "Characters", "gltf")
     hero = import_character(os.path.join(char_dir, "Rogue_Hooded.glb"), "Hero", (0, -5, 0), rot_z_deg=180)
-    # Knight starts facing north (0 deg) down the street!
-    guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=0, scale=(1.1, 1.1, 1.1))
+    # Knight starts facing north (180 deg) down the street!
+    guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=180, scale=(1.1, 1.1, 1.1))
 
     # Guard Spotlight
     spot = bpy.data.lights.new("Guard_Spot", 'SPOT')
@@ -1131,18 +1131,18 @@ def build_scene():
 
     # --- GUARD ANIMATION ---
     # 1. Start: Facing north (+Y) down the street away from Hero
-    key(guard, 1, s1["guard_pos"], (0, 0, 0))
-    key(guard, 50, s1["guard_pos"], (0, 0, 0))
+    key(guard, 1, s1["guard_pos"], (0, 0, 180))
+    key(guard, 50, s1["guard_pos"], (0, 0, 180))
     # 2. Doubt: Turns 180 smoothly around to face South (-Y) towards entrance & Crate 1!
-    key(guard, 70, s1["guard_pos"], (0, 0, 180))
-    key(guard, 105, s1["guard_pos"], (0, 0, 195)) # Scans directly towards left crate!
-    key(guard, 130, s1["guard_pos"], (0, 0, 360)) # Turns back north
+    key(guard, 70, s1["guard_pos"], (0, 0, 360))
+    key(guard, 105, s1["guard_pos"], (0, 0, 340)) # Scans directly towards left crate!
+    key(guard, 130, s1["guard_pos"], (0, 0, 180)) # Turns back north
     # 3. Walks forward north to junction facing north
-    key(guard, 190, s3["guard_junction"], (0, 0, 360))
+    key(guard, 190, s3["guard_junction"], (0, 0, 180))
     # 4. Turns 90 degrees left to face directly down the side alley (-X)!
-    key(guard, 210, s3["guard_junction"], (0, 0, 450))
-    key(guard, 320, s4["guard_side_alley"], (0, 0, 450)) # Walks away facing forward down side alley!
-    key(guard, 360, s4["guard_side_alley"], (0, 0, 450))
+    key(guard, 210, s3["guard_junction"], (0, 0, 270))
+    key(guard, 320, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
+    key(guard, 360, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips
     add_character_clip(guard, "Idle", 1, duration_f=129, blend_in=0, blend_out=4)
