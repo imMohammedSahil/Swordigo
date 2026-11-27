@@ -194,7 +194,7 @@ def build_scene():
         import_prop(
             r_path,
             f"CenterHexRoad_{idx}",
-            (0.0, float(cy), -0.005),
+            (0.0, float(cy), 0.15),
             rot=(0.0, 0.0, math.radians(90)),
             scale=(3.0, 3.0, 3.0),
         )
