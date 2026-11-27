@@ -320,9 +320,11 @@ def build_scene():
 
             # Realistic 3D interior castle hallway with stone stairs, pillars & deep darkness
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            hall_mat.diffuse_color = (0.008, 0.010, 0.015, 1.0)
+            hall_mat.diffuse_color = (0.004, 0.005, 0.008, 1.0)
             stair_mat = bpy.data.materials.new("Hallway_Stair_Stone")
-            stair_mat.diffuse_color = (0.018, 0.021, 0.028, 1.0)
+            stair_mat.diffuse_color = (0.009, 0.011, 0.016, 1.0)
+            shadow_prop_mat = bpy.data.materials.new("Hallway_Shadow_Prop")
+            shadow_prop_mat.diffuse_color = (0.032, 0.022, 0.016, 1.0)
 
             # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
             corridor_parts = [
@@ -355,10 +357,17 @@ def build_scene():
                 st.name = f"Hallway_Stair_{s_idx}"
                 st.data.materials.append(stair_mat)
 
-            # Interior props pushed deeper into shadow with zero clipping
-            import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3))
-            import_prop(crate_long, "Hallway_Chest", (0.88, 43.5, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
-            import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 42.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2))
+            # Interior props pushed deeper into shadow with darkened materials (subtle silhouettes)
+            for p_obj in [
+                import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3)),
+                import_prop(crate_long, "Hallway_Chest", (0.88, 43.5, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4)),
+                import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 42.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2)),
+            ]:
+                if p_obj:
+                    for m_obj in ([p_obj] if p_obj.type == 'MESH' else []) + [c for c in p_obj.children if c.type == 'MESH']:
+                        m_obj.data = m_obj.data.copy()
+                        m_obj.data.materials.clear()
+                        m_obj.data.materials.append(shadow_prop_mat)
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
