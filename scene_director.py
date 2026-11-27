@@ -1096,20 +1096,20 @@ def build_scene():
         # Clear any old modifiers
         cape_obj.modifiers.clear()
 
-        # 3. Native Cloth Physics simulation (inertial drag, wind resistance, gravity, natural fabric ripples)
+        # 3. Native Cloth Physics simulation (drapes naturally, zero 90-degree parachute ballooning)
         cloth = cape_obj.modifiers.new(name="Cloth", type='CLOTH')
         cloth.settings.vertex_group_mass = 'Pin'
         cloth.settings.pin_stiffness = 1.0
-        cloth.settings.mass = 0.22 if is_guard else 0.18
-        cloth.settings.tension_stiffness = 30.0
-        cloth.settings.compression_stiffness = 30.0
+        cloth.settings.mass = 0.28 if is_guard else 0.24
+        cloth.settings.tension_stiffness = 35.0
+        cloth.settings.compression_stiffness = 35.0
         cloth.settings.shear_stiffness = 15.0
-        cloth.settings.bending_stiffness = 0.7
+        cloth.settings.bending_stiffness = 4.5
         cloth.settings.tension_damping = 8.0
         cloth.settings.compression_damping = 8.0
         cloth.settings.shear_damping = 8.0
-        cloth.settings.bending_damping = 3.0
-        cloth.settings.air_damping = 1.4
+        cloth.settings.bending_damping = 4.0
+        cloth.settings.air_damping = 0.04
         cloth.settings.quality = 5
 
         # Cloth collision & self-collision (prevents mesh penetration)
