@@ -1070,76 +1070,78 @@ def build_scene():
     # Knight starts facing north (180 deg) down the street!
     guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=180, scale=(1.1, 1.1, 1.1))
 
-    # Upgrade capes: smooth continuous drape, Subdivision Surface, Solidify thickness, and subtle cloth billow
-    def adjust_cape_geometry(cape_obj, is_guard=False):
+    # Real dynamic cloth simulation for Knight Cape and Hero Cape
+    def setup_dynamic_cloth_cape(cape_obj, char_arm, is_guard=False):
         if not cape_obj or not cape_obj.data:
             return
         cape_obj.data = cape_obj.data.copy()
         for poly in cape_obj.data.polygons:
             poly.use_smooth = True
 
-        # 1. Smooth C2-continuous flare + outward fabric pleats (zero kinks, accounts for subsurf shrink)
+        # 1. Natural rest drape along back (hanging down gracefully with gravity, NOT sticking out like cardboard)
         for v in cape_obj.data.vertices:
             t = max(0.0, min(1.0, -v.co.z / 1.122))
-            if is_guard:
-                y_off = 0.16 + 0.24 * (t ** 1.4)
-                x_scale = 1.30 + 0.06 * t
-                pleat = 0.016 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
-            else:
-                y_off = 0.11 + 0.18 * (t ** 1.4)
-                x_scale = 1.22 + 0.04 * t
-                pleat = 0.012 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
-            v.co.x *= x_scale
-            v.co.y += y_off + pleat
+            v.co.y = 0.06 + 0.04 * (t ** 1.3)
+            v.co.x *= (1.08 + 0.06 * t)
 
-        # 2. Shape keys for natural cloth billow & breeze sway (strictly outward +Y so zero clipping ever)
-        sk_basis = cape_obj.shape_key_add(name="Basis", from_mix=False)
-        sk_billow = cape_obj.shape_key_add(name="Billow", from_mix=False)
-        sk_sway = cape_obj.shape_key_add(name="Sway", from_mix=False)
-
+        # 2. Pin vertex group at top collar to anchor securely to chest bone
+        cape_obj.vertex_groups.clear()
+        vg = cape_obj.vertex_groups.new(name="Pin")
         for i, v in enumerate(cape_obj.data.vertices):
-            base = sk_basis.data[i].co
-            t = max(0.0, min(1.0, -base.z / 1.122))
-            # Billow: trails backward (+Y) with soft hem ripple
-            sk_billow.data[i].co = (
-                base.x,
-                base.y + 0.09 * (t ** 1.4) + 0.02 * t * (0.5 + 0.5 * math.sin(base.x * 6.0)),
-                base.z + 0.02 * (t ** 2.0),
-            )
-            # Sway: gentle lateral wind flutter
-            sk_sway.data[i].co = (
-                base.x + 0.045 * (t ** 1.5),
-                base.y + 0.025 * (t ** 1.3),
-                base.z,
-            )
+            if v.co.z > -0.06:
+                vg.add([i], 1.0, 'REPLACE')
+            elif v.co.z > -0.14:
+                vg.add([i], 0.6, 'REPLACE')
 
-        # Animate shape keys across timeline
-        for f in range(1, CONFIG["total_frames"] + 1, 6):
-            if is_guard:
-                walking = (128 <= f <= 192) or (208 <= f <= 322)
-            else:
-                walking = (1 <= f <= 46) or (150 <= f <= 192) or (258 <= f <= 360)
-            billow_base = 0.65 if walking else 0.12
-            sk_billow.value = billow_base + 0.20 * (0.5 + 0.5 * math.sin(f * 0.25 + (1.2 if is_guard else 0.0)))
-            sk_sway.value = 0.5 + 0.5 * math.sin(f * 0.14 + (2.0 if is_guard else 0.3))
-            sk_billow.keyframe_insert("value", frame=f)
-            sk_sway.keyframe_insert("value", frame=f)
+        # Clear any old modifiers
+        cape_obj.modifiers.clear()
 
-        # 3. Subdivision Surface + Solidify thickness for smooth, real cloth look
+        # 3. Native Cloth Physics simulation (inertial drag, wind resistance, gravity, natural fabric ripples)
+        cloth = cape_obj.modifiers.new(name="Cloth", type='CLOTH')
+        cloth.settings.vertex_group_mass = 'Pin'
+        cloth.settings.pin_stiffness = 1.0
+        cloth.settings.mass = 0.22 if is_guard else 0.18
+        cloth.settings.tension_stiffness = 30.0
+        cloth.settings.compression_stiffness = 30.0
+        cloth.settings.shear_stiffness = 15.0
+        cloth.settings.bending_stiffness = 0.7
+        cloth.settings.tension_damping = 8.0
+        cloth.settings.compression_damping = 8.0
+        cloth.settings.shear_damping = 8.0
+        cloth.settings.bending_damping = 3.0
+        cloth.settings.air_damping = 1.4
+        cloth.settings.quality = 5
+
+        # Cloth collision & self-collision (prevents mesh penetration)
+        cloth.collision_settings.collision_quality = 4
+        cloth.collision_settings.distance_min = 0.015
+        cloth.collision_settings.use_self_collision = True
+        cloth.collision_settings.self_distance_min = 0.012
+        cloth.point_cache.frame_start = 1
+        cloth.point_cache.frame_end = CONFIG["total_frames"]
+
+        # 4. Modifiers after cloth: Subdivision Surface (silky curves) + Solidify (fabric thickness)
         subsurf = cape_obj.modifiers.new(name="Cape_Subsurf", type='SUBSURF')
         subsurf.levels = 2
         subsurf.render_levels = 2
 
         solid = cape_obj.modifiers.new(name="Cape_Solidify", type='SOLIDIFY')
-        solid.thickness = 0.018
-        solid.offset = 1.0  # Extrude outward (+Y) so inner surface never moves inward toward body
+        solid.thickness = 0.012
+        solid.offset = 1.0
+
+        # 5. Add collision modifiers to character body, arms, and legs so cloth physically wraps and never clips
+        for child in char_arm.children:
+            if child.type == 'MESH' and child != cape_obj:
+                col = child.modifiers.get('Collision') or child.modifiers.new(name='Collision', type='COLLISION')
+                col.settings.thickness_outer = 0.02
+                col.settings.thickness_inner = 0.01
 
     for obj in bpy.data.objects:
         nl = obj.name.lower()
         if "knight" in nl and "cape" in nl:
-            adjust_cape_geometry(obj, is_guard=True)
+            setup_dynamic_cloth_cape(obj, guard, is_guard=True)
         elif "rogue" in nl and "cape" in nl:
-            adjust_cape_geometry(obj, is_guard=False)
+            setup_dynamic_cloth_cape(obj, hero, is_guard=False)
 
     # Guard Spotlight
     spot = bpy.data.lights.new("Guard_Spot", 'SPOT')
@@ -1297,6 +1299,16 @@ def build_scene():
     for f, loc in target_keys:
         look_target.location = loc
         look_target.keyframe_insert("location", frame=f)
+
+    # Bake realistic cloth dynamics for capes so all 360 frames render pre-simulated
+    print("[CLOTH] Baking realistic cloth dynamics for Knight and Hero capes...")
+    scene.frame_start = 1
+    scene.frame_end = CONFIG["total_frames"]
+    try:
+        bpy.ops.ptcache.bake_all(bake=True)
+        print("[CLOTH] Physics bake complete!")
+    except Exception as e:
+        print("[CLOTH] Bake notice:", e)
 
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
