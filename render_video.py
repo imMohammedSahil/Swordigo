@@ -19,13 +19,11 @@ def render_and_encode():
     # Maintain full timeline set by scene_director (e.g. 560 frames)
     total_frames = scene.frame_end
 
-    # Workbench for high-speed stylized render
-    scene.render.engine = 'BLENDER_WORKBENCH'
-    scene.display.shading.light = 'STUDIO'
-    scene.display.shading.color_type = 'TEXTURE'
-    scene.display.shading.show_shadows = True
-    scene.display.shading.background_type = 'VIEWPORT'
-    scene.display.shading.background_color = (0.05, 0.08, 0.16)
+    # EEVEE for cinematic lighting, ambient occlusion, shadows, and glowing torches
+    scene.render.engine = 'BLENDER_EEVEE'
+    if hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 32
+    scene.view_settings.view_transform = 'AgX'
 
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = os.path.join(frames_dir, "frame_")

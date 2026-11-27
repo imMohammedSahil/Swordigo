@@ -193,37 +193,92 @@ def build_scene():
     scene.render.fps = CONFIG["fps"]
     scene.frame_start = 1
     scene.frame_end = CONFIG["total_frames"]
-    
+
+    # Cinematic EEVEE Next + Raytraced AO/GI + AgX Color Management
+    scene.render.engine = 'BLENDER_EEVEE'
+    scene.eevee.use_shadows = True
+    if hasattr(scene.eevee, "use_raytracing"):
+        scene.eevee.use_raytracing = True
+    if hasattr(scene.eevee, "use_fast_gi"):
+        scene.eevee.use_fast_gi = True
+    if hasattr(scene.eevee, "fast_gi_distance"):
+        scene.eevee.fast_gi_distance = 4.0
+    if hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 32
+    scene.view_settings.view_transform = 'AgX'
+    try:
+        scene.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception:
+        scene.view_settings.look = 'None'
+    scene.view_settings.exposure = 0.25
+
+    def set_pbr_mat(mat, base_color, roughness=0.88, specular=0.15, emission_color=None, emission_strength=0.0):
+        mat.diffuse_color = base_color
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = base_color
+            bsdf.inputs["Roughness"].default_value = roughness
+            if "Specular IOR Level" in bsdf.inputs:
+                bsdf.inputs["Specular IOR Level"].default_value = specular
+            if emission_color is not None and "Emission Color" in bsdf.inputs:
+                bsdf.inputs["Emission Color"].default_value = emission_color
+                bsdf.inputs["Emission Strength"].default_value = emission_strength
+        return mat
+
+    # Dark Midnight World Shader (fixes missing/white world sky)
+    world = bpy.data.worlds.new("Night_World")
+    scene.world = world
+    world.use_nodes = True
+    w_nt = world.node_tree
+    w_nt.nodes.clear()
+    w_out = w_nt.nodes.new("ShaderNodeOutputWorld")
+    w_bg = w_nt.nodes.new("ShaderNodeBackground")
+    w_bg.inputs["Strength"].default_value = 0.35
+    w_ramp = w_nt.nodes.new("ShaderNodeValToRGB")
+    w_ramp.color_ramp.elements[0].position = 0.45
+    w_ramp.color_ramp.elements[0].color = (0.014, 0.024, 0.055, 1.0)
+    w_ramp.color_ramp.elements[1].position = 0.85
+    w_ramp.color_ramp.elements[1].color = (0.003, 0.006, 0.016, 1.0)
+    w_sep = w_nt.nodes.new("ShaderNodeSeparateXYZ")
+    w_tex = w_nt.nodes.new("ShaderNodeTexCoord")
+    w_nt.links.new(w_tex.outputs["Generated"], w_sep.inputs["Vector"])
+    w_nt.links.new(w_sep.outputs["Z"], w_ramp.inputs["Fac"])
+    w_nt.links.new(w_ramp.outputs["Color"], w_bg.inputs["Color"])
+    w_nt.links.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
+
     env = os.path.join(base_dir, "assets", "medieval_env", "addons", "kaykit_medieval_hexagon_pack", "Assets", "fbx")
     
-    # Moonlight
+    # Cool Blue-Silver Moonlight (balanced for dark stealth atmosphere)
     moon_data = bpy.data.lights.new(name="Moonlight", type='SUN')
-    moon_data.energy = 2.5
-    moon_data.color = (0.6, 0.75, 1.0)
+    moon_data.energy = 1.4
+    moon_data.color = (0.48, 0.64, 1.0)
+    moon_data.angle = math.radians(3.0)
     moon = bpy.data.objects.new("Moonlight", moon_data)
     moon.rotation_euler = (math.radians(50), math.radians(20), math.radians(-45))
     bpy.context.collection.objects.link(moon)
 
     # Atmospheric Town Lighting (Warm Torches & Lanterns)
-    def add_torch(name, loc, color=(1.0, 0.65, 0.25), energy=60.0):
+    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0):
         t_data = bpy.data.lights.new(name=name, type='POINT')
         t_data.energy = energy
         t_data.color = color
-        t_data.shadow_soft_size = 0.5
+        t_data.shadow_soft_size = 0.45
         t_obj = bpy.data.objects.new(name, t_data)
         t_obj.location = loc
         bpy.context.collection.objects.link(t_obj)
         return t_obj
 
     # Strategic warm lantern & torch glows across the street
-    add_torch("Torch_Cover1", (-2.2, 2.5, 2.2), energy=85.0)
-    add_torch("Torch_Cover2", (2.2, 8.2, 2.2), energy=85.0)
-    add_torch("Torch_AlleyMarket", (-12.0, 13.0, 2.8), color=(1.0, 0.55, 0.2), energy=75.0)
-    add_torch("Torch_AlleyTavern", (-16.0, 19.0, 2.8), color=(1.0, 0.7, 0.3), energy=75.0)
-    add_torch("Torch_Gate_L", (-4.5, 27.0, 3.5), energy=95.0)
-    add_torch("Torch_Gate_R", (4.5, 27.0, 3.5), energy=95.0)
-    add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=65.0)
-    add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=65.0)
+    add_torch("Torch_Cover1", (-1.3, 2.5, 2.3), energy=85.0)
+    add_torch("Torch_Cover2", (1.3, 8.2, 2.3), energy=85.0)
+    add_torch("Torch_AlleyMarket", (-12.0, 13.0, 2.8), color=(1.0, 0.55, 0.2), energy=180.0)
+    add_torch("Torch_AlleyTavern", (-16.0, 19.0, 2.8), color=(1.0, 0.65, 0.28), energy=180.0)
+    add_torch("Torch_Gate_L", (-4.5, 27.0, 3.5), energy=220.0)
+    add_torch("Torch_Gate_R", (4.5, 27.0, 3.5), energy=220.0)
+    add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=140.0)
+    add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=140.0)
 
     # Central 3D Flagstone / Cobblestone Avenue (X=-3.68..3.68, Y=-22..34) + KayKit Hex Groundwork
     cobble_mesh = bpy.data.meshes.new("Street_Cobblestone_Mesh")
@@ -231,16 +286,16 @@ def build_scene():
     bpy.context.collection.objects.link(ground)
 
     stone_palette = [
-        ("Cobble_Mortar_Mat", (0.11, 0.11, 0.12, 1.0)),
-        ("Cobble_Stone_A", (0.24, 0.25, 0.28, 1.0)),
-        ("Cobble_Stone_B", (0.29, 0.28, 0.27, 1.0)),
-        ("Cobble_Stone_C", (0.20, 0.22, 0.25, 1.0)),
-        ("Cobble_Stone_D", (0.33, 0.32, 0.30, 1.0)),
-        ("Street_Curb_Mat", (0.17, 0.18, 0.20, 1.0)),
+        ("Cobble_Mortar_Mat", (0.05, 0.05, 0.06, 1.0)),
+        ("Cobble_Stone_A", (0.20, 0.21, 0.24, 1.0)),
+        ("Cobble_Stone_B", (0.24, 0.23, 0.22, 1.0)),
+        ("Cobble_Stone_C", (0.16, 0.18, 0.21, 1.0)),
+        ("Cobble_Stone_D", (0.27, 0.26, 0.25, 1.0)),
+        ("Street_Curb_Mat", (0.14, 0.15, 0.17, 1.0)),
     ]
     for m_name, m_col in stone_palette:
         m = bpy.data.materials.new(m_name)
-        m.diffuse_color = m_col
+        set_pbr_mat(m, m_col, roughness=0.92, specular=0.08)
         ground.data.materials.append(m)
 
     bm = bmesh.new()
@@ -328,14 +383,13 @@ def build_scene():
             import_prop(t_path, f"HexGround_{row}_{col}", (tx, ty, -0.01), scale=(tile_s, tile_s, tile_s))
 
     # Atmospheric Midnight Sky Backdrop
-    if bpy.context.scene.world:
-        bpy.context.scene.world.color = (0.04, 0.07, 0.14)
-    bpy.ops.mesh.primitive_plane_add(size=160, location=(0, 68, 26))
+    bpy.ops.mesh.primitive_plane_add(size=180, location=(0, 75, 28))
     sky_backdrop = bpy.context.active_object
     sky_backdrop.name = "Sky_Backdrop"
     sky_backdrop.rotation_euler = (math.radians(90), 0, 0)
     sky_mat = bpy.data.materials.new("Sky_Mat")
-    sky_mat.diffuse_color = (0.05, 0.08, 0.16, 1.0)
+    set_pbr_mat(sky_mat, (0.006, 0.011, 0.028, 1.0), roughness=1.0, specular=0.0,
+                emission_color=(0.006, 0.011, 0.028, 1.0), emission_strength=0.15)
     sky_backdrop.data.materials.append(sky_mat)
 
 
@@ -504,11 +558,14 @@ def build_scene():
             import bmesh as _bmesh
             torch_mounted_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_mounted.glb")
             flame_outer_mat = bpy.data.materials.new("Hallway_Flame_Outer")
-            flame_outer_mat.diffuse_color = (1.0, 0.28, 0.01, 1.0)
+            set_pbr_mat(flame_outer_mat, (1.0, 0.28, 0.01, 1.0), roughness=0.4, specular=0.0,
+                        emission_color=(1.0, 0.28, 0.01, 1.0), emission_strength=6.0)
             flame_mid_mat = bpy.data.materials.new("Hallway_Flame_Mid")
-            flame_mid_mat.diffuse_color = (1.0, 0.60, 0.05, 1.0)
+            set_pbr_mat(flame_mid_mat, (1.0, 0.60, 0.05, 1.0), roughness=0.3, specular=0.0,
+                        emission_color=(1.0, 0.60, 0.05, 1.0), emission_strength=10.0)
             flame_inner_mat = bpy.data.materials.new("Hallway_Flame_Inner")
-            flame_inner_mat.diffuse_color = (1.0, 0.94, 0.48, 1.0)
+            set_pbr_mat(flame_inner_mat, (1.0, 0.94, 0.48, 1.0), roughness=0.2, specular=0.0,
+                        emission_color=(1.0, 0.94, 0.48, 1.0), emission_strength=16.0)
 
             def make_flame_tongue(name, loc, radius, height, bend_x, bend_y, mat, rot_z=0.0):
                 bm = _bmesh.new()
@@ -1144,14 +1201,60 @@ def build_scene():
         elif "rogue" in nl and "cape" in nl:
             setup_grounded_cape(obj, is_guard=False)
 
-    # Guard Spotlight
+    # Guard Handheld Torch (replaces right-hand sword so Knight patrols with Shield + Torch)
+    for c in bpy.data.objects:
+        if c.parent == guard and c.name == "1H_Sword":
+            c.hide_render = True
+            c.hide_viewport = True
+
+    guard_torch_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_lit.glb")
+    guard_torch = import_prop(guard_torch_path, "Guard_Torch", (0.0, 0.0, 0.0), (0.0, math.radians(-70), 0.0), (0.55, 0.55, 0.55))
+    if guard_torch and guard.type == 'ARMATURE' and guard.pose.bones.get("handslot.r"):
+        guard_torch.parent = guard
+        guard_torch.parent_type = 'BONE'
+        guard_torch.parent_bone = "handslot.r"
+        guard_torch.rotation_mode = 'XYZ'
+        guard_torch.location = (0.04, -0.02, 0.0)
+        guard_torch.rotation_euler = (0.0, math.radians(-70), 0.0)
+
+        # Glowing emissive flame on Guard's torch tip + flickering warm point light
+        gt_flame_mat = bpy.data.materials.get("Hallway_Flame_Mid") or bpy.data.materials.new("Guard_Torch_Flame_Mat")
+        if gt_flame_mat.name == "Guard_Torch_Flame_Mat":
+            set_pbr_mat(gt_flame_mat, (1.0, 0.60, 0.08, 1.0), roughness=0.3, specular=0.0,
+                        emission_color=(1.0, 0.58, 0.08, 1.0), emission_strength=12.0)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.09, location=(0.0, 0.0, 1.08))
+        gt_flame = bpy.context.active_object
+        gt_flame.name = "Guard_Torch_Flame"
+        gt_flame.scale = (0.85, 0.85, 1.65)
+        gt_flame.data.materials.append(gt_flame_mat)
+        gt_flame.parent = guard_torch
+
+        gt_light_data = bpy.data.lights.new("Guard_Torch_Light", 'POINT')
+        gt_light_data.energy = 160.0
+        gt_light_data.color = (1.0, 0.56, 0.18)
+        gt_light_data.shadow_soft_size = 0.25
+        gt_light = bpy.data.objects.new("Guard_Torch_Light", gt_light_data)
+        gt_light.location = (0.0, 0.0, 1.15)
+        bpy.context.collection.objects.link(gt_light)
+        gt_light.parent = guard_torch
+
+        for f_frame in range(1, CONFIG["total_frames"] + 1, 4):
+            flick = 1.0 + 0.16 * math.sin(f_frame * 0.65) + 0.08 * math.cos(f_frame * 1.1)
+            gt_light_data.energy = 160.0 * flick
+            gt_light_data.keyframe_insert("energy", frame=f_frame)
+            gt_flame.scale = (0.85, 0.85, 1.65 * flick)
+            gt_flame.keyframe_insert("scale", frame=f_frame)
+
+    # Guard Torch Searchlight Cone (sweeps street ahead of Knight)
     spot = bpy.data.lights.new("Guard_Spot", 'SPOT')
-    spot.energy = 300.0
-    spot.color = (1.0, 0.9, 0.4)
-    spot.spot_size = math.radians(45)
+    spot.energy = 180.0
+    spot.color = (1.0, 0.68, 0.28)
+    spot.spot_size = math.radians(55)
+    spot.spot_blend = 0.65
+    spot.shadow_soft_size = 0.35
     spot_obj = bpy.data.objects.new("Guard_Spot", spot)
-    spot_obj.location = (0, 0.4, 1.4)
-    spot_obj.rotation_euler = (math.radians(-65), 0, 0)
+    spot_obj.location = (-0.45, -0.75, 1.35)
+    spot_obj.rotation_euler = (math.radians(55), 0, 0)
     bpy.context.collection.objects.link(spot_obj)
     spot_obj.parent = guard
 
