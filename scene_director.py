@@ -448,6 +448,72 @@ def build_scene():
                     f_in.keyframe_insert("scale", frame=f_frame)
 
                 add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.55, 0.18), energy=30.0)
+
+            # =================================================================
+            # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
+            # =================================================================
+            # 1. Palace Wing Walls & Flanking Royal Towers
+            import_prop(wall_straight, "Palace_WingWall_L1", (-10.5, 44.0, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(wall_straight, "Palace_WingWall_L2", (-17.0, 44.0, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(wall_straight, "Palace_WingWall_R1", (10.5, 44.0, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(wall_straight, "Palace_WingWall_R2", (17.0, 44.0, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(b_tower, "Palace_WingTower_L", (-13.5, 43.0, 0.0), (0, 0, math.radians(20)), (6.5, 6.5, 7.5))
+            import_prop(b_tower, "Palace_WingTower_R", (13.5, 43.0, 0.0), (0, 0, math.radians(-20)), (6.5, 6.5, 7.5))
+
+            # 2. Forecourt Stone Balustrades & Royal Banners
+            import_prop(fence_stone, "Palace_Balustrade_L1", (-6.2, 37.5, 0.0), (0, 0, math.radians(15)), (5.0, 5.0, 5.0))
+            import_prop(fence_stone, "Palace_Balustrade_R1", (6.2, 37.5, 0.0), (0, 0, math.radians(-15)), (5.0, 5.0, 5.0))
+            import_prop(fence_stone, "Palace_Balustrade_L2", (-10.5, 39.2, 0.0), (0, 0, math.radians(8)), (5.0, 5.0, 5.0))
+            import_prop(fence_stone, "Palace_Balustrade_R2", (10.5, 39.2, 0.0), (0, 0, math.radians(-8)), (5.0, 5.0, 5.0))
+            import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(15)), (3.2, 3.2, 3.2))
+            import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(-15)), (3.2, 3.2, 3.2))
+            import_prop(flag_b, "Palace_Banner_L2", (-9.2, 40.5, 0.0), scale=(3.4, 3.4, 3.4))
+            import_prop(flag_b, "Palace_Banner_R2", (9.2, 40.5, 0.0), scale=(3.4, 3.4, 3.4))
+
+            # 3. Twin Exterior Standing Fire Torches flanking palace doorway & courtyard
+            torch_lit_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_lit.glb")
+            ext_torches = [
+                ("Ext_L1", -3.4, 39.0),
+                ("Ext_R1",  3.4, 39.0),
+                ("Ext_L2", -6.8, 36.8),
+                ("Ext_R2",  6.8, 36.8),
+            ]
+            for etid, etx, ety in ext_torches:
+                import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
+                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.48), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
+                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.49), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
+                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.49), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
+                for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
+                    ep = 1.0 + 0.18 * math.sin(f_frame * 0.45 + etx)
+                    ef_out.scale = (1.0, 1.0, ep)
+                    ef_out.keyframe_insert("scale", frame=f_frame)
+                    ef_mid.scale = (1.0, 1.0, 1.0 + 0.22 * math.cos(f_frame * 0.55 + ety))
+                    ef_mid.keyframe_insert("scale", frame=f_frame)
+                    ef_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
+                    ef_in.keyframe_insert("scale", frame=f_frame)
+                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0)
+
+            # 4. Royal Stone Approach Path & Perimeter Trees/Rocks framing horizon
+            path_mat = bpy.data.materials.new("Palace_Approach_Stone")
+            path_mat.diffuse_color = (0.11, 0.12, 0.14, 1.0)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 35.0, 0.02), scale=(3.4, 10.0, 0.04))
+            p_walk = bpy.context.active_object
+            p_walk.name = "Palace_Approach_Path"
+            p_walk.data.materials.append(path_mat)
+            # Low threshold step right before castle arch
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 39.4, 0.05), scale=(4.2, 1.2, 0.10))
+            p_step = bpy.context.active_object
+            p_step.name = "Palace_Threshold_Step"
+            p_step.data.materials.append(path_mat)
+
+            import_prop(tree_a, "Palace_Tree_L1", (-11.8, 37.2, 0.0), scale=(5.8, 5.8, 5.8))
+            import_prop(tree_b, "Palace_Tree_L2", (-16.5, 41.2, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(tree_a, "Palace_Tree_L3", (-15.0, 46.5, 0.0), scale=(7.0, 7.0, 7.0))
+            import_prop(tree_b, "Palace_Tree_R1", (11.8, 37.2, 0.0), scale=(5.8, 5.8, 5.8))
+            import_prop(tree_a, "Palace_Tree_R2", (16.5, 41.2, 0.0), scale=(6.5, 6.5, 6.5))
+            import_prop(tree_b, "Palace_Tree_R3", (15.0, 46.5, 0.0), scale=(7.0, 7.0, 7.0))
+            import_prop(rock_a, "Palace_Rock_L1", (-10.0, 36.2, 0.0), scale=(4.2, 4.2, 4.2))
+            import_prop(rock_b, "Palace_Rock_R1", (10.0, 36.2, 0.0), scale=(4.2, 4.2, 4.2))
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
