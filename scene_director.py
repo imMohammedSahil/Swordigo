@@ -14,8 +14,10 @@ Directorial Sequence:
 """
 
 import bpy
+import bmesh
 import math
 import os
+import random
 
 CONFIG = {
     "fps": 24,
@@ -183,23 +185,91 @@ def build_scene():
     add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=65.0)
     add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=65.0)
 
-    # Central Cobblestone Avenue (X=-3.6..3.6) + KayKit Hex Groundwork
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0.0, 12.0, 0.006))
-    ground = bpy.context.active_object
-    ground.scale = (7.2, 58.0, 1.0)
-    ground.name = "Street_Cobblestone"
-    mat = bpy.data.materials.new("Ground_Mat")
-    mat.diffuse_color = (0.20, 0.21, 0.24, 1.0)
-    ground.data.materials.append(mat)
+    # Central 3D Flagstone / Cobblestone Avenue (X=-3.68..3.68, Y=-22..34) + KayKit Hex Groundwork
+    cobble_mesh = bpy.data.meshes.new("Street_Cobblestone_Mesh")
+    ground = bpy.data.objects.new("Street_Cobblestone", cobble_mesh)
+    bpy.context.collection.objects.link(ground)
 
-    # Stone street curbs bordering the central cobblestone avenue
-    curb_mat = bpy.data.materials.new("Street_Curb_Mat")
-    curb_mat.diffuse_color = (0.14, 0.15, 0.17, 1.0)
-    for cx in (-3.65, 3.65):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(cx, 11.5, 0.03), scale=(0.25, 57.0, 0.08))
-        curb = bpy.context.active_object
-        curb.name = f"Street_Curb_{'L' if cx < 0 else 'R'}"
-        curb.data.materials.append(curb_mat)
+    stone_palette = [
+        ("Cobble_Mortar_Mat", (0.11, 0.11, 0.12, 1.0)),
+        ("Cobble_Stone_A", (0.24, 0.25, 0.28, 1.0)),
+        ("Cobble_Stone_B", (0.29, 0.28, 0.27, 1.0)),
+        ("Cobble_Stone_C", (0.20, 0.22, 0.25, 1.0)),
+        ("Cobble_Stone_D", (0.33, 0.32, 0.30, 1.0)),
+        ("Street_Curb_Mat", (0.17, 0.18, 0.20, 1.0)),
+    ]
+    for m_name, m_col in stone_palette:
+        m = bpy.data.materials.new(m_name)
+        m.diffuse_color = m_col
+        ground.data.materials.append(m)
+
+    bm = bmesh.new()
+
+    def add_beveled_stone(x0, x1, y0, y1, z0, z1, bevel, mat_idx):
+        b = min(bevel, (x1 - x0) * 0.25, (y1 - y0) * 0.25)
+        bv = [
+            bm.verts.new((x0, y0, z0)),
+            bm.verts.new((x1, y0, z0)),
+            bm.verts.new((x1, y1, z0)),
+            bm.verts.new((x0, y1, z0)),
+        ]
+        tv = [
+            bm.verts.new((x0 + b, y0 + b, z1)),
+            bm.verts.new((x1 - b, y0 + b, z1)),
+            bm.verts.new((x1 - b, y1 - b, z1)),
+            bm.verts.new((x0 + b, y1 - b, z1)),
+        ]
+        faces = [
+            bm.faces.new((tv[0], tv[1], tv[2], tv[3])),
+            bm.faces.new((bv[0], bv[1], tv[1], tv[0])),
+            bm.faces.new((bv[1], bv[2], tv[2], tv[1])),
+            bm.faces.new((bv[2], bv[3], tv[3], tv[2])),
+            bm.faces.new((bv[3], bv[0], tv[0], tv[3])),
+        ]
+        for f in faces:
+            f.material_index = mat_idx
+
+    # Dark mortar bed sitting cleanly above hex turf (Z=-0.01)
+    add_beveled_stone(-3.55, 3.55, -22.0, 34.0, -0.008, 0.000, 0.0, 0)
+
+    # Running-bond beveled flagstones across the central avenue
+    rng = random.Random(42)
+    y_cur = -22.0
+    row_idx = 0
+    while y_cur < 33.8:
+        row_h = rng.uniform(0.66, 0.82)
+        y_next = min(34.0, y_cur + row_h)
+        gap = 0.05
+        x_cur = -3.38 + (0.45 if (row_idx % 2) else 0.0)
+        # Fill left-edge partial stone on staggered rows
+        if row_idx % 2:
+            add_beveled_stone(-3.36, x_cur - gap, y_cur + gap * 0.5, y_next - gap * 0.5,
+                              -0.001, rng.uniform(0.006, 0.010), 0.035, rng.randint(1, 4))
+        while x_cur < 3.36:
+            w = rng.uniform(0.82, 1.18)
+            x_next = min(3.36, x_cur + w)
+            if x_next - x_cur > 0.18:
+                add_beveled_stone(x_cur + gap * 0.5, x_next - gap * 0.5,
+                                  y_cur + gap * 0.5, y_next - gap * 0.5,
+                                  -0.001, rng.uniform(0.006, 0.010), 0.035, rng.randint(1, 4))
+            x_cur = x_next
+        y_cur = y_next
+        row_idx += 1
+
+    # Segmented beveled stone curbs bordering the central avenue
+    curb_y = -22.0
+    curb_idx = 0
+    while curb_y < 33.8:
+        curb_len = 1.4
+        y_end = min(34.0, curb_y + curb_len - 0.05)
+        c_mat = 5 if (curb_idx % 2 == 0) else 3
+        add_beveled_stone(-3.68, -3.38, curb_y, y_end, -0.01, 0.045, 0.03, c_mat)
+        add_beveled_stone(3.38, 3.68, curb_y, y_end, -0.01, 0.045, 0.03, c_mat)
+        curb_y += curb_len
+        curb_idx += 1
+
+    bm.to_mesh(cobble_mesh)
+    bm.free()
 
     # KayKit Medieval Hex Turf & Market Alley Road Grid (Z=-0.01 so props/avenue sit cleanly above)
     hex_grass_path = os.path.join(env, "tiles", "base", "hex_grass.fbx")
@@ -331,7 +401,6 @@ def build_scene():
     if castle_obj:
         mesh_obj = castle_obj if castle_obj.type == 'MESH' else next((c for c in castle_obj.children if c.type == 'MESH'), None)
         if mesh_obj:
-            import bmesh
             bm = bmesh.new()
             bm.from_mesh(mesh_obj.data)
             # Remove closed wooden door faces, handles, and recessed back wall to keep castle door open
