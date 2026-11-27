@@ -1078,17 +1078,20 @@ def build_scene():
         for poly in cape_obj.data.polygons:
             poly.use_smooth = True
 
-        # 1. Smooth C2-continuous flare + subtle vertical fabric pleats (zero kinks, zero clipping)
+        # 1. Smooth C2-continuous flare + outward fabric pleats (zero kinks, accounts for subsurf shrink)
         for v in cape_obj.data.vertices:
             t = max(0.0, min(1.0, -v.co.z / 1.122))
+            # Smoothstep ramp reaching full shoulder clearance by t=0.22
+            s_sh = min(1.0, t / 0.22)
+            s_sh = s_sh * s_sh * (3.0 - 2.0 * s_sh)
             if is_guard:
-                y_off = 0.05 + 0.14 * math.sin(min(t * 2.2, 1.0) * (math.pi / 2.0)) + 0.22 * (t ** 1.5)
-                x_scale = 1.06 + 0.24 * math.sin(min(t * 1.9, 1.0) * (math.pi / 2.0))
-                pleat = 0.015 * (t ** 1.3) * math.cos(v.co.x * 11.0)
+                y_off = 0.07 + 0.12 * s_sh + 0.20 * (t ** 1.5)
+                x_scale = 1.10 + 0.25 * s_sh
+                pleat = 0.016 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             else:
-                y_off = 0.04 + 0.10 * math.sin(min(t * 2.2, 1.0) * (math.pi / 2.0)) + 0.17 * (t ** 1.5)
-                x_scale = 1.04 + 0.18 * math.sin(min(t * 1.9, 1.0) * (math.pi / 2.0))
-                pleat = 0.012 * (t ** 1.3) * math.cos(v.co.x * 11.0)
+                y_off = 0.06 + 0.09 * s_sh + 0.16 * (t ** 1.5)
+                x_scale = 1.08 + 0.20 * s_sh
+                pleat = 0.012 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             v.co.x *= x_scale
             v.co.y += y_off + pleat
 
