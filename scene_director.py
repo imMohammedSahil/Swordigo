@@ -643,8 +643,20 @@ def build_scene():
             ]
             for etid, etx, ety in ext_torches:
                 import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
+                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.48), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
+                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.49), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
+                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.49), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
+                for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
+                    ep = 1.0 + 0.18 * math.sin(f_frame * 0.45 + etx)
+                    ef_out.scale = (1.0, 1.0, ep)
+                    ef_out.keyframe_insert("scale", frame=f_frame)
+                    ef_mid.scale = (1.0, 1.0, 1.0 + 0.22 * math.cos(f_frame * 0.55 + ety))
+                    ef_mid.keyframe_insert("scale", frame=f_frame)
+                    ef_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
+                    ef_in.keyframe_insert("scale", frame=f_frame)
+                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0)
 
-            # 4. Red Royal Carpet leading into the Palace Entrance
+            # 4. Full-Length Red Royal Carpet completely covering the entrance approach (Y=28.5 to Y=41.5)
             carpet_mat = bpy.data.materials.new("Royal_Carpet_Red")
             carpet_mat.use_nodes = True
             carpet_bsdf = carpet_mat.node_tree.nodes.get("Principled BSDF")
@@ -662,40 +674,38 @@ def build_scene():
                 trim_bsdf.inputs["Roughness"].default_value = 0.3
             trim_mat.diffuse_color = (0.85, 0.66, 0.16, 1.0)
 
-            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 38.75, 0.04))
+            # Main red carpet body spanning entire approach from stone courtyard into castle arch
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 35.0, 0.08))
             carpet = bpy.context.active_object
             carpet.name = "Palace_Royal_Carpet"
-            carpet.scale = (2.6, 9.5, 0.04)
+            carpet.scale = (3.5, 13.0, 0.04)
             carpet.data.materials.append(carpet_mat)
 
-            for side, tx in [("L", -1.36), ("R", 1.36)]:
-                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, 38.75, 0.045))
+            # Lateral gold trim borders
+            for side, tx in [("L", -1.70), ("R", 1.70)]:
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, 35.0, 0.085))
                 trim = bpy.context.active_object
                 trim.name = f"Palace_Royal_Carpet_Trim_{side}"
-                trim.scale = (0.12, 9.5, 0.042)
+                trim.scale = (0.12, 13.0, 0.042)
                 trim.data.materials.append(trim_mat)
-                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.48), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
-                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.49), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
-                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.49), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
-                for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
-                    ep = 1.0 + 0.18 * math.sin(f_frame * 0.45 + etx)
-                    ef_out.scale = (1.0, 1.0, ep)
-                    ef_out.keyframe_insert("scale", frame=f_frame)
-                    ef_mid.scale = (1.0, 1.0, 1.0 + 0.22 * math.cos(f_frame * 0.55 + ety))
-                    ef_mid.keyframe_insert("scale", frame=f_frame)
-                    ef_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
-                    ef_in.keyframe_insert("scale", frame=f_frame)
-                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0)
 
-            # 4. Royal Stone Approach Path & Perimeter Trees/Rocks framing horizon
+            # Front & entrance end gold trim borders
+            for end_name, ey in [("Front", 28.5), ("Entrance", 41.5)]:
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, ey, 0.085))
+                end_trim = bpy.context.active_object
+                end_trim.name = f"Palace_Royal_Carpet_Trim_{end_name}"
+                end_trim.scale = (3.5, 0.12, 0.042)
+                end_trim.data.materials.append(trim_mat)
+
+            # 5. Royal Stone Approach Path Substrate & Perimeter Trees/Rocks framing horizon
             path_mat = bpy.data.materials.new("Palace_Approach_Stone")
             path_mat.diffuse_color = (0.11, 0.12, 0.14, 1.0)
             bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 35.0, 0.02), scale=(3.4, 10.0, 0.04))
             p_walk = bpy.context.active_object
             p_walk.name = "Palace_Approach_Path"
             p_walk.data.materials.append(path_mat)
-            # Low threshold step right before castle arch
-            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 39.4, 0.05), scale=(4.2, 1.2, 0.10))
+            # Low threshold step lowered below carpet
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 39.4, 0.03), scale=(4.2, 1.2, 0.04))
             p_step = bpy.context.active_object
             p_step.name = "Palace_Threshold_Step"
             p_step.data.materials.append(path_mat)
