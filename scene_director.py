@@ -479,6 +479,13 @@ def build_scene():
                 for p in flag_obj.data.polygons:
                     p.use_smooth = True
 
+                # Slim down the wooden flagpole BEFORE creating Basis shape key
+                for v in flag_obj.data.vertices:
+                    if v.co.y <= 0.022:
+                        v.co.x *= 0.32
+                        v.co.y *= 0.32
+                flag_obj.data.update()
+
                 # Build orthogonal Sin/Cos shape keys for true traveling wave: sin(k*y - w*t)
                 flag_obj.shape_key_add(name="Basis", from_mix=False)
                 sk_sin = flag_obj.shape_key_add(name="Wind_Sin", from_mix=False)
@@ -490,13 +497,7 @@ def build_scene():
 
                 for i, v in enumerate(flag_obj.data.vertices):
                     if v.co.y <= 0.022:
-                        # Slim down the wooden flagpole so it stays sleek at 10.8x-12.8x scale
-                        v.co.x *= 0.32
-                        v.co.y *= 0.32
-                        for sk in (sk_sin, sk_cos):
-                            sk.data[i].co.x = v.co.x
-                            sk.data[i].co.y = v.co.y
-                        continue
+                        continue  # Keep slimmed wooden flagpole 100% rigid
                     t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
                     weight = t_cloth ** 1.25
                     d = v.co.y - 0.022
