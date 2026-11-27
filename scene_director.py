@@ -1070,6 +1070,34 @@ def build_scene():
     # Knight starts facing north (180 deg) down the street!
     guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=180, scale=(1.1, 1.1, 1.1))
 
+    # Adjust cape geometry to eliminate cloth clipping (feet kicking through knight cape & hands poking through hero cape)
+    def adjust_cape_geometry(cape_obj, is_guard=False):
+        if not cape_obj or not cape_obj.data:
+            return
+        cape_obj.data = cape_obj.data.copy()
+        if is_guard:
+            for v in cape_obj.data.vertices:
+                if v.co.z < -0.2:
+                    t = (-v.co.z - 0.2) / 0.92
+                    v.co.y += (t ** 1.2) * 0.28
+                    v.co.x *= (1.0 + 0.12 * t)
+        else:
+            for v in cape_obj.data.vertices:
+                v.co.y += 0.06
+                if v.co.z > -0.7:
+                    v.co.x *= 1.20
+                    v.co.y += 0.05
+                else:
+                    t = (-v.co.z - 0.7) / 0.45
+                    v.co.y += t * 0.18
+
+    for obj in bpy.data.objects:
+        nl = obj.name.lower()
+        if "knight" in nl and "cape" in nl:
+            adjust_cape_geometry(obj, is_guard=True)
+        elif "rogue" in nl and "cape" in nl:
+            adjust_cape_geometry(obj, is_guard=False)
+
     # Guard Spotlight
     spot = bpy.data.lights.new("Guard_Spot", 'SPOT')
     spot.energy = 300.0
