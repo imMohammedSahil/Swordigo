@@ -107,7 +107,7 @@ def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
             
     return arm
 
-def add_character_clip(arm, action_key, start_f, duration_f, blend=4):
+def add_character_clip(arm, action_key, start_f, duration_f=None, track_name="Locomotion", scale=1.0, blend_in=4, blend_out=4, repeat=None):
     char_name = arm.name
     actions_map = CHAR_ACTIONS.get(char_name, {})
     act = actions_map.get(action_key)
@@ -116,19 +116,24 @@ def add_character_clip(arm, action_key, start_f, duration_f, blend=4):
     ad = arm.animation_data
     if not ad:
         ad = arm.animation_data_create()
-    trk = ad.nla_tracks.get("Locomotion")
+    trk = ad.nla_tracks.get(track_name)
     if not trk:
         trk = ad.nla_tracks.new()
-        trk.name = "Locomotion"
+        trk.name = track_name
     strip = trk.strips.new(action_key, int(start_f), act)
     strip.action_frame_start = 0
     strip.action_frame_end = act.frame_range[1]
     raw_len = act.frame_range[1] - act.frame_range[0]
-    if raw_len > 0:
+    if repeat is not None:
+        strip.repeat = repeat
+    elif scale != 1.0:
+        strip.scale = scale
+    elif duration_f is not None and raw_len > 0:
         strip.repeat = duration_f / raw_len
-    if blend > 0:
-        strip.blend_in = blend
-        strip.blend_out = blend
+    if blend_in > 0:
+        strip.blend_in = blend_in
+    if blend_out > 0:
+        strip.blend_out = blend_out
     return strip
 
 def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
@@ -1141,11 +1146,11 @@ def build_scene():
     key(guard, 360, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips
-    add_character_clip(guard, "Idle", 1, 129, blend=0)
-    add_character_clip(guard, "Walking_B", 130, 60, blend=4)
-    add_character_clip(guard, "Idle", 190, 20, blend=3)
-    add_character_clip(guard, "Walking_B", 210, 110, blend=4)
-    add_character_clip(guard, "Idle", 320, 40, blend=4)
+    add_character_clip(guard, "Idle", 1, duration_f=129, blend_in=0, blend_out=4)
+    add_character_clip(guard, "Walking_B", 130, duration_f=60, blend_in=4, blend_out=4)
+    add_character_clip(guard, "Idle", 190, duration_f=20, blend_in=3, blend_out=3)
+    add_character_clip(guard, "Walking_B", 210, duration_f=110, blend_in=4, blend_out=4)
+    add_character_clip(guard, "Idle", 320, duration_f=40, blend_in=4, blend_out=0)
 
     # --- HERO ANIMATION ---
     # 1. Enters & slips behind Crate 1 on the LEFT
@@ -1165,16 +1170,21 @@ def build_scene():
     key(hero, 330, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
     key(hero, 360, s4["hero_exit"], (0, 0, 180))          # Escapes into freedom
 
-    # Hero natural walking, hiding crouch, and escape locomotion clips
-    add_character_clip(hero, "Walking_B", 1, 44, blend=0)
-    add_character_clip(hero, "Sit_Floor_Down", 45, 20, blend=4)     # Smoothly crouches into cover
-    add_character_clip(hero, "Sit_Floor_Idle", 65, 70, blend=4)     # Deep hiding crouch during scan
-    add_character_clip(hero, "Sit_Floor_StandUp", 135, 15, blend=4) # Rises from crouch to move
-    add_character_clip(hero, "Walking_B", 150, 42, blend=4)         # Stealth walk across to Cover 2
-    add_character_clip(hero, "Sit_Floor_Down", 192, 13, blend=3)    # Tucks down into Cover 2
-    add_character_clip(hero, "Sit_Floor_Idle", 205, 15, blend=3)    # Crouched hold while Guard turns
-    add_character_clip(hero, "Sit_Floor_StandUp", 220, 15, blend=3) # Rises smoothly
-    add_character_clip(hero, "Walking_B", 235, 125, blend=4)        # Strides down red carpet to freedom
+    # Hero natural walking and smooth, slow crouch hide sequences
+    # 1. Approach and gentle slow descent into Cover 1
+    add_character_clip(hero, "Walking_B", 1, track_name="Locomotion", repeat=1.65, blend_in=0, blend_out=10)
+    add_character_clip(hero, "Sit_Floor_Down", 35, track_name="Cover", scale=1.5, blend_in=10, blend_out=4)    # Slower, calm stealth crouch descent (36 frames)
+    add_character_clip(hero, "Sit_Floor_Idle", 71, duration_f=58, track_name="Cover", scale=1.0, blend_in=4, blend_out=6)  # Patient crouched hold behind crate
+    add_character_clip(hero, "Sit_Floor_StandUp", 129, track_name="Cover", scale=1.3, blend_in=6, blend_out=10) # Steady, natural rise from crouch (35 frames)
+    
+    # 2. Advance to Cover 2 and slow crouch
+    add_character_clip(hero, "Walking_B", 148, track_name="Locomotion", repeat=1.65, blend_in=10, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 184, track_name="Cover", scale=1.4, blend_in=8, blend_out=4)     # Smooth crouch descent into Cover 2
+    add_character_clip(hero, "Sit_Floor_Idle", 218, duration_f=16, track_name="Cover", scale=1.0, blend_in=4, blend_out=4)
+    add_character_clip(hero, "Sit_Floor_StandUp", 226, track_name="Cover", scale=1.3, blend_in=6, blend_out=10) # Smooth rise as Knight turns into alley
+    
+    # 3. Final confident stride to exit gate down royal red carpet
+    add_character_clip(hero, "Walking_B", 236, track_name="Locomotion", repeat=4.85, blend_in=10, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
