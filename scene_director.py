@@ -643,6 +643,25 @@ def build_scene():
             ]
             for etid, etx, ety in ext_torches:
                 import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
+
+            # 4. Red Royal Carpet leading into the Palace Entrance
+            carpet_mat = bpy.data.materials.new("Royal_Carpet_Red")
+            carpet_mat.diffuse_color = (0.55, 0.03, 0.04, 1.0)
+            trim_mat = bpy.data.materials.new("Royal_Carpet_Gold")
+            trim_mat.diffuse_color = (0.85, 0.66, 0.16, 1.0)
+
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 38.75, 0.015))
+            carpet = bpy.context.active_object
+            carpet.name = "Palace_Royal_Carpet"
+            carpet.scale = (2.6, 9.5, 0.03)
+            carpet.data.materials.append(carpet_mat)
+
+            for side, tx in [("L", -1.36), ("R", 1.36)]:
+                bpy.ops.mesh.primitive_cube_add(size=1.0, location=(tx, 38.75, 0.018))
+                trim = bpy.context.active_object
+                trim.name = f"Palace_Royal_Carpet_Trim_{side}"
+                trim.scale = (0.12, 9.5, 0.032)
+                trim.data.materials.append(trim_mat)
                 ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.48), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
                 ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.49), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
                 ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.49), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
