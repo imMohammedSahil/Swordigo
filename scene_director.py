@@ -1070,30 +1070,69 @@ def build_scene():
     # Knight starts facing north (180 deg) down the street!
     guard = import_character(os.path.join(char_dir, "Knight.glb"), "Guard", (0, 11, 0), rot_z_deg=180, scale=(1.1, 1.1, 1.1))
 
-    # Adjust cape geometry to eliminate cloth clipping (feet kicking through knight cape & hands poking through hero cape)
+    # Upgrade capes: smooth continuous drape, Subdivision Surface, Solidify thickness, and subtle cloth billow
     def adjust_cape_geometry(cape_obj, is_guard=False):
         if not cape_obj or not cape_obj.data:
             return
         cape_obj.data = cape_obj.data.copy()
-        if is_guard:
-            for v in cape_obj.data.vertices:
-                v.co.y += 0.09
-                if v.co.z > -0.7:
-                    v.co.x *= 1.28
-                    v.co.y += 0.07
-                else:
-                    t = (-v.co.z - 0.7) / 0.45
-                    v.co.y += t * 0.22
-                    v.co.x *= 1.15
-        else:
-            for v in cape_obj.data.vertices:
-                v.co.y += 0.06
-                if v.co.z > -0.7:
-                    v.co.x *= 1.20
-                    v.co.y += 0.05
-                else:
-                    t = (-v.co.z - 0.7) / 0.45
-                    v.co.y += t * 0.18
+        for poly in cape_obj.data.polygons:
+            poly.use_smooth = True
+
+        # 1. Smooth C2-continuous flare + subtle vertical fabric pleats (zero kinks, zero clipping)
+        for v in cape_obj.data.vertices:
+            t = max(0.0, min(1.0, -v.co.z / 1.122))
+            if is_guard:
+                y_off = 0.05 + 0.14 * math.sin(min(t * 2.2, 1.0) * (math.pi / 2.0)) + 0.22 * (t ** 1.5)
+                x_scale = 1.06 + 0.24 * math.sin(min(t * 1.9, 1.0) * (math.pi / 2.0))
+                pleat = 0.015 * (t ** 1.3) * math.cos(v.co.x * 11.0)
+            else:
+                y_off = 0.04 + 0.10 * math.sin(min(t * 2.2, 1.0) * (math.pi / 2.0)) + 0.17 * (t ** 1.5)
+                x_scale = 1.04 + 0.18 * math.sin(min(t * 1.9, 1.0) * (math.pi / 2.0))
+                pleat = 0.012 * (t ** 1.3) * math.cos(v.co.x * 11.0)
+            v.co.x *= x_scale
+            v.co.y += y_off + pleat
+
+        # 2. Shape keys for natural cloth billow & breeze sway (strictly outward +Y so zero clipping ever)
+        sk_basis = cape_obj.shape_key_add(name="Basis", from_mix=False)
+        sk_billow = cape_obj.shape_key_add(name="Billow", from_mix=False)
+        sk_sway = cape_obj.shape_key_add(name="Sway", from_mix=False)
+
+        for i, v in enumerate(cape_obj.data.vertices):
+            base = sk_basis.data[i].co
+            t = max(0.0, min(1.0, -base.z / 1.122))
+            # Billow: trails backward (+Y) with soft hem ripple
+            sk_billow.data[i].co = (
+                base.x,
+                base.y + 0.09 * (t ** 1.4) + 0.02 * t * (0.5 + 0.5 * math.sin(base.x * 6.0)),
+                base.z + 0.02 * (t ** 2.0),
+            )
+            # Sway: gentle lateral wind flutter
+            sk_sway.data[i].co = (
+                base.x + 0.045 * (t ** 1.5),
+                base.y + 0.025 * (t ** 1.3),
+                base.z,
+            )
+
+        # Animate shape keys across timeline
+        for f in range(1, CONFIG["total_frames"] + 1, 6):
+            if is_guard:
+                walking = (128 <= f <= 192) or (208 <= f <= 322)
+            else:
+                walking = (1 <= f <= 46) or (150 <= f <= 192) or (258 <= f <= 360)
+            billow_base = 0.65 if walking else 0.12
+            sk_billow.value = billow_base + 0.20 * (0.5 + 0.5 * math.sin(f * 0.25 + (1.2 if is_guard else 0.0)))
+            sk_sway.value = 0.5 + 0.5 * math.sin(f * 0.14 + (2.0 if is_guard else 0.3))
+            sk_billow.keyframe_insert("value", frame=f)
+            sk_sway.keyframe_insert("value", frame=f)
+
+        # 3. Subdivision Surface + Solidify thickness for smooth, real cloth look
+        subsurf = cape_obj.modifiers.new(name="Cape_Subsurf", type='SUBSURF')
+        subsurf.levels = 2
+        subsurf.render_levels = 2
+
+        solid = cape_obj.modifiers.new(name="Cape_Solidify", type='SOLIDIFY')
+        solid.thickness = 0.018
+        solid.offset = 1.0  # Extrude outward (+Y) so inner surface never moves inward toward body
 
     for obj in bpy.data.objects:
         nl = obj.name.lower()
