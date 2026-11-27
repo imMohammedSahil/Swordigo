@@ -1081,16 +1081,13 @@ def build_scene():
         # 1. Smooth C2-continuous flare + outward fabric pleats (zero kinks, accounts for subsurf shrink)
         for v in cape_obj.data.vertices:
             t = max(0.0, min(1.0, -v.co.z / 1.122))
-            # Smoothstep ramp reaching full shoulder clearance by t=0.22
-            s_sh = min(1.0, t / 0.22)
-            s_sh = s_sh * s_sh * (3.0 - 2.0 * s_sh)
             if is_guard:
-                y_off = 0.07 + 0.12 * s_sh + 0.20 * (t ** 1.5)
-                x_scale = 1.10 + 0.25 * s_sh
+                y_off = 0.16 + 0.24 * (t ** 1.4)
+                x_scale = 1.30 + 0.06 * t
                 pleat = 0.016 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             else:
-                y_off = 0.06 + 0.09 * s_sh + 0.16 * (t ** 1.5)
-                x_scale = 1.08 + 0.20 * s_sh
+                y_off = 0.11 + 0.18 * (t ** 1.4)
+                x_scale = 1.22 + 0.04 * t
                 pleat = 0.012 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             v.co.x *= x_scale
             v.co.y += y_off + pleat
