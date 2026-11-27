@@ -15,6 +15,7 @@
 4. **Observation Hold:** Extended Knight's tense observation pause from frame 82 to 142 with subtle slow scan toward Crate 1.
 5. **Stealth & Camera Sync:** Hero and Camera hold behind Crate 1 until frame 172. Hero only dashes to Cover 2 after Knight completely turns north and begins walking.
 6. **Cinematic EEVEE Lighting, Dark Sky & Torch Fix:** Switched `render_video.py` and `scene_director.py` to `BLENDER_EEVEE` (`AgX`, raytraced AO/GI, 16-sample render), created a dark midnight `Night_World` shader + matte `Sky_Mat` (eliminating white sky), set high-roughness PBR cobblestone materials (fixing white tile borders in shadows), and attached a physical handheld `Guard_Torch` (`torch_lit.glb` + flickering flame & forward `Guard_Spot`) to the Knight's right hand (`handslot.r`).
+7. **Elimination of Red Dot Fireflies (Fast GI Noise):** Switched EEVEE fast GI method from noisy screen-space `GLOBAL_ILLUMINATION` to `AMBIENT_OCCLUSION_ONLY` with indirect surface and glossy clamping ($2.0$). Completely eliminates the stippled red/orange firefly dots bouncing off the royal carpet and torchlight around the castle archway.
 
 ---
 

@@ -201,8 +201,14 @@ def build_scene():
         scene.eevee.use_raytracing = True
     if hasattr(scene.eevee, "use_fast_gi"):
         scene.eevee.use_fast_gi = True
+    if hasattr(scene.eevee, "fast_gi_method"):
+        scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'  # Clean AO shadows, zero fireflies/red noise dots
     if hasattr(scene.eevee, "fast_gi_distance"):
         scene.eevee.fast_gi_distance = 4.0
+    if hasattr(scene.eevee, "clamp_surface_indirect"):
+        scene.eevee.clamp_surface_indirect = 2.0
+    if hasattr(scene.eevee, "gi_glossy_clamp"):
+        scene.eevee.gi_glossy_clamp = 2.0
     if hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples = 32
     scene.view_settings.view_transform = 'AgX'

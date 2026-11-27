@@ -21,6 +21,10 @@ def render_and_encode():
 
     # EEVEE for cinematic lighting, ambient occlusion, shadows, and glowing torches
     scene.render.engine = 'BLENDER_EEVEE'
+    if hasattr(scene.eevee, "fast_gi_method"):
+        scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'
+    if hasattr(scene.eevee, "clamp_surface_indirect"):
+        scene.eevee.clamp_surface_indirect = 2.0
     if hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples = 32
     scene.view_settings.view_transform = 'AgX'
