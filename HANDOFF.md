@@ -1,51 +1,29 @@
 # Swordigo 3D Stealth Escape - Project Handoff
 
-## 1. Project Overview
-- **Phase 1 (Current - FCG):** 3D Stealth Escape animated cutscene in Blender featuring a Rogue (Hero) sneaking past a patrolling Knight (Guard) in a medieval town.
-- **Phase 2 (Upcoming - Compiler Design):** Scene is architected to be driven by a custom domain-specific language (DSL compiler) next month.
+## 1. Project Status
+- **Current State:** Fully scripted 560-frame (23.3s @ 24fps) 3D stealth escape cutscene in Blender 5.0.
+- **Scene File:** [`Swordigo_Stealth_Escape.blend`](file:///c:/Antigravity/Swordigo/Swordigo_Stealth_Escape.blend) (539 objects).
+- **Master Script:** [`scene_director.py`](file:///c:/Antigravity/Swordigo/scene_director.py).
+- **Git Commit:** `158a6ee` on `master`.
 
 ---
 
-## 2. Master Deliverables
-- **Cutscene Video (720p, 24 fps, 15 sec):** [`swordigo_stealth_escape_720p.mp4`](file:///c:/Antigravity/Swordigo/swordigo_stealth_escape_720p.mp4)
-- **Final Shot Preview Video (3.5 sec, Frames 276-360):** [`swordigo_final_shot.mp4`](file:///c:/Antigravity/Swordigo/swordigo_final_shot.mp4)
-- **Blender Scene File:** [`Swordigo_Stealth_Escape.blend`](file:///c:/Antigravity/Swordigo/Swordigo_Stealth_Escape.blend)
-- **Director Script (Scene Generator):** [`scene_director.py`](file:///c:/Antigravity/Swordigo/scene_director.py)
-- **Render Script:** [`render_video.py`](file:///c:/Antigravity/Swordigo/render_video.py)
-- **Preview Render Script (Final 3.5s):** [`render_preview_clip.py`](file:///c:/Antigravity/Swordigo/render_preview_clip.py)
-- **FCG Guide:** [`FCG_PROJECT_GUIDE.md`](file:///c:/Antigravity/Swordigo/FCG_PROJECT_GUIDE.md)
-- **Compiler Design Architecture:** [`COMPILER_DESIGN_INTEGRATION_GUIDE.md`](file:///c:/Antigravity/Swordigo/COMPILER_DESIGN_INTEGRATION_GUIDE.md)
+## 2. Latest Critical Fixes
+1. **Barrel Heights & Wall Clipping:** Fixed junction barrels clipping into Barracks wall ($X=-4.10$ curb) and eliminated floating top stacked barrels ($Z=0.95\text{m}$).
+2. **Knight Turn & Stance:** Replaced premature walk cycle with solid, grounded `Idle` stance during the 180° turnaround (frames 46–82). Eliminates the unnatural left-leg kick towards screen-left.
+3. **Observation Hold:** Extended Knight's tense observation pause from frame 82 to 142 with subtle slow scan toward Crate 1.
+4. **Stealth & Camera Sync:** Hero and Camera hold behind Crate 1 until frame 172. Hero only dashes to Cover 2 after Knight completely turns north and begins walking.
 
 ---
 
-## 3. Directorial Choreography (Locked)
-1. **Scene 1 (Frames 1–55):** Knight stands facing north down the street. Hero enters and hides behind the giant crate fortress on the **left** ($X = -2.4, Y = 0.6$).
-2. **Scene 2 (Frames 56–140):** Knight suspects a sound, turns 180° around in doubt, scans directly toward the left crate cluster, pauses, sees nothing, and turns back north.
-3. **Scene 3 (Frames 141–220):** Knight marches north toward the junction. Hero slides out into the street and dashes across to Cover 2 on the **right** ($X = 2.2, Y = 6.2$).
-4. **Scene 4 (Frames 221–360):** 
-   - Knight reaches the junction and **turns left into the side market alley** ($Y = 15.5$).
-   - Hero steps forward and advances straight north toward the grand stone archway.
-   - **Camera:** Follows behind the Hero while panning gently to the left to capture **both characters simultaneously** (Knight walking away into the left alley, Hero advancing straight).
-   - **Exit:** Camera smoothly realigns directly behind the Hero in third-person perspective (TPP) as he escapes into freedom.
-
----
-
-## 4. Key Fixes & Improvements Implemented
-- **Atmospheric Sky & Environment (310 Scene Objects):** A glowing stylized 3D moon sphere, deep midnight navy backdrop, catapult siege ammo pyramids (`projectile_catapult.fbx`), and a lengthy 16m deep 3D interior castle corridor with repeating stone arch ribs, armory weapon rack brought into clear view on the left, and a military long chest and quiver of arrows on the right, all shrouded in deep atmospheric darkness.
-- **Cleaned Visibility & Sightlines:** Repositioned the left weapon rack to $X=-0.65$ so its silhouette is unmistakably visible in the arch opening; extended the castle hallway to 16m depth with receding arch ribs fading into pitch-black gloom; replaced the barrel ("jug") with a military long chest and quiver of arrows; removed locked wooden castle door and inner recessed wall in the final shot; removed center gate tree; removed off-camera distant mountains, side church, and clouds.
-- **Warm Medieval Street Lighting:** Added atmospheric warm lantern and torchlight point sources at cover outposts, market alley, tavern, and gate archways to bring the night town to life.
-- **Architectural & Fortification Expansion:** Integrated the Royal Castle, Cathedral church, catapult defense towers, scaffolding, stone town walls, and perimeter fences.
-- **High-Density Town Clutter (4.5x Density):** 160+ medieval props and structures across 11 zoned sectors.
-- **Zero Collision Clipping:** Validated clearance corridors for both characters; Knight's market alley walkway ($Y=14.2..16.8$) and Hero's central escape boulevard ($X=-0.8..+0.8$) remain 100% unobstructed.
-- **Hero-Centric Camera:** Camera stays anchored to the Hero throughout, avoiding whip-pans and crate penetration.
-
----
-
-## 5. Command Reference
+## 3. Quick Run Commands (PowerShell)
 ```powershell
-# Rebuild scene from code
+# Rebuild scene from procedural script
 & "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" -b --python "c:\Antigravity\Swordigo\scene_director.py"
 
-# Fast 720p render & MP4 compile
+# Render single frame (e.g. frame 65)
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" -b "c:\Antigravity\Swordigo\Swordigo_Stealth_Escape.blend" -f 65 -o "c:\tmp\####"
+
+# Render full cutscene (560 frames to MP4)
 & "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" -b "c:\Antigravity\Swordigo\Swordigo_Stealth_Escape.blend" --python "c:\Antigravity\Swordigo\render_video.py"
 ```
