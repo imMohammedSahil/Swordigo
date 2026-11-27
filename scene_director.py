@@ -1334,14 +1334,14 @@ def build_scene():
         # Scene 1 & 2: Over Hero's right shoulder at Crate 1
         (1,   (-1.2, -5.2, 2.2)),
         (45,  (-1.2, -2.4, 2.2)),
-        (140, (-1.2, -2.4, 2.2)),   # Tension hold (Knight scanning in doubt)
+        (172, (-1.2, -2.4, 2.2)),   # Holds behind Hero at Crate 1 through Knight's whole observation & turn-back
         # Scene 3: Follows Hero across street to Cover 2
-        (170, (-0.2, 0.5, 2.4)),
-        (205, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
-        (255, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
+        (200, (-0.2, 0.5, 2.4)),
+        (228, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
+        (265, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
         # Scene 4: Follows Hero slowly sneaking past junction
-        (285, (0.5, 5.0, 2.4)),
-        (335, (0.2, 10.5, 2.5)),
+        (292, (0.5, 5.0, 2.4)),
+        (338, (0.2, 10.5, 2.5)),
         # Scene 5: Cinematic tracking camera following Hero all the way into the castle
         (375, (0.4, 15.0, 2.7)),    # Tracking down central avenue
         (420, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
@@ -1356,14 +1356,14 @@ def build_scene():
     target_keys = [
         (1,   (-1.8, 3.0, 1.4)),
         (45,  (-0.5, 8.5, 1.4)),
-        (140, (-0.5, 8.5, 1.4)),
-        (170, (0.2, 5.5, 1.4)),
-        (205, (1.5, 8.5, 1.4)),
-        (225, (0.0, 12.0, 1.4)),
+        (172, (-0.5, 8.5, 1.4)),    # Framing Knight's turn and walk north while Hero waits in cover
+        (200, (0.2, 5.5, 1.4)),
+        (228, (1.5, 8.5, 1.4)),
+        (245, (0.0, 12.0, 1.4)),
         # Junction Split: Watch Knight walking away down left alley while Hero creeps forward
-        (255, (-1.5, 14.5, 1.4)),
-        (285, (0.2, 11.5, 1.4)),
-        (335, (0.0, 16.5, 1.5)),
+        (265, (-1.5, 14.5, 1.4)),
+        (292, (0.2, 11.5, 1.4)),
+        (338, (0.0, 16.5, 1.5)),
         (375, (0.0, 24.0, 1.6)),
         (420, (0.0, 30.5, 1.7)),
         (470, (0.0, 38.0, 1.8)),
