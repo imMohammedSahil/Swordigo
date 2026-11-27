@@ -490,7 +490,13 @@ def build_scene():
 
                 for i, v in enumerate(flag_obj.data.vertices):
                     if v.co.y <= 0.022:
-                        continue  # Keep wooden flagpole 100% rigid
+                        # Slim down the wooden flagpole so it stays sleek at 10.8x-12.8x scale
+                        v.co.x *= 0.32
+                        v.co.y *= 0.32
+                        for sk in (sk_sin, sk_cos):
+                            sk.data[i].co.x = v.co.x
+                            sk.data[i].co.y = v.co.y
+                        continue
                     t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
                     weight = t_cloth ** 1.25
                     d = v.co.y - 0.022
@@ -521,12 +527,12 @@ def build_scene():
             finial_mat = bpy.data.materials.new("Banner_Gold_Finial")
             finial_mat.diffuse_color = (0.85, 0.66, 0.16, 1.0)
             for bx_id, bx_pos in [("L1", -4.8), ("R1", 4.8)]:
-                bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.34, depth=0.44, location=(bx_pos, 37.8, 0.22))
+                bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.16, depth=0.38, location=(bx_pos, 37.8, 0.19))
                 sock = bpy.context.active_object
                 sock.name = f"Palace_Banner_Socket_{bx_id}"
                 sock.data.materials.append(socket_mat)
 
-                bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.17, radius2=0.0, depth=0.45, location=(bx_pos, 37.8, 3.74))
+                bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.09, radius2=0.0, depth=0.36, location=(bx_pos, 37.8, 3.70))
                 fin = bpy.context.active_object
                 fin.name = f"Palace_Banner_Finial_{bx_id}"
                 fin.data.materials.append(finial_mat)
