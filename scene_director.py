@@ -1193,12 +1193,13 @@ def build_scene():
     key(hero, 150, (0.2, 0.6, 0.0), (0, 0, 150))
     key(hero, 170, (0.5, 4.2, 0.0), (0, 0, 165))
     key(hero, 192, s3["hero_crate2"], (0, 0, 180))
-    key(hero, 218, s3["hero_crate2"], (0, 0, 180))
-    # 4. Hero moves STRAIGHT to exit gate:
-    key(hero, 235, (0.0, 6.2, 0.0), (0, 0, 180))
-    key(hero, 260, (0.0, 12.0, 0.0), (0, 0, 180))
-    key(hero, 290, (0.0, 17.5, 0.0), (0, 0, 180))
-    key(hero, 330, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
+    # PATIENT HOLD: Hero stays hidden crouched in cover until Knight turns and passes down the left alley!
+    key(hero, 245, s3["hero_crate2"], (0, 0, 180))
+    # 4. Once Knight has safely passed, Hero stands and moves forward to exit gate:
+    key(hero, 262, (1.2, 4.5, 0.0), (0, 0, 180))
+    key(hero, 280, (0.0, 8.5, 0.0), (0, 0, 180))
+    key(hero, 305, (0.0, 14.0, 0.0), (0, 0, 180))
+    key(hero, 332, s4["hero_straight_gate"], (0, 0, 180)) # Clears exit gate
     key(hero, 360, s4["hero_exit"], (0, 0, 180))          # Escapes into freedom
 
     # Hero natural walking and single, smooth, patient crouch sequences
@@ -1207,13 +1208,13 @@ def build_scene():
     add_character_clip(hero, "Sit_Floor_Down", 38, scale=1.4, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(hero, "Sit_Floor_StandUp", 130, scale=1.3, blend_in=0, blend_out=8)
     
-    # 2. Advance to Cover 2 (walk) -> smooth crouch descent -> hold low -> rise
+    # 2. Advance to Cover 2 (walk) -> smooth crouch descent -> hold low while Knight passes -> rise
     add_character_clip(hero, "Walking_B", 150, duration_f=42, blend_in=8, blend_out=8)
     add_character_clip(hero, "Sit_Floor_Down", 184, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 220, scale=1.3, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_StandUp", 245, scale=1.3, blend_in=0, blend_out=8)
     
     # 3. Final escape stride down royal red carpet through gate
-    add_character_clip(hero, "Walking_B", 236, duration_f=124, blend_in=8, blend_out=0)
+    add_character_clip(hero, "Walking_B", 260, duration_f=100, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1229,14 +1230,12 @@ def build_scene():
         # Scene 3: Follows Hero across street to Cover 2
         (165, (0.4, 0.5, 2.5)),
         (192, (1.2, 2.8, 2.5)),     # Tucked behind Hero at Cover 2
-        (218, (1.2, 2.8, 2.5)),
-        # Scene 4: Follows Hero past Cover 2, panning left to capture both paths!
-        (240, (0.6, 4.2, 2.5)),     # Tracking Hero stepping into street
-        (265, (0.5, 8.5, 2.6)),     # Trailing Hero crossing junction (1.7m clear of Crate 2)
-        (295, (0.4, 13.5, 2.7)),    # Following Hero entering final stretch past junction
-        # FINALE: Camera smoothly straightens directly behind Hero in TPP for gate escape
-        (325, (0.0, 18.5, 3.2)),
-        (360, (0.0, 23.5, 4.2)),
+        (245, (1.2, 2.8, 2.5)),     # Tension hold: watching Knight pass down left alley
+        # Scene 4: Follows Hero past Cover 2 as he strides straight to gate
+        (270, (0.8, 5.0, 2.5)),     # Tracking Hero stepping onto red carpet
+        (295, (0.5, 10.0, 2.6)),    # Trailing Hero crossing junction
+        (325, (0.0, 16.5, 3.0)),    # Following Hero entering gate
+        (360, (0.0, 23.5, 4.2)),    # Gate escape finale
     ]
     for f, loc in cam_keys:
         cam.location = loc
@@ -1248,13 +1247,12 @@ def build_scene():
         (135, (0.0, 9.5, 1.5)),
         (165, (0.5, 6.0, 1.4)),
         (192, (1.8, 8.5, 1.4)),
-        (218, (0.8, 11.5, 1.4)),
-        # Junction Split: Pan gently to the left to capture BOTH Hero going straight & Knight going left!
-        (240, (-1.2, 13.0, 1.4)),
-        (265, (-3.0, 14.5, 1.5)),   # Frames both characters in split motion
-        (295, (-2.0, 17.5, 1.6)),   # Lingering on Knight in distance while following Hero ahead
-        # Finale: Recenter looking straight ahead through exit archway
-        (325, (0.0, 26.0, 2.0)),
+        (218, (0.0, 12.0, 1.4)),
+        # Junction Split: Watch Knight walking away down left alley while Hero waits in cover!
+        (245, (-1.5, 14.5, 1.4)),
+        (270, (-0.5, 16.0, 1.5)),   # Refocus on Hero stepping forward
+        (300, (0.0, 20.0, 1.8)),
+        (330, (0.0, 26.0, 2.0)),
         (360, (0.0, 33.0, 2.2)),
     ]
     for f, loc in target_keys:
