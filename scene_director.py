@@ -284,12 +284,12 @@ def build_scene():
     bpy.context.collection.objects.link(moon)
 
     # Atmospheric Town Lighting (Warm Torches & Lanterns - crisp clean cast shadows)
-    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0, cutoff=16.0):
+    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0, cutoff=None):
         t_data = bpy.data.lights.new(name=name, type='POINT')
         t_data.energy = energy
         t_data.color = color
         t_data.shadow_soft_size = 0.08
-        if hasattr(t_data, "use_custom_distance"):
+        if cutoff is not None and hasattr(t_data, "use_custom_distance"):
             t_data.use_custom_distance = True
             t_data.cutoff_distance = cutoff
         if hasattr(t_data, "shadow_filter_radius"):
@@ -623,6 +623,7 @@ def build_scene():
                 obj = bpy.data.objects.new(name, mesh)
                 obj.location = loc
                 obj.rotation_euler = (0.0, 0.0, rot_z)
+                obj.visible_shadow = False  # Flame meshes are emissive fire sources; never cast jittery mesh shadows
                 bpy.context.collection.objects.link(obj)
                 obj.data.materials.append(mat)
                 return obj
@@ -1126,8 +1127,8 @@ def build_scene():
     import_prop(rock_b, "Rock_R2", (11.0, 7.0, 0), scale=(4.0, 4.0, 4.0))
     import_prop(rock_c, "Rock_R3", (11.5, 26.0, 0), scale=(4.5, 4.5, 4.5))
 
-    # Distant Mountain Center Framing Castle
-    import_prop(mountain, "BackMountain_Center", (0.0, 55.0, -2.0), scale=(8.0, 8.0, 8.0))
+    # Distant Mountain Center Framing Castle (cleanly behind castle wall)
+    import_prop(mountain, "BackMountain_Center", (0.0, 60.0, -2.0), scale=(8.0, 8.0, 8.0))
 
     # =========================================================================
     # 11C. ZONE: CATAPULT PROJECTILES & SIEGE FORTIFICATIONS
@@ -1258,6 +1259,7 @@ def build_scene():
         gt_flame.name = "Guard_Torch_Flame"
         gt_flame.scale = (0.85, 0.85, 1.65)
         gt_flame.data.materials.append(gt_flame_mat)
+        gt_flame.visible_shadow = False
         gt_flame.parent = guard_torch
 
         gt_light_data = bpy.data.lights.new("Guard_Torch_Light", 'POINT')
