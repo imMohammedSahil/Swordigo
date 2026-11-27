@@ -127,7 +127,10 @@ def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
         return new_root
     else:
         old_objs = set(bpy.data.objects)
-        bpy.ops.import_scene.fbx(filepath=abs_path)
+        if abs_path.lower().endswith((".glb", ".gltf")):
+            bpy.ops.import_scene.gltf(filepath=abs_path)
+        else:
+            bpy.ops.import_scene.fbx(filepath=abs_path)
         new_objs = list(set(bpy.data.objects) - old_objs)
         if not new_objs:
             return None
@@ -369,51 +372,24 @@ def build_scene():
                         m_obj.data.materials.clear()
                         m_obj.data.materials.append(shadow_prop_mat)
 
-            # Wall-mounted 3D flame torches inside the dark hallway
-            torch_handle_mat = bpy.data.materials.new("Hallway_Torch_Handle")
-            torch_handle_mat.diffuse_color = (0.04, 0.025, 0.015, 1.0)
-            flame_outer_mat = bpy.data.materials.new("Hallway_Flame_Outer")
-            flame_outer_mat.diffuse_color = (1.0, 0.35, 0.02, 1.0)
-            flame_inner_mat = bpy.data.materials.new("Hallway_Flame_Inner")
-            flame_inner_mat.diffuse_color = (1.0, 0.85, 0.25, 1.0)
-
+            # Wall-mounted KayKit Dungeon flame torches inside the dark hallway
+            torch_mounted_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_mounted.glb")
             torch_mounts = [
-                ("L1", -1.16, 43.6, 1.85, -1),
-                ("R1",  1.16, 43.6, 1.85,  1),
-                ("L2", -1.16, 46.0, 2.25, -1),
-                ("R2",  1.16, 46.0, 2.25,  1),
+                ("L1", -1.16, 43.8, 1.95, -1),
+                ("R1",  1.16, 43.8, 1.95,  1),
+                ("L2", -1.16, 46.2, 2.35, -1),
+                ("R2",  1.16, 46.2, 2.35,  1),
             ]
             for tid, tx, ty, tz, side in torch_mounts:
-                # Torch bracket/handle angled slightly toward center
-                bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.05, depth=0.45, location=(tx, ty, tz))
-                handle = bpy.context.active_object
-                handle.name = f"Hallway_Torch_Handle_{tid}"
-                handle.rotation_euler = (0.0, math.radians(-side * 28), 0.0)
-                handle.data.materials.append(torch_handle_mat)
-
-                # Flame tip offset
-                fx = tx - side * 0.11
-                fz = tz + 0.26
-                bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.11, radius2=0.0, depth=0.32, location=(fx, ty, fz))
-                f_out = bpy.context.active_object
-                f_out.name = f"Hallway_Torch_Flame_{tid}"
-                f_out.data.materials.append(flame_outer_mat)
-
-                bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.06, radius2=0.0, depth=0.20, location=(fx, ty - 0.02, fz - 0.03))
-                f_in = bpy.context.active_object
-                f_in.name = f"Hallway_Torch_Core_{tid}"
-                f_in.data.materials.append(flame_inner_mat)
-
-                # Subtle flame flicker animation
-                for f_frame in range(1, CONFIG["total_frames"] + 1, 6):
-                    pulse = 1.0 + 0.14 * math.sin(f_frame * 0.45 + ty)
-                    f_out.scale = (1.0, 1.0, pulse)
-                    f_out.keyframe_insert("scale", frame=f_frame)
-                    f_in.scale = (1.0, 1.0, 1.0 + 0.18 * math.cos(f_frame * 0.55 + tx))
-                    f_in.keyframe_insert("scale", frame=f_frame)
-
-                # Point light for EEVEE/Cycles compatibility
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz), color=(1.0, 0.55, 0.18), energy=30.0)
+                # Wall plate at Y=0, torch extends toward -Y -> +90deg for left wall (+X), -90deg for right wall (-X)
+                rot_z = math.radians(90) if side == -1 else math.radians(-90)
+                t_mesh = import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
+                if t_mesh:
+                    for f_frame in range(1, CONFIG["total_frames"] + 1, 6):
+                        pulse = 0.75 + 0.05 * math.sin(f_frame * 0.45 + ty)
+                        t_mesh.scale = (0.75, 0.75, pulse)
+                        t_mesh.keyframe_insert("scale", frame=f_frame)
+                add_torch(f"Torch_Hallway_{tid}", (tx - side * 0.35, ty, tz + 0.35), color=(1.0, 0.55, 0.18), energy=30.0)
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
