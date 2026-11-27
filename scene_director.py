@@ -494,11 +494,12 @@ def build_scene():
                     t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
                     weight = t_cloth ** 1.25
                     d = v.co.y - 0.022
+                    # Natural gravity droop toward tip in Basis, lifted during gusts
+                    v.co.z -= weight * 0.020
                     sk_sin.data[i].co.x = v.co.x + weight * amp * math.sin(k * d)
                     sk_cos.data[i].co.x = v.co.x + weight * amp * math.cos(k * d)
-                    # Subtle vertical flutter lift at cloth tip
-                    sk_sin.data[i].co.z = v.co.z + weight * (amp * 0.25) * math.cos(k * d)
-                    sk_cos.data[i].co.z = v.co.z - weight * (amp * 0.25) * math.sin(k * d)
+                    sk_sin.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 + math.cos(k * d))
+                    sk_cos.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 - math.sin(k * d))
 
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 3):
                     gust = 0.72 + 0.38 * math.sin(f_frame * 0.065 + phase)
@@ -508,10 +509,27 @@ def build_scene():
                     sk_sin.keyframe_insert("value", frame=f_frame)
                     sk_cos.keyframe_insert("value", frame=f_frame)
 
-            b_l1 = import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(90)), (10.8, 10.8, 12.8))
-            b_r1 = import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(84)), (10.8, 10.8, 12.8))
+            # Angled back-diagonal away from center arch so torches & doorway stay unobstructed
+            b_l1 = import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(52)), (10.8, 10.8, 12.8))
+            b_r1 = import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(-46)), (10.8, 10.8, 12.8))
             animate_wind_flag(b_l1, phase=0.0, speed=0.22, amp=0.028, k=26.0)
             animate_wind_flag(b_r1, phase=2.3, speed=0.27, amp=0.032, k=31.0)
+
+            # Stone socket bases & gold spear finials for both royal standards
+            socket_mat = bpy.data.materials.new("Banner_Stone_Socket")
+            socket_mat.diffuse_color = (0.14, 0.15, 0.18, 1.0)
+            finial_mat = bpy.data.materials.new("Banner_Gold_Finial")
+            finial_mat.diffuse_color = (0.85, 0.66, 0.16, 1.0)
+            for bx_id, bx_pos in [("L1", -4.8), ("R1", 4.8)]:
+                bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.34, depth=0.44, location=(bx_pos, 37.8, 0.22))
+                sock = bpy.context.active_object
+                sock.name = f"Palace_Banner_Socket_{bx_id}"
+                sock.data.materials.append(socket_mat)
+
+                bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.17, radius2=0.0, depth=0.45, location=(bx_pos, 37.8, 3.74))
+                fin = bpy.context.active_object
+                fin.name = f"Palace_Banner_Finial_{bx_id}"
+                fin.data.materials.append(finial_mat)
 
             # 3. Twin Exterior Standing Fire Torches flanking palace doorway & courtyard
             torch_lit_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_lit.glb")
