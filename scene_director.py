@@ -372,12 +372,44 @@ def build_scene():
                         m_obj.data.materials.clear()
                         m_obj.data.materials.append(shadow_prop_mat)
 
-            # Wall-mounted KayKit Dungeon flame torches + glowing low-poly fire inside the dark hallway
+            # Wall-mounted KayKit Dungeon flame torches + organic multi-tongue sculpted fire
+            import bmesh as _bmesh
             torch_mounted_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_mounted.glb")
             flame_outer_mat = bpy.data.materials.new("Hallway_Flame_Outer")
-            flame_outer_mat.diffuse_color = (1.0, 0.35, 0.02, 1.0)
+            flame_outer_mat.diffuse_color = (1.0, 0.28, 0.01, 1.0)
+            flame_mid_mat = bpy.data.materials.new("Hallway_Flame_Mid")
+            flame_mid_mat.diffuse_color = (1.0, 0.60, 0.05, 1.0)
             flame_inner_mat = bpy.data.materials.new("Hallway_Flame_Inner")
-            flame_inner_mat.diffuse_color = (1.0, 0.88, 0.25, 1.0)
+            flame_inner_mat.diffuse_color = (1.0, 0.94, 0.48, 1.0)
+
+            def make_flame_tongue(name, loc, radius, height, bend_x, bend_y, mat, rot_z=0.0):
+                bm = _bmesh.new()
+                _bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1.0)
+                for v in bm.verts:
+                    # Map z from [-1, 1] -> t in [0, 1]
+                    t = (v.co.z + 1.0) * 0.5
+                    # Bulbous bottom, smooth tapering S-curved tip
+                    profile = math.sin(math.pi * max(0.0, min(1.0, t))) ** 0.55 * ((1.0 - t * 0.85) ** 0.75)
+                    r_xy = math.hypot(v.co.x, v.co.y)
+                    if r_xy > 1e-5:
+                        v.co.x = (v.co.x / r_xy) * profile * radius
+                        v.co.y = (v.co.y / r_xy) * profile * radius
+                    # Organic S-curve lick
+                    wave = math.sin(t * math.pi * 1.6) * (t ** 1.3)
+                    v.co.x += bend_x * wave
+                    v.co.y += bend_y * wave
+                    v.co.z = t * height
+                mesh = bpy.data.meshes.new(name)
+                bm.to_mesh(mesh)
+                bm.free()
+                for p in mesh.polygons:
+                    p.use_smooth = True
+                obj = bpy.data.objects.new(name, mesh)
+                obj.location = loc
+                obj.rotation_euler = (0.0, 0.0, rot_z)
+                bpy.context.collection.objects.link(obj)
+                obj.data.materials.append(mat)
+                return obj
 
             torch_mounts = [
                 ("L1", -1.16, 43.8, 1.95, -1),
@@ -386,31 +418,36 @@ def build_scene():
                 ("R2",  1.16, 46.2, 2.35,  1),
             ]
             for tid, tx, ty, tz, side in torch_mounts:
-                # Wall plate at Y=0, torch extends toward -Y -> +90deg for left wall (+X), -90deg for right wall (-X)
                 rot_z = math.radians(90) if side == -1 else math.radians(-90)
                 import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
 
-                # Glowing flame seated dead-center inside the iron sconce cup
+                # Organic multi-tongue flame seated inside the iron sconce cup
                 fx = tx - side * 0.21
-                fz = tz + 0.35
-                bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.09, radius2=0.0, depth=0.28, location=(fx, ty, fz))
-                f_out = bpy.context.active_object
-                f_out.name = f"Hallway_Torch_Flame_{tid}"
-                f_out.data.materials.append(flame_outer_mat)
+                fz = tz + 0.22
+                f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, ty, fz), 0.11, 0.34, 0.035 * -side, 0.02, flame_outer_mat)
+                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.03, ty + 0.03, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
+                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.02, ty - 0.03, fz + 0.03), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
+                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, ty - 0.01, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
+                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, ty - 0.02, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
 
-                bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.05, radius2=0.0, depth=0.18, location=(fx, ty - 0.02, fz - 0.03))
-                f_in = bpy.context.active_object
-                f_in.name = f"Hallway_Torch_Core_{tid}"
-                f_in.data.materials.append(flame_inner_mat)
-
-                for f_frame in range(1, CONFIG["total_frames"] + 1, 6):
-                    pulse = 1.0 + 0.16 * math.sin(f_frame * 0.45 + ty)
-                    f_out.scale = (1.0, 1.0, pulse)
+                for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
+                    p1 = 1.0 + 0.18 * math.sin(f_frame * 0.45 + ty)
+                    p2 = 1.0 + 0.22 * math.cos(f_frame * 0.55 + tx)
+                    sway = math.radians(6.0 * math.sin(f_frame * 0.4 + ty))
+                    f_out.scale = (1.0, 1.0, p1)
+                    f_out.rotation_euler = (sway, sway * 0.5, 0.0)
                     f_out.keyframe_insert("scale", frame=f_frame)
-                    f_in.scale = (1.0, 1.0, 1.0 + 0.20 * math.cos(f_frame * 0.55 + tx))
+                    f_out.keyframe_insert("rotation_euler", frame=f_frame)
+                    f_mid.scale = (1.0, 1.0, p2)
+                    f_mid.keyframe_insert("scale", frame=f_frame)
+                    f_wisp_a.scale = (1.0, 1.0, p2)
+                    f_wisp_a.keyframe_insert("scale", frame=f_frame)
+                    f_wisp_b.scale = (1.0, 1.0, p1)
+                    f_wisp_b.keyframe_insert("scale", frame=f_frame)
+                    f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.05), color=(1.0, 0.55, 0.18), energy=30.0)
+                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.55, 0.18), energy=30.0)
     
     # Catapult Defense Towers Flanking Main North Wall
     import_prop(b_tower_catapult, "Catapult_Tower_L", (-11.0, 31.0, 0.0), (0, 0, math.radians(90)), (6.5, 6.5, 7.5))
