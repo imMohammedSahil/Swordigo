@@ -220,9 +220,9 @@ def build_scene():
     if hasattr(scene.eevee, "gi_glossy_clamp"):
         scene.eevee.gi_glossy_clamp = 2.0
     if hasattr(scene.eevee, "taa_samples"):
-        scene.eevee.taa_samples = 32
+        scene.eevee.taa_samples = 12  # Smooth 24+ fps real-time viewport playback
     if hasattr(scene.eevee, "taa_render_samples"):
-        scene.eevee.taa_render_samples = 32
+        scene.eevee.taa_render_samples = 32  # Pristine final render quality
     scene.view_settings.view_transform = 'AgX'
     try:
         scene.view_settings.look = 'AgX - Medium High Contrast'
@@ -284,11 +284,14 @@ def build_scene():
     bpy.context.collection.objects.link(moon)
 
     # Atmospheric Town Lighting (Warm Torches & Lanterns - crisp clean cast shadows)
-    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0):
+    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0, cutoff=16.0):
         t_data = bpy.data.lights.new(name=name, type='POINT')
         t_data.energy = energy
         t_data.color = color
         t_data.shadow_soft_size = 0.08
+        if hasattr(t_data, "use_custom_distance"):
+            t_data.use_custom_distance = True
+            t_data.cutoff_distance = cutoff
         if hasattr(t_data, "shadow_filter_radius"):
             t_data.shadow_filter_radius = 2.0
         if hasattr(t_data, "use_shadow_jitter"):
@@ -1215,7 +1218,7 @@ def build_scene():
 
         # 3. Subdivision Surface (silky curves) + Solidify (fabric thickness)
         subsurf = cape_obj.modifiers.new(name="Cape_Subsurf", type='SUBSURF')
-        subsurf.levels = 2
+        subsurf.levels = 1
         subsurf.render_levels = 2
 
         solid = cape_obj.modifiers.new(name="Cape_Solidify", type='SOLIDIFY')
