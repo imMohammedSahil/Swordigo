@@ -1077,10 +1077,14 @@ def build_scene():
         cape_obj.data = cape_obj.data.copy()
         if is_guard:
             for v in cape_obj.data.vertices:
-                if v.co.z < -0.2:
-                    t = (-v.co.z - 0.2) / 0.92
-                    v.co.y += (t ** 1.2) * 0.28
-                    v.co.x *= (1.0 + 0.12 * t)
+                v.co.y += 0.09
+                if v.co.z > -0.7:
+                    v.co.x *= 1.28
+                    v.co.y += 0.07
+                else:
+                    t = (-v.co.z - 0.7) / 0.45
+                    v.co.y += t * 0.22
+                    v.co.x *= 1.15
         else:
             for v in cape_obj.data.vertices:
                 v.co.y += 0.06
