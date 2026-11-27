@@ -1284,22 +1284,24 @@ def build_scene():
     # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT
     key(hero, 1, s1["hero_start"], (0, 0, 180))
     key(hero, 45, s1["hero_crate1"], (0, 0, 195))
-    # 2. Hides behind Crate 1 on left during guard's scan (stationary hold)
-    key(hero, 140, s1["hero_crate1"], (0, 0, 195))
+    # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
+    # Knight turns back north at 142-168 and walks away north toward junction (170-210).
+    # Hero patiently waits until Knight is fully facing North and walking away (frame 172) before moving!
+    key(hero, 172, s1["hero_crate1"], (0, 0, 195))
     # 3. Sneaks slowly across to 2nd Crate on the right via cautious waypoints:
     # Avoids Crate_1_Long (-1.3, 2.2) by staying south along Y=0.6 before cutting across wide open street!
-    key(hero, 155, (-1.2, 0.6, 0.0), (0, 0, 140))
-    key(hero, 175, (0.0, 2.8, 0.0), (0, 0, 160))
-    key(hero, 190, (0.8, 5.0, 0.0), (0, 0, 170))
-    key(hero, 205, s3["hero_crate2"], (0, 0, 180))
+    key(hero, 185, (-1.2, 0.6, 0.0), (0, 0, 140))
+    key(hero, 202, (0.0, 2.8, 0.0), (0, 0, 160))
+    key(hero, 216, (0.8, 5.0, 0.0), (0, 0, 170))
+    key(hero, 228, s3["hero_crate2"], (0, 0, 180))
     # PATIENT HOLD: Hero stays hidden crouched in cover until Knight turns and passes down the left alley!
-    key(hero, 255, s3["hero_crate2"], (0, 0, 180))
+    key(hero, 265, s3["hero_crate2"], (0, 0, 180))
     # 4. Once Knight has safely turned down the alley, Hero first steps WEST into open street before moving north:
     # (Avoids Crate_2 at X>=1.4, Y>=7.2 and Bucket_Arrows_2 at (1.8, 8.0))
-    key(hero, 270, (0.8, 6.4, 0.0), (0, 0, 165))
-    key(hero, 285, (0.2, 7.5, 0.0), (0, 0, 180))
-    key(hero, 310, (0.0, 11.0, 0.0), (0, 0, 180))
-    key(hero, 335, s4["hero_junction"], (0, 0, 180))
+    key(hero, 278, (0.8, 6.4, 0.0), (0, 0, 165))
+    key(hero, 292, (0.2, 7.5, 0.0), (0, 0, 180))
+    key(hero, 315, (0.0, 11.0, 0.0), (0, 0, 180))
+    key(hero, 338, s4["hero_junction"], (0, 0, 180))
     # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and into castle!
     key(hero, 375, (0.0, 21.0, 0.0), (0, 0, 180))
     key(hero, 420, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
@@ -1309,15 +1311,15 @@ def build_scene():
     key(hero, 560, s5["hero_castle_interior"], (0, 0, 180)) # Y=45.0, Z=0.36 (ascends castle stairs in silhouette)
 
     # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
-    # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low -> rise
+    # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low during entire Knight scan -> rise
     add_character_clip(hero, "Walking_C", 1, duration_f=44, blend_in=0, blend_out=8)
     add_character_clip(hero, "Sit_Floor_Down", 38, scale=1.4, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 136, scale=1.3, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_StandUp", 168, scale=1.3, blend_in=0, blend_out=8)
     
     # 2. Quiet stealth cross to Cover 2 -> crouch descent -> hold low while Knight passes -> rise
-    add_character_clip(hero, "Walking_C", 150, duration_f=52, blend_in=8, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 198, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 255, scale=1.3, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Walking_C", 176, duration_f=52, blend_in=8, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 222, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(hero, "Sit_Floor_StandUp", 265, scale=1.3, blend_in=0, blend_out=8)
     
     # 3. Slow, quiet stealth sneak down clear street while Knight walks away
     add_character_clip(hero, "Walking_C", 268, duration_f=68, blend_in=8, blend_out=8)
