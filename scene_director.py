@@ -114,7 +114,7 @@ def import_character(filepath, name, loc=(0,0,0), rot_z_deg=0, scale=(1,1,1)):
             
     return arm
 
-def add_character_clip(arm, action_key, start_f, duration_f=None, scale=1.0, blend_in=6, blend_out=6, repeat=None, extrap='NOTHING'):
+def add_character_clip(arm, action_key, start_f, duration_f=None, scale=1.0, blend_in=6, blend_out=6, repeat=None, extrap='HOLD_FORWARD'):
     char_name = arm.name
     actions_map = CHAR_ACTIONS.get(char_name, {})
     act = actions_map.get(action_key)
@@ -1240,11 +1240,11 @@ def build_scene():
 
     # Guard natural locomotion & idle clips:
     # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
-    add_character_clip(guard, "Idle", 1, duration_f=164, blend_in=0, blend_out=0)
-    add_character_clip(guard, "Walking_B", 164, duration_f=50, blend_in=6, blend_out=0) # Strides forward north to junction
-    add_character_clip(guard, "Idle", 208, duration_f=12, blend_in=6, blend_out=0)
-    add_character_clip(guard, "Walking_B", 218, duration_f=134, blend_in=6, blend_out=0)# Turn into alley + march away
-    add_character_clip(guard, "Idle", 350, duration_f=210, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Idle", 1, duration_f=164, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_B", 164, duration_f=50, blend_in=8, blend_out=0, extrap='HOLD_FORWARD') # Strides forward north to junction
+    add_character_clip(guard, "Idle", 208, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_B", 218, duration_f=134, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
+    add_character_clip(guard, "Idle", 350, duration_f=210, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
 
     # Anatomical Head & Spine setup:
     # First turn: ZERO separate head rotation (helmet stays locked to heavy armor plate).

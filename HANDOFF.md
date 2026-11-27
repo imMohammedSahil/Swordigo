@@ -11,8 +11,9 @@
 ## 2. Latest Critical Fixes
 1. **Barrel Heights & Wall Clipping:** Fixed junction barrels clipping into Barracks wall ($X=-4.10$ curb) and eliminated floating top stacked barrels ($Z=0.95\text{m}$).
 2. **Knight Turn & Stance:** Replaced premature walk cycle with solid, grounded `Idle` stance during the 180° turnaround (frames 46–82). Eliminates the unnatural left-leg kick towards screen-left.
-3. **Observation Hold:** Extended Knight's tense observation pause from frame 82 to 142 with subtle slow scan toward Crate 1.
-4. **Stealth & Camera Sync:** Hero and Camera hold behind Crate 1 until frame 172. Hero only dashes to Cover 2 after Knight completely turns north and begins walking.
+3. **Knight Arm Flare / T-Pose Pop Elimination:** Set NLA strip extrapolation to `HOLD_FORWARD` across all locomotion transitions (`Idle` -> `Walking_B` at f164, `Walking_B` -> `Idle` at f208, and `Idle` -> `Walking_B` at f218 into alley). Eliminates the pop where Knight's arms flared up horizontally into rest/T-pose while blending into walk cycles.
+4. **Observation Hold:** Extended Knight's tense observation pause from frame 82 to 142 with subtle slow scan toward Crate 1.
+5. **Stealth & Camera Sync:** Hero and Camera hold behind Crate 1 until frame 172. Hero only dashes to Cover 2 after Knight completely turns north and begins walking.
 
 ---
 
