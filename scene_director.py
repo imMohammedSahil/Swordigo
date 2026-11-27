@@ -460,15 +460,13 @@ def build_scene():
             import_prop(b_tower, "Palace_WingTower_L", (-13.5, 43.0, 0.0), (0, 0, math.radians(20)), (6.5, 6.5, 7.5))
             import_prop(b_tower, "Palace_WingTower_R", (13.5, 43.0, 0.0), (0, 0, math.radians(-20)), (6.5, 6.5, 7.5))
 
-            # 2. Forecourt Stone Balustrades & Royal Banners
-            import_prop(fence_stone, "Palace_Balustrade_L1", (-6.2, 37.5, 0.0), (0, 0, math.radians(15)), (5.0, 5.0, 5.0))
-            import_prop(fence_stone, "Palace_Balustrade_R1", (6.2, 37.5, 0.0), (0, 0, math.radians(-15)), (5.0, 5.0, 5.0))
-            import_prop(fence_stone, "Palace_Balustrade_L2", (-10.5, 39.2, 0.0), (0, 0, math.radians(8)), (5.0, 5.0, 5.0))
-            import_prop(fence_stone, "Palace_Balustrade_R2", (10.5, 39.2, 0.0), (0, 0, math.radians(-8)), (5.0, 5.0, 5.0))
-            import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(15)), (3.2, 3.2, 3.2))
-            import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(-15)), (3.2, 3.2, 3.2))
-            import_prop(flag_b, "Palace_Banner_L2", (-9.2, 40.5, 0.0), scale=(3.4, 3.4, 3.4))
-            import_prop(flag_b, "Palace_Banner_R2", (9.2, 40.5, 0.0), scale=(3.4, 3.4, 3.4))
+            # 2. Forecourt Stone Balustrades & Royal Banners (symmetrical outward from ±5.0)
+            import_prop(fence_stone, "Palace_Balustrade_L1", (-5.0, 38.0, 0.0), (0, 0, 0.0), (4.5, 4.5, 4.5))
+            import_prop(fence_stone, "Palace_Balustrade_R1", (5.0, 38.0, 0.0), (0, 0, math.radians(180)), (4.5, 4.5, 4.5))
+            import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
+            import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(90)), (3.2, 3.2, 3.2))
+            import_prop(flag_b, "Palace_Banner_L2", (-9.2, 39.8, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
+            import_prop(flag_b, "Palace_Banner_R2", (9.2, 39.8, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4))
 
             # 3. Twin Exterior Standing Fire Torches flanking palace doorway & courtyard
             torch_lit_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_lit.glb")
