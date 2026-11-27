@@ -646,8 +646,20 @@ def build_scene():
 
             # 4. Red Royal Carpet leading into the Palace Entrance
             carpet_mat = bpy.data.materials.new("Royal_Carpet_Red")
+            carpet_mat.use_nodes = True
+            carpet_bsdf = carpet_mat.node_tree.nodes.get("Principled BSDF")
+            if carpet_bsdf:
+                carpet_bsdf.inputs["Base Color"].default_value = (0.55, 0.03, 0.04, 1.0)
+                carpet_bsdf.inputs["Roughness"].default_value = 0.85
             carpet_mat.diffuse_color = (0.55, 0.03, 0.04, 1.0)
+
             trim_mat = bpy.data.materials.new("Royal_Carpet_Gold")
+            trim_mat.use_nodes = True
+            trim_bsdf = trim_mat.node_tree.nodes.get("Principled BSDF")
+            if trim_bsdf:
+                trim_bsdf.inputs["Base Color"].default_value = (0.85, 0.66, 0.16, 1.0)
+                trim_bsdf.inputs["Metallic"].default_value = 0.85
+                trim_bsdf.inputs["Roughness"].default_value = 0.3
             trim_mat.diffuse_color = (0.85, 0.66, 0.16, 1.0)
 
             bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 38.75, 0.015))
