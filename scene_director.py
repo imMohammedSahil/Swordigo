@@ -1264,38 +1264,38 @@ def build_scene():
             bone.rotation_euler = (math.radians(deg_pitch), 0.0, math.radians(deg_yaw))
             bone.keyframe_insert("rotation_euler", frame=f)
 
-        # Head & Torso look-behind anticipation during first turnaround (Frame 42 to 84):
-        # Frame 42: Knight hears something behind! Head snaps right-backwards first!
+        # Realistic Armored Head & Spine anticipation:
+        # A heavy steel helmet cannot turn 45 degrees without breaking posture; keep it subtle (10-14 degrees)
         key_bone_yaw(head_bone, 1, 0.0)
-        key_bone_yaw(head_bone, 42, 0.0)
-        key_bone_yaw(head_bone, 50, -45.0, deg_pitch=-6.0) # Head whips back over shoulder first!
-        key_bone_yaw(chest_bone, 45, 0.0)
-        key_bone_yaw(chest_bone, 54, -25.0)                # Chest follows head
-        key_bone_yaw(spine_bone, 47, 0.0)
-        key_bone_yaw(spine_bone, 56, -15.0)                # Torso twists into turn
-        # Frame 70-78: Body catches up; head & chest relax back to neutral facing South
-        key_bone_yaw(head_bone, 76, 0.0, deg_pitch=0.0)
-        key_bone_yaw(chest_bone, 78, 0.0)
-        key_bone_yaw(spine_bone, 80, 0.0)
+        key_bone_yaw(head_bone, 44, 0.0)
+        key_bone_yaw(head_bone, 52, -12.0, deg_pitch=-2.0)  # Gentle subtle glance back over shoulder
+        key_bone_yaw(chest_bone, 46, 0.0)
+        key_bone_yaw(chest_bone, 54, -8.0)                  # Gentle chest twist
+        key_bone_yaw(spine_bone, 48, 0.0)
+        key_bone_yaw(spine_bone, 56, -5.0)
+        # Settle back to natural alignment as body completes 180
+        key_bone_yaw(head_bone, 74, 0.0, deg_pitch=0.0)
+        key_bone_yaw(chest_bone, 76, 0.0)
+        key_bone_yaw(spine_bone, 78, 0.0)
 
-        # Suspicious Scan toward left cover (Frame 98 to 118):
+        # Subtle Suspicious Scan toward left cover (Frame 98 to 118):
         key_bone_yaw(head_bone, 98, 0.0)
-        key_bone_yaw(head_bone, 106, -28.0, deg_pitch=3.0)  # Tilts head down-left peering at crate
-        key_bone_yaw(chest_bone, 107, -12.0)
-        key_bone_yaw(head_bone, 116, -28.0, deg_pitch=3.0)
-        key_bone_yaw(head_bone, 126, 0.0)
-        key_bone_yaw(chest_bone, 126, 0.0)
+        key_bone_yaw(head_bone, 108, -10.0, deg_pitch=1.5)  # Subtle restrained nod/peer toward crate
+        key_bone_yaw(chest_bone, 109, -4.0)
+        key_bone_yaw(head_bone, 116, -10.0, deg_pitch=1.5)
+        key_bone_yaw(head_bone, 124, 0.0)
+        key_bone_yaw(chest_bone, 124, 0.0)
 
-        # Head leads second turn back North (Frame 116 to 142):
-        key_bone_yaw(head_bone, 118, 35.0)                  # Looks north ahead of body
-        key_bone_yaw(chest_bone, 124, 20.0)
-        key_bone_yaw(head_bone, 138, 0.0)
-        key_bone_yaw(chest_bone, 140, 0.0)
+        # Subtle turn back North (Frame 120 to 140):
+        key_bone_yaw(head_bone, 122, 10.0)                  # Restrained 10 deg look-ahead
+        key_bone_yaw(chest_bone, 126, 6.0)
+        key_bone_yaw(head_bone, 136, 0.0)
+        key_bone_yaw(chest_bone, 138, 0.0)
 
-        # Alley Turn Lead (Frame 198 to 222):
-        key_bone_yaw(head_bone, 198, 0.0)
-        key_bone_yaw(head_bone, 206, 30.0)                  # Peeks down alley before body enters
-        key_bone_yaw(chest_bone, 210, 15.0)
+        # Alley Turn Lead (Frame 200 to 220):
+        key_bone_yaw(head_bone, 200, 0.0)
+        key_bone_yaw(head_bone, 208, 10.0)                  # Gentle 10 deg look down alley
+        key_bone_yaw(chest_bone, 212, 5.0)
         key_bone_yaw(head_bone, 222, 0.0)
         key_bone_yaw(chest_bone, 222, 0.0)
 
