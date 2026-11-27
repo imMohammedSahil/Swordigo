@@ -1144,12 +1144,12 @@ def build_scene():
     key(guard, 320, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
     key(guard, 360, s4["guard_side_alley"], (0, 0, 270))
 
-    # Guard natural locomotion & idle clips
-    add_character_clip(guard, "Idle", 1, duration_f=129, blend_in=0, blend_out=4)
-    add_character_clip(guard, "Walking_B", 130, duration_f=60, blend_in=4, blend_out=4)
-    add_character_clip(guard, "Idle", 190, duration_f=20, blend_in=3, blend_out=3)
-    add_character_clip(guard, "Walking_B", 210, duration_f=110, blend_in=4, blend_out=4)
-    add_character_clip(guard, "Idle", 320, duration_f=40, blend_in=4, blend_out=0)
+    # Guard natural locomotion & idle clips with overlapping blend_in (prevents T-pose arm dip)
+    add_character_clip(guard, "Idle", 1, duration_f=135, blend_in=0, blend_out=0)
+    add_character_clip(guard, "Walking_B", 128, duration_f=68, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Idle", 188, duration_f=28, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Walking_B", 208, duration_f=118, blend_in=8, blend_out=0)
+    add_character_clip(guard, "Idle", 318, duration_f=45, blend_in=8, blend_out=0)
 
     # --- HERO ANIMATION ---
     # 1. Enters & slips behind Crate 1 on the LEFT
