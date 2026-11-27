@@ -1083,11 +1083,12 @@ def build_scene():
             t = max(0.0, min(1.0, -v.co.z / 1.122))
             if is_guard:
                 y_off = 0.12 + 0.15 * (t ** 1.3)
-                x_scale = 1.25 + 0.05 * t
-                pleat = 0.012 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
+                # Guard shield sits on left arm (+X). Taper shield side to X <= 0.35 so shield NEVER clips
+                x_scale = 0.72 if v.co.x > 0 else 1.05
+                pleat = 0.010 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             else:
                 y_off = 0.08 + 0.12 * (t ** 1.3)
-                x_scale = 1.18 + 0.04 * t
+                x_scale = 1.15 + 0.04 * t
                 pleat = 0.008 * (t ** 1.3) * (0.5 + 0.5 * math.cos(v.co.x * 11.0))
             v.co.x *= x_scale
             v.co.y += y_off + pleat
@@ -1105,16 +1106,17 @@ def build_scene():
         for i, v in enumerate(cape_obj.data.vertices):
             base = sk_basis.data[i].co
             t = max(0.0, min(1.0, -base.z / 1.122))
-            # Subtle gentle lateral wind sway at hem (max 1.5 cm)
+            # Subtle gentle lateral wind sway at hem (sway away from shield on Guard)
+            sway_dir = -1.0 if is_guard else 1.0
             sk_sway.data[i].co = (
-                base.x + 0.015 * (t ** 1.5),
+                base.x + sway_dir * 0.008 * (t ** 1.5),
                 base.y,
                 base.z,
             )
-            # Soft micro-ripple at hem (max 1.2 cm, strictly subtle outward, never tilts up)
+            # Soft micro-ripple at hem (max 0.8 cm, strictly subtle outward, never tilts up)
             sk_ripple.data[i].co = (
                 base.x,
-                base.y + 0.012 * (t ** 1.4) * (0.5 + 0.5 * math.sin(base.x * 8.0)),
+                base.y + 0.008 * (t ** 1.4) * (0.5 + 0.5 * math.sin(base.x * 8.0)),
                 base.z,
             )
 
