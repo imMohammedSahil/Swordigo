@@ -460,13 +460,58 @@ def build_scene():
             import_prop(b_tower, "Palace_WingTower_L", (-13.5, 43.0, 0.0), (0, 0, math.radians(20)), (6.5, 6.5, 7.5))
             import_prop(b_tower, "Palace_WingTower_R", (13.5, 43.0, 0.0), (0, 0, math.radians(-20)), (6.5, 6.5, 7.5))
 
-            # 2. Forecourt Stone Balustrades & Royal Banners (symmetrical outward from ±5.0)
+            # 2. Forecourt Stone Balustrades & Dynamic Wind-Animated Royal Banners (middle two only)
             import_prop(fence_stone, "Palace_Balustrade_L1", (-5.0, 38.0, 0.0), (0, 0, 0.0), (4.5, 4.5, 4.5))
             import_prop(fence_stone, "Palace_Balustrade_R1", (5.0, 38.0, 0.0), (0, 0, math.radians(180)), (4.5, 4.5, 4.5))
-            import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(90)), (10.8, 10.8, 12.8))
-            import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(90)), (10.8, 10.8, 12.8))
-            import_prop(flag_b, "Palace_Banner_L2", (-9.2, 39.8, 0.0), (0, 0, math.radians(90)), (12.2, 12.2, 14.2))
-            import_prop(flag_b, "Palace_Banner_R2", (9.2, 39.8, 0.0), (0, 0, math.radians(90)), (12.2, 12.2, 14.2))
+
+            def animate_wind_flag(flag_obj, phase, speed, amp=0.028, k=26.0):
+                if not flag_obj or flag_obj.type != 'MESH':
+                    return
+                flag_obj.data = flag_obj.data.copy()
+                # Subdivide cloth for smooth traveling wind ripples while keeping pole crisp
+                bm = _bmesh.new()
+                bm.from_mesh(flag_obj.data)
+                cloth_edges = [e for e in bm.edges if any(v.co.y > 0.022 for v in e.verts)]
+                if cloth_edges:
+                    _bmesh.ops.subdivide_edges(bm, edges=cloth_edges, cuts=3, use_grid_fill=True)
+                bm.to_mesh(flag_obj.data)
+                bm.free()
+                for p in flag_obj.data.polygons:
+                    p.use_smooth = True
+
+                # Build orthogonal Sin/Cos shape keys for true traveling wave: sin(k*y - w*t)
+                flag_obj.shape_key_add(name="Basis", from_mix=False)
+                sk_sin = flag_obj.shape_key_add(name="Wind_Sin", from_mix=False)
+                sk_cos = flag_obj.shape_key_add(name="Wind_Cos", from_mix=False)
+                sk_sin.slider_min = -1.5
+                sk_sin.slider_max = 1.5
+                sk_cos.slider_min = -1.5
+                sk_cos.slider_max = 1.5
+
+                for i, v in enumerate(flag_obj.data.vertices):
+                    if v.co.y <= 0.022:
+                        continue  # Keep wooden flagpole 100% rigid
+                    t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
+                    weight = t_cloth ** 1.25
+                    d = v.co.y - 0.022
+                    sk_sin.data[i].co.x = v.co.x + weight * amp * math.sin(k * d)
+                    sk_cos.data[i].co.x = v.co.x + weight * amp * math.cos(k * d)
+                    # Subtle vertical flutter lift at cloth tip
+                    sk_sin.data[i].co.z = v.co.z + weight * (amp * 0.25) * math.cos(k * d)
+                    sk_cos.data[i].co.z = v.co.z - weight * (amp * 0.25) * math.sin(k * d)
+
+                for f_frame in range(1, CONFIG["total_frames"] + 1, 3):
+                    gust = 0.72 + 0.38 * math.sin(f_frame * 0.065 + phase)
+                    wt = f_frame * speed + phase
+                    sk_sin.value = gust * math.cos(wt)
+                    sk_cos.value = -gust * math.sin(wt)
+                    sk_sin.keyframe_insert("value", frame=f_frame)
+                    sk_cos.keyframe_insert("value", frame=f_frame)
+
+            b_l1 = import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(90)), (10.8, 10.8, 12.8))
+            b_r1 = import_prop(flag_b, "Palace_Banner_R1", (4.8, 37.8, 0.0), (0, 0, math.radians(84)), (10.8, 10.8, 12.8))
+            animate_wind_flag(b_l1, phase=0.0, speed=0.22, amp=0.028, k=26.0)
+            animate_wind_flag(b_r1, phase=2.3, speed=0.27, amp=0.032, k=31.0)
 
             # 3. Twin Exterior Standing Fire Torches flanking palace doorway & courtyard
             torch_lit_path = os.path.join(base_dir, "assets", "dungeon_props", "torch_lit.glb")
