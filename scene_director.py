@@ -1206,24 +1206,98 @@ def build_scene():
     # --- GUARD ANIMATION ---
     # 1. Start: Facing north (+Y) down the street away from Hero
     key(guard, 1, s1["guard_pos"], (0, 0, 180))
-    key(guard, 50, s1["guard_pos"], (0, 0, 180))
-    # 2. Doubt: Turns 180 smoothly around to face South (-Y) towards entrance & Crate 1!
-    key(guard, 70, s1["guard_pos"], (0, 0, 360))
-    key(guard, 105, s1["guard_pos"], (0, 0, 340)) # Scans directly towards left crate!
-    key(guard, 130, s1["guard_pos"], (0, 0, 180)) # Turns back north
+    key(guard, 46, s1["guard_pos"], (0, 0, 180))
+
+    # 2. Natural Multi-Phase Turnaround (Frame 46 to 76):
+    # Instead of rotating the whole body like a statue, the turn begins with subtle weight shift & anticipatory pivot,
+    # stepping through a realistic 180-degree turnaround with body roll/banking lean:
+    key(guard, 52, s1["guard_pos"], (1.2, -1.0, 195))  # Anticipation: subtle weight shift onto right pivot foot
+    key(guard, 58, s1["guard_pos"], (0.8, -2.2, 235))  # First step rotates hips/pelvis past 45 deg, inward lean
+    key(guard, 65, s1["guard_pos"], (-0.5, -2.8, 290)) # Passing 90 deg through junction with dynamic banking
+    key(guard, 72, s1["guard_pos"], (-0.8, -1.2, 345)) # Stepping around completing 180 turn
+    key(guard, 78, s1["guard_pos"], (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
+    
+    key(guard, 102, s1["guard_pos"], (0.0, 0.0, 360))
+    key(guard, 110, s1["guard_pos"], (0.0, 0.0, 340))  # Scans directly toward left crate!
+    key(guard, 118, s1["guard_pos"], (0.0, 0.0, 340))
+    
+    # Natural Turn back North (Frame 118 to 142):
+    key(guard, 124, s1["guard_pos"], (-0.8, 1.8, 310)) # Steps pivot back
+    key(guard, 132, s1["guard_pos"], (0.5, 2.2, 245))  # Smooth mid-turn
+    key(guard, 140, s1["guard_pos"], (0.0, 0.0, 180))  # Settles facing north
+    key(guard, 146, s1["guard_pos"], (0.0, 0.0, 180))
+
     # 3. Walks forward north to junction facing north
     key(guard, 190, s3["guard_junction"], (0, 0, 180))
-    # 4. Turns 90 degrees left to face directly down the side alley (-X)!
-    key(guard, 210, s3["guard_junction"], (0, 0, 270))
+
+    # 4. Turn 90 degrees left into side alley with natural banked curvature (Frame 196 to 220):
+    key(guard, 202, (-0.2, 15.5, 0.0), (0.6, -2.0, 205))
+    key(guard, 212, (-0.8, 15.5, 0.0), (0.4, -2.5, 245))
+    key(guard, 222, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
     key(guard, 330, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
     key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
-    # Guard natural locomotion & idle clips with overlapping blend_in (prevents T-pose arm dip)
-    add_character_clip(guard, "Idle", 1, duration_f=135, blend_in=0, blend_out=0)
-    add_character_clip(guard, "Walking_B", 128, duration_f=68, blend_in=8, blend_out=0)
-    add_character_clip(guard, "Idle", 188, duration_f=28, blend_in=8, blend_out=0)
-    add_character_clip(guard, "Walking_B", 208, duration_f=128, blend_in=8, blend_out=0)
-    add_character_clip(guard, "Idle", 328, duration_f=232, blend_in=8, blend_out=0)
+    # Guard natural locomotion & idle clips:
+    # Blend in short walking stride during turnarounds (48-76 and 118-142) so feet step and shift weight naturally
+    add_character_clip(guard, "Idle", 1, duration_f=50, blend_in=0, blend_out=0)
+    add_character_clip(guard, "Walking_B", 48, duration_f=32, blend_in=4, blend_out=0) # Stepping turn
+    add_character_clip(guard, "Idle", 76, duration_f=44, blend_in=6, blend_out=0)       # Cautious scan hold
+    add_character_clip(guard, "Walking_B", 118, duration_f=76, blend_in=6, blend_out=0)# Stepping turn + advance north
+    add_character_clip(guard, "Idle", 190, duration_f=16, blend_in=6, blend_out=0)
+    add_character_clip(guard, "Walking_B", 204, duration_f=132, blend_in=6, blend_out=0)# Turn into alley + march away
+    add_character_clip(guard, "Idle", 332, duration_f=228, blend_in=8, blend_out=0)
+
+    # Anatomical Head & Spine anticipation layered onto Guard skeleton:
+    # When a human or armored knight turns, the HEAD leads first (turns 10-15 frames earlier),
+    # followed by the CHEST/SPINE twisting, before the hips and feet catch up.
+    if guard.type == 'ARMATURE':
+        head_bone = guard.pose.bones.get("head")
+        chest_bone = guard.pose.bones.get("chest")
+        spine_bone = guard.pose.bones.get("spine")
+        for b in [head_bone, chest_bone, spine_bone]:
+            if b:
+                b.rotation_mode = 'XYZ'
+        
+        def key_bone_yaw(bone, f, deg_yaw, deg_pitch=0.0):
+            if not bone:
+                return
+            bone.rotation_euler = (math.radians(deg_pitch), 0.0, math.radians(deg_yaw))
+            bone.keyframe_insert("rotation_euler", frame=f)
+
+        # Head & Torso look-behind anticipation during first turnaround (Frame 42 to 84):
+        # Frame 42: Knight hears something behind! Head snaps right-backwards first!
+        key_bone_yaw(head_bone, 1, 0.0)
+        key_bone_yaw(head_bone, 42, 0.0)
+        key_bone_yaw(head_bone, 50, -45.0, deg_pitch=-6.0) # Head whips back over shoulder first!
+        key_bone_yaw(chest_bone, 45, 0.0)
+        key_bone_yaw(chest_bone, 54, -25.0)                # Chest follows head
+        key_bone_yaw(spine_bone, 47, 0.0)
+        key_bone_yaw(spine_bone, 56, -15.0)                # Torso twists into turn
+        # Frame 70-78: Body catches up; head & chest relax back to neutral facing South
+        key_bone_yaw(head_bone, 76, 0.0, deg_pitch=0.0)
+        key_bone_yaw(chest_bone, 78, 0.0)
+        key_bone_yaw(spine_bone, 80, 0.0)
+
+        # Suspicious Scan toward left cover (Frame 98 to 118):
+        key_bone_yaw(head_bone, 98, 0.0)
+        key_bone_yaw(head_bone, 106, -28.0, deg_pitch=3.0)  # Tilts head down-left peering at crate
+        key_bone_yaw(chest_bone, 107, -12.0)
+        key_bone_yaw(head_bone, 116, -28.0, deg_pitch=3.0)
+        key_bone_yaw(head_bone, 126, 0.0)
+        key_bone_yaw(chest_bone, 126, 0.0)
+
+        # Head leads second turn back North (Frame 116 to 142):
+        key_bone_yaw(head_bone, 118, 35.0)                  # Looks north ahead of body
+        key_bone_yaw(chest_bone, 124, 20.0)
+        key_bone_yaw(head_bone, 138, 0.0)
+        key_bone_yaw(chest_bone, 140, 0.0)
+
+        # Alley Turn Lead (Frame 198 to 222):
+        key_bone_yaw(head_bone, 198, 0.0)
+        key_bone_yaw(head_bone, 206, 30.0)                  # Peeks down alley before body enters
+        key_bone_yaw(chest_bone, 210, 15.0)
+        key_bone_yaw(head_bone, 222, 0.0)
+        key_bone_yaw(chest_bone, 222, 0.0)
 
     # --- HERO ANIMATION ---
     # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT
