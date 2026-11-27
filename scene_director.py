@@ -183,13 +183,39 @@ def build_scene():
     add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=65.0)
     add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=65.0)
 
-    # Ground Cobblestone
-    bpy.ops.mesh.primitive_plane_add(size=90, location=(-5, 15, 0))
+    # Central Cobblestone Avenue (X=-3.6..3.6) + KayKit Hex Groundwork
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0.0, 12.0, 0.006))
     ground = bpy.context.active_object
+    ground.scale = (7.2, 58.0, 1.0)
     ground.name = "Street_Cobblestone"
     mat = bpy.data.materials.new("Ground_Mat")
-    mat.diffuse_color = (0.18, 0.20, 0.22, 1.0)
+    mat.diffuse_color = (0.20, 0.21, 0.24, 1.0)
     ground.data.materials.append(mat)
+
+    # Stone street curbs bordering the central cobblestone avenue
+    curb_mat = bpy.data.materials.new("Street_Curb_Mat")
+    curb_mat.diffuse_color = (0.14, 0.15, 0.17, 1.0)
+    for cx in (-3.65, 3.65):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(cx, 11.5, 0.03), scale=(0.25, 57.0, 0.08))
+        curb = bpy.context.active_object
+        curb.name = f"Street_Curb_{'L' if cx < 0 else 'R'}"
+        curb.data.materials.append(curb_mat)
+
+    # KayKit Medieval Hex Turf & Market Alley Road Grid (Z=-0.01 so props/avenue sit cleanly above)
+    hex_grass_path = os.path.join(env, "tiles", "base", "hex_grass.fbx")
+    hex_road_path = os.path.join(env, "tiles", "roads", "hex_road_A.fbx")
+    tile_s = 3.0
+    dx = 2.0 * tile_s            # 6.0m flat-to-flat
+    dy = 2.3094 * 0.75 * tile_s  # 5.19615m row spacing
+    for row in range(-4, 11):    # Y from ~ -20.8 to +52.0
+        ty = row * dy
+        x_shift = (dx * 0.5) if (row % 2 != 0) else 0.0
+        for col in range(-5, 5): # X from ~ -30 to +27
+            tx = col * dx + x_shift
+            # Use road tile along Knight's market alley (Y ≈ 15.5, X < -2), grass everywhere else
+            is_alley_road = (abs(ty - 15.588) < 1.5 and tx < -2.0)
+            t_path = hex_road_path if is_alley_road else hex_grass_path
+            import_prop(t_path, f"HexGround_{row}_{col}", (tx, ty, -0.01), scale=(tile_s, tile_s, tile_s))
 
     # Atmospheric Midnight Sky Backdrop
     if bpy.context.scene.world:
