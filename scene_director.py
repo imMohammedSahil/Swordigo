@@ -1210,11 +1210,11 @@ def build_scene():
 
     # 2. Smooth deliberate 180-degree pivot (Frames 46 to 82):
     # Completely rigid head-to-torso alignment (no separate head spin), smooth measured cadence
-    key(guard, 52, s1["guard_pos"], (0.8, -0.6, 195))  # Smooth weight shift onto pivot foot
-    key(guard, 60, s1["guard_pos"], (0.5, -1.5, 235))  # Mid-step hip rotation
-    key(guard, 68, s1["guard_pos"], (-0.3, -1.8, 285)) # Passing through perpendicular
-    key(guard, 76, s1["guard_pos"], (-0.5, -0.8, 340)) # Stepping around
-    key(guard, 82, s1["guard_pos"], (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
+    key(guard, 52, (0.01, 11.0, -0.010), (0.4, -0.4, 195))  # Smooth weight shift onto pivot foot
+    key(guard, 60, (0.02, 11.0, -0.018), (0.3, -0.8, 235))  # Mid-step pivot
+    key(guard, 68, (-0.01, 11.0, -0.018), (-0.2, -0.8, 285)) # Passing through perpendicular
+    key(guard, 76, (-0.01, 11.0, -0.008), (-0.3, -0.4, 340)) # Settles into stance
+    key(guard, 82, (0.0, 11.0, 0.0), (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
     
     # Extended Slow Cinematic Observation (Frames 82 to 142):
     # Deep, tense, suspenseful pause where Knight slowly peers south toward Hero's entrance cover
@@ -1223,10 +1223,10 @@ def build_scene():
     key(guard, 142, s1["guard_pos"], (0.0, 0.0, 345))  # Lingering observation hold
     
     # Deliberate, calm turnaround back North (Frames 142 to 168):
-    key(guard, 148, s1["guard_pos"], (-0.5, 1.2, 310))
-    key(guard, 156, s1["guard_pos"], (0.3, 1.5, 250))
-    key(guard, 164, s1["guard_pos"], (0.0, 0.0, 180))
-    key(guard, 170, s1["guard_pos"], (0.0, 0.0, 180))
+    key(guard, 148, (-0.01, 11.0, -0.010), (-0.3, 0.6, 310))
+    key(guard, 156, (0.01, 11.0, -0.015), (0.2, 0.8, 250))
+    key(guard, 164, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+    key(guard, 170, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
 
     # 3. Walks forward north to junction facing north
     key(guard, 210, s3["guard_junction"], (0, 0, 180))
@@ -1239,11 +1239,9 @@ def build_scene():
     key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips:
-    # Deliberate stepping stride on turn, followed by long tense motionless idle observation
-    add_character_clip(guard, "Idle", 1, duration_f=50, blend_in=0, blend_out=0)
-    add_character_clip(guard, "Walking_B", 48, duration_f=36, blend_in=4, blend_out=0) # Stepping turn
-    add_character_clip(guard, "Idle", 80, duration_f=66, blend_in=6, blend_out=0)       # Long tense observation pause
-    add_character_clip(guard, "Walking_B", 142, duration_f=70, blend_in=6, blend_out=0)# Stepping turn + advance north
+    # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
+    add_character_clip(guard, "Idle", 1, duration_f=164, blend_in=0, blend_out=0)
+    add_character_clip(guard, "Walking_B", 164, duration_f=50, blend_in=6, blend_out=0) # Strides forward north to junction
     add_character_clip(guard, "Idle", 208, duration_f=12, blend_in=6, blend_out=0)
     add_character_clip(guard, "Walking_B", 218, duration_f=134, blend_in=6, blend_out=0)# Turn into alley + march away
     add_character_clip(guard, "Idle", 350, duration_f=210, blend_in=8, blend_out=0)
