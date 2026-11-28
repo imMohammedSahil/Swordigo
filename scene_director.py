@@ -21,7 +21,7 @@ import random
 
 CONFIG = {
     "fps": 24,
-    "total_frames": 1760,
+    "total_frames": 2448,
     
     # --- SCENE 1: START (Frames 1 - 55) ---
     # Knight faces AWAY down the street.
@@ -131,6 +131,9 @@ def add_character_clip(arm, action_key, start_f, duration_f=None, scale=1.0, ble
     raw_len = act.frame_range[1] - act.frame_range[0]
     if repeat is not None:
         strip.repeat = repeat
+    elif scale != 1.0 and duration_f is not None and raw_len > 0:
+        strip.scale = scale
+        strip.repeat = duration_f / (raw_len * scale)
     elif scale != 1.0:
         strip.scale = scale
     elif duration_f is not None and raw_len > 0:
@@ -1461,47 +1464,41 @@ def build_scene():
     key(guard, 1, s1["guard_pos"], (0, 0, 180))
     key(guard, 75, s1["guard_pos"], (0, 0, 180))
 
-    # 2. Smooth deliberate 180-degree pivot (Frames 75 to 118):
-    # Completely rigid head-to-torso alignment (no separate head spin), smooth measured cadence
-    key(guard, 84, (0.01, 11.0, -0.010), (0.4, -0.4, 195))  # Smooth weight shift onto pivot foot
-    key(guard, 95, (0.02, 11.0, -0.018), (0.3, -0.8, 235))  # Mid-step pivot
-    key(guard, 105, (-0.01, 11.0, -0.018), (-0.2, -0.8, 285)) # Passing through perpendicular
-    key(guard, 112, (-0.01, 11.0, -0.008), (-0.3, -0.4, 340)) # Settles into stance
-    key(guard, 118, (0.0, 11.0, 0.0), (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
-    
-    # Extended Slow Cinematic Observation (Frames 118 to 195):
-    # Deep, tense, suspenseful pause where Knight slowly peers south toward Hero's entrance cover
-    key(guard, 140, s1["guard_pos"], (0.0, 0.0, 360))
-    key(guard, 165, s1["guard_pos"], (0.0, 0.0, 345))  # Very slow, subtle, ominous pan toward crate
-    key(guard, 195, s1["guard_pos"], (0.0, 0.0, 345))  # Lingering observation hold
-    
-    # Deliberate, calm turnaround back North (Frames 195 to 228):
-    key(guard, 204, (-0.01, 11.0, -0.010), (-0.3, 0.6, 310))
-    key(guard, 214, (0.01, 11.0, -0.015), (0.2, 0.8, 250))
-    key(guard, 224, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
-    key(guard, 230, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+    # 2. Smooth deliberate 180-degree pivot (Frames 75 to 125):
+    key(guard, 85,  (0.01, 11.0, -0.010), (0.4, -0.4, 195))
+    key(guard, 98,  (0.02, 11.0, -0.018), (0.3, -0.8, 235))
+    key(guard, 110, (-0.01, 11.0, -0.018), (-0.2, -0.8, 285))
+    key(guard, 118, (-0.01, 11.0, -0.008), (-0.3, -0.4, 340))
+    key(guard, 125, (0.0, 11.0, 0.0), (0.0, 0.0, 360))
 
-    # 3. Walks forward north to junction facing north
-    key(guard, 285, s3["guard_junction"], (0, 0, 180))
+    # Extended Slow Cinematic Observation (Frames 125 to 220):
+    key(guard, 145, s1["guard_pos"], (0.0, 0.0, 360))
+    key(guard, 180, s1["guard_pos"], (0.0, 0.0, 345))
+    key(guard, 220, s1["guard_pos"], (0.0, 0.0, 345))
 
-    # 4. Stops at junction, turns back to look intently at Crate 2, ignores it, then turns into left alley:
-    key(guard, 285, (0.0, 15.5, 0.0), (0, 0, 180))
-    key(guard, 298, (0.0, 15.5, 0.0), (0, 0, 345)) # Turns to look directly at Crate 2 where Hero is hiding
-    key(guard, 306, (0.0, 15.5, 0.0), (0, 0, 345)) # Suspicious hold looking at crate
-    key(guard, 325, (-1.8, 15.5, 0.0), (0, 0, 270)) # Ignores it and begins heading down the alley
-    key(guard, 440, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
-    key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
+    # Deliberate turnaround back North (Frames 220 to 270):
+    key(guard, 232, (-0.01, 11.0, -0.010), (-0.3, 0.6, 310))
+    key(guard, 248, (0.01, 11.0, -0.015), (0.2, 0.8, 250))
+    key(guard, 262, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+    key(guard, 270, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+
+    # 3. Walks forward north to junction facing north (Frames 270 to 360):
+    key(guard, 360, (0.0, 15.5, 0.0), (0, 0, 180))
+
+    # 4. Turns into left alley and walks away (Frames 360 to 520):
+    key(guard, 375, (0.0, 15.5, 0.0), (0, 0, 345))
+    key(guard, 390, (0.0, 15.5, 0.0), (0, 0, 300))
+    key(guard, 410, (-1.8, 15.5, 0.0), (0, 0, 270))
+    key(guard, 520, s4["guard_side_alley"], (0, 0, 270))
+    key(guard, 2448, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips:
-    # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
-    add_character_clip(guard, "Idle", 0, duration_f=226, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Walking_C", 225, duration_f=60, scale=1.45, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Idle", 282, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Walking_B", 292, duration_f=150, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
-    add_character_clip(guard, "Idle", 440, duration_f=660, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 0, duration_f=268, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_C", 268, duration_f=92, scale=1.45, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 360, duration_f=20, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_B", 380, duration_f=140, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 520, duration_f=2000, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
 
-    # Anatomical Head & Spine setup:
-    # First turn: ZERO separate head rotation (helmet stays locked to heavy armor plate).
     if guard.type == 'ARMATURE':
         head_bone = guard.pose.bones.get("head")
         chest_bone = guard.pose.bones.get("chest")
@@ -1516,7 +1513,6 @@ def build_scene():
             bone.rotation_euler = (math.radians(deg_pitch), 0.0, math.radians(deg_yaw))
             bone.keyframe_insert("rotation_euler", frame=f)
 
-        # Zero separate head/chest rotation during first turn (locked straight with body):
         key_bone_yaw(head_bone, 1, 0.0)
         key_bone_yaw(head_bone, 90, 0.0)
         key_bone_yaw(chest_bone, 1, 0.0)
@@ -1524,168 +1520,159 @@ def build_scene():
         key_bone_yaw(spine_bone, 1, 0.0)
         key_bone_yaw(spine_bone, 90, 0.0)
 
-        # Slow, tense, subtle crate observation (Frames 140 to 195):
-        key_bone_yaw(head_bone, 140, 0.0)
-        key_bone_yaw(head_bone, 165, -8.0, deg_pitch=1.5)  # Very subtle slow suspicious gaze
-        key_bone_yaw(chest_bone, 165, -3.0)
-        key_bone_yaw(head_bone, 195, -8.0, deg_pitch=1.5)
-        key_bone_yaw(head_bone, 205, 0.0)
-        key_bone_yaw(chest_bone, 205, 0.0)
+        key_bone_yaw(head_bone, 145, 0.0)
+        key_bone_yaw(head_bone, 180, -8.0, deg_pitch=1.5)
+        key_bone_yaw(chest_bone, 180, -3.0)
+        key_bone_yaw(head_bone, 220, -8.0, deg_pitch=1.5)
+        key_bone_yaw(head_bone, 240, 0.0)
+        key_bone_yaw(chest_bone, 240, 0.0)
 
     # --- HERO ANIMATION ---
-    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT (0.036 u/f stealth creep cadence)
+    # 1. Enters and slips behind Crate 1 on the LEFT
     key(hero, 0, (-2.00, -2.00, 0.00), (0, 0, 180))
     key(hero, 1, (-2.00, -2.00, 0.00), (0, 0, 180))
     key(hero, 72, (-2.20, 0.60, 0.00), (0, 0, 180))
-    # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
-    key(hero, 198, (-2.20, 0.60, 0.00), (0, 0, 180))
-    # 3. Steady, deliberate stealth sneak from Crate 1 across to Crate 2:
-    # Steps east along Y=0.60 first, clearing Crate 1 corner (at X=-1.04, Y=1.64) with zero clipping:
-    key(hero, 212, (-1.30, 0.60, 0.00), (0, 0, 135))
-    key(hero, 224, (-0.40, 0.70, 0.00), (0, 0, 145))
-    key(hero, 238, (0.35, 1.70, 0.00), (0, 0, 155))
-    key(hero, 258, (1.05, 3.30, 0.00), (0, 0, 165))
-    key(hero, 278, (1.75, 4.90, 0.00), (0, 0, 175))
-    key(hero, 295, (2.35, 6.60, 0.00), (0, 0, 180)) # Cover 2 hold
-    key(hero, 345, (2.35, 6.60, 0.00), (0, 0, 180)) # Holds in Idle while Guard passes down alley
-    # 4. Slow, measured exit out from Crate 2 (~0.04-0.05 u/f, perfectly matching stealth walk):
-    key(hero, 355, (2.15, 6.60, 0.00), (0, 0, 255)) # Torso turns West, slow first step
-    key(hero, 370, (1.45, 6.60, 0.00), (0, 0, 255)) # Steady walk west past crate
-    key(hero, 385, (0.75, 6.70, 0.00), (0, 0, 255)) # Clears west crate edge
-    key(hero, 400, (0.15, 7.40, 0.00), (0, 0, 220)) # Smooth curve northwest
-    key(hero, 415, (0.00, 8.15, 0.00), (0, 0, 180)) # Centers north in avenue
-    # 5. Main avenue slow steady stealth pace towards castle (~0.05 u/f cadence):
-    key(hero, 450, (0.00, 9.90, 0.00), (0, 0, 180))
-    key(hero, 485, (0.00, 11.65, 0.00), (0, 0, 180))
-    key(hero, 525, (0.00, 13.65, 0.00), (0, 0, 180))
-    key(hero, 560, (0.00, 15.40, 0.00), (0, 0, 180))
-    key(hero, 650, (0.00, 20.20, 0.00), (0, 0, 180))
-    key(hero, 740, (0.00, 25.00, 0.00), (0, 0, 180))
-    key(hero, 810, (0.00, 28.50, 0.08), (0, 0, 180)) # Steps onto grand red royal carpet
-    key(hero, 880, (0.00, 32.50, 0.08), (0, 0, 180))
-    key(hero, 950, (0.00, 36.50, 0.08), (0, 0, 180))
-    key(hero, 1010, (0.00, 40.00, 0.08), (0, 0, 180)) # Under castle archway
-    key(hero, 1050, (0.00, 42.50, 0.00), (0, 0, 180)) # Interior corridor
-    key(hero, 1075, (0.00, 44.50, 0.08), (0, 0, 180)) # Reaches grand staircase
-    key(hero, 1100, (0.00, 46.00, 0.28), (0, 0, 180)) # Ascends stairs into grand colonnade
-    key(hero, 1160, (0.00, 50.50, 0.60), (0, 0, 180))
-    key(hero, 1220, (0.00, 55.00, 0.95), (0, 0, 180))
-    key(hero, 1280, (0.00, 59.50, 1.30), (0, 0, 180))
-    key(hero, 1340, (0.00, 64.00, 1.65), (0, 0, 180))
-    key(hero, 1400, (0.00, 68.50, 2.00), (0, 0, 180))
-    key(hero, 1460, (0.00, 73.00, 2.35), (0, 0, 180))
-    key(hero, 1520, (0.00, 77.50, 2.68), (0, 0, 180))
-    key(hero, 1580, (0.00, 83.00, 2.98), (0, 0, 180)) # Passes 5th flame pair
-    key(hero, 1640, (0.00, 88.00, 3.35), (0, 0, 180)) # Walks through atmospheric dark corridor stretch
-    key(hero, 1675, (0.00, 90.50, 3.58), (0, 0, 180)) # Reaches deeper portal threshold
-    key(hero, 1690, (0.00, 91.35, 3.58), (0, 0, 180)) # Steps fluidly into glowing vortex
-    key(hero, 1705, (0.00, 92.20, 3.58), (0, 0, 180)) # Enters fully inside the portal
-    key(hero, 1715, (0.00, 92.60, 3.58), (0, 0, 180)) # Completely through and vanished
-    key(hero, 1760, (0.00, 92.60, 3.58), (0, 0, 180)) # Holds inside portal for 2s before loop replay
+    # 2. Hides behind Crate 1 during guard's entire scan and turn-back:
+    key(hero, 280, (-2.20, 0.60, 0.00), (0, 0, 180))
+    # 3. Stealth sneak from Crate 1 across to Crate 2:
+    key(hero, 295, (-1.30, 0.60, 0.00), (0, 0, 135))
+    key(hero, 310, (-0.40, 0.70, 0.00), (0, 0, 145))
+    key(hero, 330, (0.35, 1.70, 0.00), (0, 0, 155))
+    key(hero, 350, (1.05, 3.30, 0.00), (0, 0, 165))
+    key(hero, 365, (1.75, 4.90, 0.00), (0, 0, 175))
+    key(hero, 380, (2.35, 6.60, 0.00), (0, 0, 180)) # Cover 2 hold
+    key(hero, 520, (2.35, 6.60, 0.00), (0, 0, 180)) # Holds in Idle while Guard passes down alley
+    # 4. Exit out from Crate 2:
+    key(hero, 535, (2.15, 6.60, 0.00), (0, 0, 255))
+    key(hero, 555, (1.45, 6.60, 0.00), (0, 0, 255))
+    key(hero, 575, (0.75, 6.70, 0.00), (0, 0, 255))
+    key(hero, 590, (0.15, 7.40, 0.00), (0, 0, 220))
+    key(hero, 605, (0.00, 8.15, 0.00), (0, 0, 180)) # Centers north in avenue
+    # 5. Main avenue steady stealth pace towards castle:
+    key(hero, 650, (0.00, 10.00, 0.00), (0, 0, 180))
+    key(hero, 720, (0.00, 13.00, 0.00), (0, 0, 180))
+    key(hero, 800, (0.00, 16.50, 0.00), (0, 0, 180))
+    key(hero, 880, (0.00, 20.50, 0.00), (0, 0, 180))
+    key(hero, 960, (0.00, 24.50, 0.00), (0, 0, 180))
+    key(hero, 1040, (0.00, 28.50, 0.08), (0, 0, 180)) # Grand red carpet
+    key(hero, 1120, (0.00, 32.50, 0.08), (0, 0, 180))
+    key(hero, 1200, (0.00, 36.50, 0.08), (0, 0, 180))
+    key(hero, 1280, (0.00, 40.00, 0.08), (0, 0, 180)) # Under castle archway
+    key(hero, 1340, (0.00, 42.50, 0.00), (0, 0, 180))
+    key(hero, 1380, (0.00, 44.50, 0.08), (0, 0, 180)) # Reaches grand staircase
+    key(hero, 1420, (0.00, 46.50, 0.28), (0, 0, 180)) # Ascends stairs into grand colonnade
+    key(hero, 1500, (0.00, 50.50, 0.60), (0, 0, 180))
+    key(hero, 1580, (0.00, 55.00, 0.95), (0, 0, 180))
+    key(hero, 1660, (0.00, 59.50, 1.30), (0, 0, 180))
+    key(hero, 1740, (0.00, 64.00, 1.65), (0, 0, 180))
+    key(hero, 1820, (0.00, 68.50, 2.00), (0, 0, 180))
+    key(hero, 1900, (0.00, 73.00, 2.35), (0, 0, 180))
+    key(hero, 1980, (0.00, 77.50, 2.68), (0, 0, 180))
+    key(hero, 2060, (0.00, 82.00, 2.98), (0, 0, 180))
+    key(hero, 2120, (0.00, 86.00, 3.25), (0, 0, 180))
+    key(hero, 2180, (0.00, 88.50, 3.45), (0, 0, 180))
+    key(hero, 2220, (0.00, 90.20, 3.58), (0, 0, 180)) # Reaches portal threshold (~1:32.5)
+    key(hero, 2240, (0.00, 91.35, 3.58), (0, 0, 180)) # Steps fluidly into glowing vortex (~1:33.3)
+    key(hero, 2255, (0.00, 92.20, 3.58), (0, 0, 180)) # Entering deep inside vortex
+    key(hero, 2268, (0.00, 92.60, 3.58), (0, 0, 180)) # Completely inside and vanished by ~1:34.5!
+    key(hero, 2352, (0.00, 92.60, 3.58), (0, 0, 180)) # Hero has ALREADY gone inside for ~3.5s when 1:38 loud climax hits
+    key(hero, 2448, (0.00, 92.60, 3.58), (0, 0, 180)) # Holds vanished until 1:42 loop restart
 
-    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking into castle)
+    # Hero character clips
     add_character_clip(hero, "Walking_C", 0, duration_f=72, scale=1.45, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 72, duration_f=126, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 198, duration_f=97, scale=1.35, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 345, duration_f=1375, scale=1.35, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 72, duration_f=208, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 280, duration_f=100, scale=1.35, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 380, duration_f=140, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 520, duration_f=1720, scale=1.35, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 2240, duration_f=208, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
 
-    # Dimensional suction scale as Hero enters portal vortex (clean vanishing with 0 dither dots)
+    # Dimensional suction scale: Hero vanishes by frame 2268 (~1:34.5), so at 1:38 (F2352) he has already been gone for 3.5s
     hero.scale = (1.0, 1.0, 1.0)
     hero.keyframe_insert("scale", frame=0)
-    for f in range(1, 1686, 100):
+    for f in range(1, 2220, 120):
         hero.scale = (1.0, 1.0, 1.0)
         hero.keyframe_insert("scale", frame=f)
     hero.scale = (1.0, 1.0, 1.0)
-    hero.keyframe_insert("scale", frame=1686)
+    hero.keyframe_insert("scale", frame=2220)
     hero.scale = (0.75, 0.75, 0.75)
-    hero.keyframe_insert("scale", frame=1695)
+    hero.keyframe_insert("scale", frame=2240)
     hero.scale = (0.35, 0.35, 0.35)
-    hero.keyframe_insert("scale", frame=1704)
+    hero.keyframe_insert("scale", frame=2255)
     hero.scale = (0.001, 0.001, 0.001)
-    hero.keyframe_insert("scale", frame=1712)
+    hero.keyframe_insert("scale", frame=2268)
     hero.scale = (0.001, 0.001, 0.001)
-    hero.keyframe_insert("scale", frame=1760)
+    hero.keyframe_insert("scale", frame=2352)
+    hero.scale = (0.001, 0.001, 0.001)
+    hero.keyframe_insert("scale", frame=2448)
 
     # --- CAMERA CHOREOGRAPHY ---
     cam_keys = [
-        (0,   (-1.20, -5.20, 2.20)),
-        (1,   (-1.20, -5.20, 2.20)),
-        (72,  (-1.20, -2.40, 2.20)),
-        (198, (-1.20, -2.40, 2.20)),
-        (212, (-1.00, -1.80, 2.25)), # Begins following Hero dynamically as he steps out
-        (224, (-0.60, -0.90, 2.30)), # Pushes forward behind Hero
-        (238, (-0.10,  0.10, 2.35)), # Centers over Hero's right shoulder
-        (260, ( 0.30,  1.60, 2.40)),
-        (295, ( 1.00,  3.50, 2.40)),
-        (345, ( 1.00,  3.50, 2.40)), # Holds at Crate 2 watching Knight walk into alley
-        (385, ( 0.50,  3.60, 2.40)), # Follows Hero as he steps west of Crate 2
-        (400, ( 0.20,  3.90, 2.40)), # Curves behind Hero
-        (415, ( 0.00,  4.65, 2.40)), # Follows Hero into central avenue
-        (450, ( 0.00,  6.40, 2.45)), # Hero is at Y=9.9, Cam stays locked 3.5m behind
-        (485, ( 0.00,  8.15, 2.45)), # Hero is at Y=11.65
-        (525, ( 0.00, 10.15, 2.50)), # Hero is at Y=13.65
-        (560, ( 0.00, 11.90, 2.50)), # Hero is at Y=15.40
-        (650, ( 0.00, 16.70, 2.50)),
-        (740, ( 0.00, 21.50, 2.50)),
-        (810, ( 0.00, 25.00, 2.55)),
-        (880, ( 0.00, 29.00, 2.55)),
-        (950, ( 0.00, 33.00, 2.55)),
-        (1010, ( 0.00, 36.50, 2.55)), # Outside arch looking into lit hallway
-        (1050, ( 0.00, 39.00, 2.55)), # Dolly into arch
-        (1100, ( 0.00, 42.50, 2.75)),
-        (1160, ( 0.00, 47.00, 3.10)),
-        (1220, ( 0.00, 51.50, 3.45)),
-        (1280, ( 0.00, 56.00, 3.80)),
-        (1340, ( 0.00, 60.50, 3.95)),
-        (1400, ( 0.00, 64.50, 4.05)),
-        (1440, ( 0.00, 66.80, 4.10)),
-        (1460, ( 0.00, 67.50, 4.10)),
-        (1760, ( 0.00, 67.50, 4.10)), # Stationary locked-off camera at frame 1460 watching hero walk into portal
+        (0,    (-1.20, -5.20, 2.20)),
+        (1,    (-1.20, -5.20, 2.20)),
+        (72,   (-1.20, -2.40, 2.20)),
+        (280,  (-1.20, -2.40, 2.20)),
+        (295,  (-1.00, -1.80, 2.25)),
+        (310,  (-0.60, -0.90, 2.30)),
+        (330,  (-0.10,  0.10, 2.35)),
+        (355,  ( 0.30,  1.60, 2.40)),
+        (380,  ( 1.00,  3.50, 2.40)),
+        (520,  ( 1.00,  3.50, 2.40)),
+        (560,  ( 0.50,  3.60, 2.40)),
+        (585,  ( 0.20,  3.90, 2.40)),
+        (605,  ( 0.00,  4.65, 2.40)),
+        (650,  ( 0.00,  6.50, 2.45)),
+        (720,  ( 0.00,  9.50, 2.45)),
+        (800,  ( 0.00, 13.00, 2.50)),
+        (880,  ( 0.00, 17.00, 2.50)),
+        (960,  ( 0.00, 21.00, 2.50)),
+        (1040, ( 0.00, 25.00, 2.55)),
+        (1120, ( 0.00, 29.00, 2.55)),
+        (1200, ( 0.00, 33.00, 2.55)),
+        (1280, ( 0.00, 36.50, 2.55)),
+        (1340, ( 0.00, 39.00, 2.55)),
+        (1400, ( 0.00, 42.50, 2.75)),
+        (1480, ( 0.00, 47.00, 3.10)),
+        (1560, ( 0.00, 51.50, 3.45)),
+        (1640, ( 0.00, 56.00, 3.80)),
+        (1720, ( 0.00, 60.50, 3.95)),
+        (1800, ( 0.00, 64.50, 4.05)),
+        (1860, ( 0.00, 66.80, 4.10)),
+        (1900, ( 0.00, 67.50, 4.10)),
+        (2448, ( 0.00, 67.50, 4.10)),
     ]
     for f, loc in cam_keys:
         cam.location = loc
         cam.keyframe_insert("location", frame=f)
 
     target_keys = [
-        (0,   (-1.80,  3.00, 1.40)),
-        (1,   (-1.80,  3.00, 1.40)),
-        (72,  (-0.50,  8.50, 1.40)),
-        (198, (-0.50,  8.50, 1.40)),
-        (212, (-0.80,  3.50, 1.40)), # Immediately locks focus on Hero as he leaves cover
-        (224, (-0.20,  3.80, 1.40)),
-        (238, ( 0.40,  4.80, 1.40)),
-        (265, ( 0.90,  6.20, 1.40)),
-        (295, ( 1.50,  8.50, 1.40)),
-        (310, ( 1.50,  8.50, 1.40)),
-        (330, ( 0.00, 12.00, 1.40)),
-        (345, (-1.50, 14.50, 1.40)), # Framing Knight walking away down side alley
-        (385, ( 0.20, 10.00, 1.40)), # Swings back onto Hero
-        (400, ( 0.00, 11.40, 1.40)),
-        (415, ( 0.00, 11.65, 1.45)),
-        (450, ( 0.00, 13.40, 1.50)),
-        (485, ( 0.00, 15.15, 1.50)),
-        (525, ( 0.00, 17.15, 1.50)),
-        (560, ( 0.00, 18.90, 1.50)),
-        (650, ( 0.00, 23.70, 1.50)),
-        (740, ( 0.00, 28.50, 1.55)),
-        (810, ( 0.00, 32.00, 1.55)),
-        (880, ( 0.00, 36.00, 1.55)),
-        (950, ( 0.00, 40.00, 1.60)),
-        (1010, ( 0.00, 43.50, 1.65)),
-        (1050, ( 0.00, 46.00, 1.70)),
-        (1100, ( 0.00, 49.50, 1.90)),
-        (1160, ( 0.00, 54.00, 2.25)),
-        (1220, ( 0.00, 58.50, 2.60)),
-        (1280, ( 0.00, 63.00, 2.95)),
-        (1340, ( 0.00, 68.00, 3.35)),
-        (1400, ( 0.00, 74.00, 3.80)),
-        (1440, ( 0.00, 80.00, 4.10)),
-        (1460, ( 0.00, 91.00, 4.74)),
-        (1760, ( 0.00, 91.00, 4.74)), # Rock-steady deeper portal focus
+        (0,    (-1.80,  3.00, 1.40)),
+        (1,    (-1.80,  3.00, 1.40)),
+        (72,   (-0.50,  8.50, 1.40)),
+        (280,  (-0.50,  8.50, 1.40)),
+        (295,  (-0.80,  3.50, 1.40)),
+        (310,  (-0.20,  3.80, 1.40)),
+        (330,  ( 0.40,  4.80, 1.40)),
+        (355,  ( 0.90,  6.20, 1.40)),
+        (380,  ( 1.50,  8.50, 1.40)),
+        (420,  ( 0.00, 12.00, 1.40)),
+        (480,  (-1.50, 14.50, 1.40)),
+        (520,  ( 0.20, 10.00, 1.40)),
+        (560,  ( 0.00, 11.40, 1.40)),
+        (605,  ( 0.00, 12.00, 1.45)),
+        (700,  ( 0.00, 15.00, 1.50)),
+        (850,  ( 0.00, 21.00, 1.50)),
+        (1000, ( 0.00, 27.00, 1.55)),
+        (1150, ( 0.00, 33.00, 1.55)),
+        (1300, ( 0.00, 39.00, 1.60)),
+        (1400, ( 0.00, 45.00, 1.70)),
+        (1500, ( 0.00, 51.00, 1.90)),
+        (1650, ( 0.00, 60.00, 2.30)),
+        (1800, ( 0.00, 70.00, 2.80)),
+        (1900, ( 0.00, 91.00, 4.74)),
+        (2448, ( 0.00, 91.00, 4.74)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
@@ -1703,6 +1690,36 @@ def build_scene():
                 o.shadow_terminator_shading_offset = 0.15
             if hasattr(o, 'shadow_terminator_normal_offset'):
                 o.shadow_terminator_normal_offset = 0.15
+
+    # =========================================================================
+    # 15. AUDIO TIMELINE INTEGRATION (VSE)
+    # =========================================================================
+    if not scene.sequence_editor:
+        scene.sequence_editor_create()
+    se = scene.sequence_editor
+    for s in list(se.strips):
+        if s.type == 'SOUND':
+            se.strips.remove(s)
+    
+    bgm_path = os.path.join(base_dir, "audio", "bgm_track.wav")
+    amb_path = os.path.join(base_dir, "audio", "medieval_night_ambience.wav")
+    
+    # 1. Subtle Night Ambience (Channel 1) - slow fade away upon entering hallway
+    if os.path.exists(amb_path):
+        amb_strip = se.strips.new_sound(name="Ambience_Night", filepath=amb_path, channel=1, frame_start=0)
+        amb_strip.frame_final_duration = 2448
+        amb_strip.volume = 0.28
+        amb_strip.keyframe_insert("volume", frame=1250)
+        amb_strip.volume = 0.28
+        amb_strip.keyframe_insert("volume", frame=1350)
+        amb_strip.volume = 0.0
+        amb_strip.keyframe_insert("volume", frame=1500)
+    
+    # 2. Main BGM Track (Channel 2) - peaks at 1:38 (F2352) as Hero jumps into portal, fades to silence at 1:42 (F2448)
+    if os.path.exists(bgm_path):
+        bgm_strip = se.strips.new_sound(name="BGM_Main", filepath=bgm_path, channel=2, frame_start=0)
+        bgm_strip.frame_final_duration = 2448
+        bgm_strip.volume = 0.88
 
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
