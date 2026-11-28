@@ -1439,8 +1439,9 @@ def build_scene():
     # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
     # 3. Sneaks slowly down center avenue with continuous slow cinematic pace:
-    key(hero, 250, (-1.0, 1.2, 0.0), (0, 0, 160))
-    key(hero, 280, (0.0, 3.5, 0.0), (0, 0, 180))
+    key(hero, 250, (-0.6, 1.2, 0.0), (0, 0, 160))
+    key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 180))
+    key(hero, 300, (0.4, 5.5, 0.0), (0, 0, 180))
     key(hero, 330, (0.0, 8.5, 0.0), (0, 0, 180))
     key(hero, 380, (0.0, 13.5, 0.0), (0, 0, 180))
     key(hero, 430, (0.0, 18.5, 0.0), (0, 0, 180))
