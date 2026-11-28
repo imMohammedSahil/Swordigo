@@ -667,7 +667,10 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.58, 0.20), energy=85.0, cutoff=14.0, cast_shadow=True)
+                # Position hallway light behind wall sconce shields (+0.12 Y) so light illuminates walls and stairs ahead
+                # without directly front-lighting Hero's hood and cape from behind, preserving deep silhouette
+                t_y_off = 0.15 if "2" in tid else -0.05
+                add_torch(f"Torch_Hallway_{tid}", (fx, ty + t_y_off, fz + 0.15), color=(1.0, 0.58, 0.20), energy=70.0, cutoff=12.0, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -1450,8 +1453,8 @@ def build_scene():
     key(hero, 420, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
     key(hero, 470, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
     key(hero, 515, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
-    key(hero, 545, (0.0, 43.5, 0.14), (0, 0, 180))       # Steps into dark castle hallway between interior pillars
-    key(hero, 560, s5["hero_castle_interior"], (0, 0, 180)) # Y=45.0, Z=0.36 (ascends castle stairs in silhouette)
+    key(hero, 538, (0.0, 42.66, 0.06), (0, 0, 180))      # Reaches hallway threshold in dramatic dark silhouette
+    key(hero, 560, (0.0, 43.60, 0.14), (0, 0, 180))      # Slow suspenseful advance into dark keep, preserving dark hood silhouette
 
     # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
     # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low during entire Knight scan -> rise
