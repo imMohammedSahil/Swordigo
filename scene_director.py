@@ -21,7 +21,7 @@ import random
 
 CONFIG = {
     "fps": 24,
-    "total_frames": 560,
+    "total_frames": 1100,
     
     # --- SCENE 1: START (Frames 1 - 55) ---
     # Knight faces AWAY down the street.
@@ -1398,7 +1398,7 @@ def build_scene():
     add_character_clip(guard, "Walking_C", 225, duration_f=60, scale=1.45, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Idle", 282, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Walking_B", 292, duration_f=150, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
-    add_character_clip(guard, "Idle", 440, duration_f=120, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 440, duration_f=660, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
 
     # Anatomical Head & Spine setup:
     # First turn: ZERO separate head rotation (helmet stays locked to heavy armor plate).
@@ -1453,18 +1453,28 @@ def build_scene():
     key(hero, 385, (0.75, 6.70, 0.00), (0, 0, 255)) # Clears west crate edge
     key(hero, 400, (0.15, 7.40, 0.00), (0, 0, 220)) # Smooth curve northwest
     key(hero, 415, (0.00, 8.15, 0.00), (0, 0, 180)) # Centers north in avenue
-    # 5. Main avenue slow steady stealth pace towards castle (~0.05 u/f cadence, no speed rush):
+    # 5. Main avenue slow steady stealth pace towards castle (~0.05 u/f cadence):
     key(hero, 450, (0.00, 9.90, 0.00), (0, 0, 180))
     key(hero, 485, (0.00, 11.65, 0.00), (0, 0, 180))
     key(hero, 525, (0.00, 13.65, 0.00), (0, 0, 180))
     key(hero, 560, (0.00, 15.40, 0.00), (0, 0, 180))
+    key(hero, 650, (0.00, 20.20, 0.00), (0, 0, 180))
+    key(hero, 740, (0.00, 25.00, 0.00), (0, 0, 180))
+    key(hero, 810, (0.00, 28.50, 0.08), (0, 0, 180)) # Steps onto grand red royal carpet
+    key(hero, 880, (0.00, 32.50, 0.08), (0, 0, 180))
+    key(hero, 950, (0.00, 36.50, 0.08), (0, 0, 180))
+    key(hero, 1010, (0.00, 40.00, 0.08), (0, 0, 180)) # Under castle archway
+    key(hero, 1050, (0.00, 42.50, 0.00), (0, 0, 180)) # Interior corridor
+    key(hero, 1075, (0.00, 44.50, 0.08), (0, 0, 180)) # Reaches grand staircase
+    key(hero, 1100, (0.00, 46.00, 0.28), (0, 0, 180)) # Ascends stairs into darkness
 
-    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking to end)
+    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking into castle)
     add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 72, duration_f=126, blend_in=0, blend_out=0)
     add_character_clip(hero, "Walking_C", 198, duration_f=97, scale=1.35, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 345, duration_f=215, scale=1.35, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 345, duration_f=705, scale=1.35, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 1050, duration_f=50, blend_in=15, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1487,6 +1497,15 @@ def build_scene():
         (485, ( 0.00,  8.15, 2.45)), # Hero is at Y=11.65
         (525, ( 0.00, 10.15, 2.50)), # Hero is at Y=13.65
         (560, ( 0.00, 11.90, 2.50)), # Hero is at Y=15.40
+        (650, ( 0.00, 16.70, 2.50)),
+        (740, ( 0.00, 21.50, 2.50)),
+        (810, ( 0.00, 25.00, 2.55)),
+        (880, ( 0.00, 29.00, 2.55)),
+        (950, ( 0.00, 33.00, 2.55)),
+        (1010, ( 0.00, 36.50, 2.55)), # Outside arch looking into lit hallway
+        (1050, ( 0.00, 39.00, 2.55)), # Dolly into arch
+        (1075, ( 0.00, 41.00, 2.55)),
+        (1100, ( 0.00, 42.50, 2.65)), # Framed behind Hero looking up stairs
     ]
     for f, loc in cam_keys:
         cam.location = loc
@@ -1511,6 +1530,15 @@ def build_scene():
         (485, ( 0.00, 15.15, 1.50)),
         (525, ( 0.00, 17.15, 1.50)),
         (560, ( 0.00, 18.90, 1.50)),
+        (650, ( 0.00, 23.70, 1.50)),
+        (740, ( 0.00, 28.50, 1.55)),
+        (810, ( 0.00, 32.00, 1.55)),
+        (880, ( 0.00, 36.00, 1.55)),
+        (950, ( 0.00, 40.00, 1.60)),
+        (1010, ( 0.00, 43.50, 1.65)),
+        (1050, ( 0.00, 46.00, 1.70)),
+        (1075, ( 0.00, 48.00, 1.75)),
+        (1100, ( 0.00, 49.50, 1.80)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
