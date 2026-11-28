@@ -193,6 +193,7 @@ def build_scene():
     scene.render.fps = CONFIG["fps"]
     scene.frame_start = 1
     scene.frame_end = CONFIG["total_frames"]
+    scene.sync_mode = 'FRAME_DROP'  # Locks playback to real-time 24 FPS target
 
     # Cinematic EEVEE Next + Clean Raytraced AO + High-Precision Shadows + AgX
     scene.render.engine = 'BLENDER_EEVEE'
@@ -284,10 +285,11 @@ def build_scene():
     bpy.context.collection.objects.link(moon)
 
     # Atmospheric Town Lighting (Warm Torches & Lanterns - crisp clean cast shadows)
-    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0, cutoff=None):
+    def add_torch(name, loc, color=(1.0, 0.60, 0.22), energy=140.0, cutoff=16.0, cast_shadow=True):
         t_data = bpy.data.lights.new(name=name, type='POINT')
         t_data.energy = energy
         t_data.color = color
+        t_data.use_shadow = cast_shadow
         t_data.shadow_soft_size = 0.08
         if cutoff is not None and hasattr(t_data, "use_custom_distance"):
             t_data.use_custom_distance = True
@@ -302,14 +304,15 @@ def build_scene():
         return t_obj
 
     # Strategic warm lantern & torch glows across the street
-    add_torch("Torch_Cover1", (-1.3, 2.5, 2.3), energy=85.0)
-    add_torch("Torch_Cover2", (1.3, 8.2, 2.3), energy=85.0)
-    add_torch("Torch_AlleyMarket", (-12.0, 13.0, 2.8), color=(1.0, 0.55, 0.2), energy=180.0)
-    add_torch("Torch_AlleyTavern", (-16.0, 19.0, 2.8), color=(1.0, 0.65, 0.28), energy=180.0)
-    add_torch("Torch_Gate_L", (-4.5, 27.0, 3.5), energy=220.0)
-    add_torch("Torch_Gate_R", (4.5, 27.0, 3.5), energy=220.0)
-    add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=140.0)
-    add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=140.0)
+    # Primary action lights cast crisp dynamic shadows; distant street accents provide pure ambient radiance
+    add_torch("Torch_Cover1", (-1.3, 2.5, 2.3), energy=85.0, cutoff=16.0, cast_shadow=True)
+    add_torch("Torch_Cover2", (1.3, 8.2, 2.3), energy=85.0, cutoff=16.0, cast_shadow=True)
+    add_torch("Torch_AlleyMarket", (-12.0, 13.0, 2.8), color=(1.0, 0.55, 0.2), energy=180.0, cutoff=16.0, cast_shadow=False)
+    add_torch("Torch_AlleyTavern", (-16.0, 19.0, 2.8), color=(1.0, 0.65, 0.28), energy=180.0, cutoff=16.0, cast_shadow=False)
+    add_torch("Torch_Gate_L", (-4.5, 27.0, 3.5), energy=220.0, cutoff=16.0, cast_shadow=False)
+    add_torch("Torch_Gate_R", (4.5, 27.0, 3.5), energy=220.0, cutoff=16.0, cast_shadow=False)
+    add_torch("Torch_Blacksmith", (-7.5, -3.0, 2.0), color=(1.0, 0.45, 0.15), energy=140.0, cutoff=16.0, cast_shadow=False)
+    add_torch("Torch_Archery", (7.5, 14.0, 2.0), energy=140.0, cutoff=16.0, cast_shadow=False)
 
     # Central 3D Flagstone / Cobblestone Avenue (X=-3.68..3.68, Y=-22..34) + KayKit Hex Groundwork
     cobble_mesh = bpy.data.meshes.new("Street_Cobblestone_Mesh")
@@ -664,7 +667,7 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.55, 0.18), energy=30.0)
+                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.55, 0.18), energy=30.0, cutoff=12.0, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -776,7 +779,7 @@ def build_scene():
                     ef_mid.keyframe_insert("scale", frame=f_frame)
                     ef_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     ef_in.keyframe_insert("scale", frame=f_frame)
-                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0)
+                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0, cutoff=14.0, cast_shadow=False)
 
             # 4. Full-Length Red Royal Carpet completely covering the entrance approach (Y=28.5 to Y=41.5)
             carpet_mat = bpy.data.materials.new("Royal_Carpet_Red")
