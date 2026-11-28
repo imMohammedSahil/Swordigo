@@ -892,7 +892,7 @@ def build_scene():
     import_prop(crate_sm, "Crate_1_Top", (-2.2, 2.8, 2.3), (0, 0, math.radians(12)), scale=(8.5, 8.5, 8.5))
     import_prop(crate_big_b, "Crate_1_Back", (-2.2, 4.0, 0.0), scale=(9.5, 9.5, 9.5))
     import_prop(crate_open, "Crate_1_Open", (-1.4, 3.2, 0.0), (0, 0, math.radians(-15)), scale=(6.0, 6.0, 6.0))
-    import_prop(crate_long, "Crate_1_Long", (-1.8, 1.8, 0.0), (0, 0, 0), scale=(5.5, 5.5, 5.0))
+    import_prop(crate_long, "Crate_1_Long", (-3.5, 2.8, 0.0), (0, 0, math.radians(90)), scale=(5.5, 5.5, 5.0))
     import_prop(crate_sm_a, "Crate_1_SmallA", (-3.2, 3.8, 0.0), (0, 0, math.radians(25)), scale=(7.0, 7.0, 7.0))
     import_prop(crate_sm, "Crate_1_SmallB", (-3.2, 3.8, 1.4), (0, 0, math.radians(5)), scale=(6.0, 6.0, 6.0))
 
@@ -907,7 +907,7 @@ def build_scene():
 
     # Military & Utility Gear at Cover 1
     import_prop(weaponrack, "Weaponrack_1", (-4.2, 3.2, 0), (0, 0, math.radians(85)), scale=(4.5, 4.5, 4.5))
-    import_prop(bucket_arrows, "Bucket_Arrows_1", (-2.9, 1.7, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket_arrows, "Bucket_Arrows_1", (-3.6, 1.5, 0), scale=(4.0, 4.0, 4.0))
     import_prop(bucket, "Bucket_Water_1", (-1.3, 3.9, 0), scale=(4.0, 4.0, 4.0))
     import_prop(wheelbarrow, "Wheelbarrow_1", (-4.3, 2.2, 0), (0, 0, math.radians(-40)), scale=(4.2, 4.2, 4.2))
 
@@ -1441,9 +1441,10 @@ def build_scene():
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
     # 3. Slow, deliberate stealth sneak from Crate 1 across to Crate 2:
     key(hero, 215, (-2.2, 0.6, 0.0), (0, 0, 180)) # Leaves Crate 1 as Guard turns back
-    key(hero, 240, (-0.6, 1.4, 0.0), (0, 0, 155))
-    key(hero, 265, (1.0, 3.6, 0.0), (0, 0, 160))  # Wide right clearance past Crate 1
-    key(hero, 282, (1.8, 5.2, 0.0), (0, 0, 170))
+    key(hero, 230, (-1.0, 0.6, 0.0), (0, 0, 140)) # Steps directly East into open avenue south of crates
+    key(hero, 250, (0.5, 1.8, 0.0), (0, 0, 155))  # Moves diagonally northeast down avenue center
+    key(hero, 270, (1.5, 3.8, 0.0), (0, 0, 165))
+    key(hero, 285, (2.0, 5.5, 0.0), (0, 0, 175))
     key(hero, 295, (2.35, 6.9, 0.0), (0, 0, 180)) # Snug tight against Crate 2 face
     key(hero, 345, (2.35, 6.9, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
     key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
