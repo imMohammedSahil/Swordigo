@@ -1384,10 +1384,11 @@ def build_scene():
     # 3. Walks forward north to junction facing north
     key(guard, 285, s3["guard_junction"], (0, 0, 180))
 
-    # 4. Glance our way at f303, then turn 90 degrees left into side alley:
-    key(guard, 303, (0.0, 15.5, 0.0), (0.0, 0.0, 170))
-    key(guard, 314, (-0.6, 15.5, 0.0), (0.4, -1.5, 220))
-    key(guard, 325, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
+    # 4. Stops at junction, turns back to look intently at Crate 2, ignores it, then turns into left alley:
+    key(guard, 285, (0.0, 15.5, 0.0), (0, 0, 180))
+    key(guard, 298, (0.0, 15.5, 0.0), (0, 0, 345)) # Turns to look directly at Crate 2 where Hero is hiding
+    key(guard, 306, (0.0, 15.5, 0.0), (0, 0, 345)) # Suspicious hold looking at crate
+    key(guard, 325, (-1.8, 15.5, 0.0), (0, 0, 270)) # Ignores it and begins heading down the alley
     key(guard, 440, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
     key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
