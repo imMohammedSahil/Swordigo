@@ -1353,8 +1353,8 @@ def build_scene():
         for fc in all_fcurves:
             for kp in fc.keyframe_points:
                 kp.interpolation = 'BEZIER'
-                kp.handle_left_type = 'AUTO'
-                kp.handle_right_type = 'AUTO'
+                kp.handle_left_type = 'AUTO_CLAMPED'
+                kp.handle_right_type = 'AUTO_CLAMPED'
 
     # --- GUARD ANIMATION ---
     # 1. Start: Facing north (+Y) down the street away from Hero
