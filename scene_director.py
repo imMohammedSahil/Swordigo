@@ -1448,13 +1448,13 @@ def build_scene():
     key(hero, 530, (0.0, 28.5, 0.0), (0, 0, 180))
     key(hero, 560, (0.0, 31.5, 0.0), (0, 0, 180))
 
-    # Hero stealth sneak (No crouch: walks to cover, stands hidden in Idle, then sneaks away)
+    # Hero stealth sneak (Direct cut to prevent NLA crossfade arm elevation)
     # 1. Walk to Cover 1
-    add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=4)
+    add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
     # 2. Stand idle behind cover while Guard looks around
-    add_character_clip(hero, "Idle", 68, duration_f=164, blend_in=4, blend_out=4)
+    add_character_clip(hero, "Idle", 72, duration_f=158, blend_in=0, blend_out=0)
     # 3. Continuous slow cinematic stealth walk throughout
-    add_character_clip(hero, "Walking_C", 230, duration_f=330, scale=1.45, blend_in=4, blend_out=0)
+    add_character_clip(hero, "Walking_C", 230, duration_f=330, scale=1.45, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
