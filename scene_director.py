@@ -1452,12 +1452,12 @@ def build_scene():
     key(hero, 370, (1.45, 6.60, 0.00), (0, 0, 255)) # Steady walk west past crate
     key(hero, 385, (0.75, 6.70, 0.00), (0, 0, 255)) # Clears west crate edge
     key(hero, 400, (0.15, 7.40, 0.00), (0, 0, 220)) # Smooth curve northwest
-    key(hero, 415, (0.00, 8.50, 0.00), (0, 0, 180)) # Centers north in avenue
-    # 5. Main avenue stride towards castle:
-    key(hero, 450, (0.00, 11.50, 0.00), (0, 0, 180))
-    key(hero, 485, (0.00, 15.50, 0.00), (0, 0, 180))
-    key(hero, 525, (0.00, 21.00, 0.00), (0, 0, 180))
-    key(hero, 560, (0.00, 27.00, 0.00), (0, 0, 180))
+    key(hero, 415, (0.00, 8.15, 0.00), (0, 0, 180)) # Centers north in avenue
+    # 5. Main avenue slow steady stealth pace towards castle (~0.05 u/f cadence, no speed rush):
+    key(hero, 450, (0.00, 9.90, 0.00), (0, 0, 180))
+    key(hero, 485, (0.00, 11.65, 0.00), (0, 0, 180))
+    key(hero, 525, (0.00, 13.65, 0.00), (0, 0, 180))
+    key(hero, 560, (0.00, 15.40, 0.00), (0, 0, 180))
 
     # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking to end)
     add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
@@ -1481,12 +1481,12 @@ def build_scene():
         (295, ( 1.00,  3.50, 2.40)),
         (345, ( 1.00,  3.50, 2.40)), # Holds at Crate 2 watching Knight walk into alley
         (385, ( 0.50,  3.60, 2.40)), # Follows Hero as he steps west of Crate 2
-        (400, ( 0.20,  4.20, 2.40)), # Curves behind Hero
-        (415, ( 0.00,  5.20, 2.40)), # Follows Hero into central avenue
-        (450, ( 0.00,  8.00, 2.45)), # Hero is at Y=11.5, Cam stays safely 3.5m behind
-        (485, ( 0.00, 12.00, 2.50)), # Hero is at Y=15.5
-        (525, ( 0.00, 17.50, 2.50)), # Hero is at Y=21.0
-        (560, ( 0.00, 23.50, 2.50)), # Hero is at Y=27.0
+        (400, ( 0.20,  3.90, 2.40)), # Curves behind Hero
+        (415, ( 0.00,  4.65, 2.40)), # Follows Hero into central avenue
+        (450, ( 0.00,  6.40, 2.45)), # Hero is at Y=9.9, Cam stays locked 3.5m behind
+        (485, ( 0.00,  8.15, 2.45)), # Hero is at Y=11.65
+        (525, ( 0.00, 10.15, 2.50)), # Hero is at Y=13.65
+        (560, ( 0.00, 11.90, 2.50)), # Hero is at Y=15.40
     ]
     for f, loc in cam_keys:
         cam.location = loc
@@ -1505,16 +1505,19 @@ def build_scene():
         (330, ( 0.00, 12.00, 1.40)),
         (345, (-1.50, 14.50, 1.40)), # Framing Knight walking away down side alley
         (385, ( 0.20, 10.00, 1.40)), # Swings back onto Hero
-        (400, ( 0.00, 11.50, 1.40)),
-        (415, ( 0.00, 12.50, 1.45)),
-        (450, ( 0.00, 15.50, 1.50)),
-        (485, ( 0.00, 20.00, 1.60)),
-        (525, ( 0.00, 26.00, 1.70)),
-        (560, ( 0.00, 32.00, 1.80)),
+        (400, ( 0.00, 11.40, 1.40)),
+        (415, ( 0.00, 11.65, 1.45)),
+        (450, ( 0.00, 13.40, 1.50)),
+        (485, ( 0.00, 15.15, 1.50)),
+        (525, ( 0.00, 17.15, 1.50)),
+        (560, ( 0.00, 18.90, 1.50)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
         look_target.keyframe_insert("location", frame=f)
+
+    smooth_object_animation(cam)
+    smooth_object_animation(look_target)
 
     print("[CAPE] Grounded capes with subtle micro-sway active (zero 90-degree flapping).")
 
