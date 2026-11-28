@@ -939,7 +939,7 @@ def build_scene():
 
     # Military & Crafting Goods
     import_prop(weaponrack, "Weaponrack_2", (3.9, 9.2, 0), (0, 0, math.radians(-80)), scale=(4.5, 4.5, 4.5))
-    import_prop(bucket_arrows, "Bucket_Arrows_2", (1.8, 8.0, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket_arrows, "Bucket_Arrows_2", (1.1, 7.3, 0), scale=(4.0, 4.0, 4.0))
     import_prop(lumber, "Lumber_2", (4.2, 9.5, 0), (0, 0, math.radians(35)), scale=(5.0, 5.0, 5.0))
     import_prop(ladder, "Ladder_2", (3.8, 10.2, 0), (math.radians(-10), 0, math.radians(-45)), scale=(3.5, 3.5, 4.0))
 
