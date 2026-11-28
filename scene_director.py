@@ -697,14 +697,16 @@ def build_scene():
                 rot_z = math.radians(90) if side == -1 else math.radians(-90)
                 import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
 
-                # Organic multi-tongue flame seated inside the iron sconce cup
-                fx = tx - side * 0.21
-                fz = tz + 0.22
-                f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, ty, fz), 0.11, 0.34, 0.035 * -side, 0.02, flame_outer_mat)
-                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.03, ty + 0.03, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
-                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.02, ty - 0.03, fz + 0.03), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
-                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, ty - 0.01, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
-                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, ty - 0.02, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
+                # Organic multi-tongue flame seated precisely inside the iron sconce cup
+                # In world space, cup rim is at X=tx, Y=ty - 0.186, Z=tz + 0.466
+                fx = tx
+                cy = ty - 0.186
+                fz = tz + 0.466
+                f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, cy, fz), 0.11, 0.34, 0.035 * -side, 0.02, flame_outer_mat)
+                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.02, cy + 0.02, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
+                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.015, cy - 0.02, fz + 0.025), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
+                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, cy - 0.01, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
+                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, cy - 0.02, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
 
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
                     p1 = 1.0 + 0.18 * math.sin(f_frame * 0.45 + ty)
@@ -725,7 +727,7 @@ def build_scene():
 
                 # Position light flush against wall sconce with tight cutoff
                 # Illuminates the stone walls and side steps while keeping center hallway corridor in dark silhouette
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty + 0.10, fz + 0.12), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
+                add_torch(f"Torch_Hallway_{tid}", (fx, cy, fz + 0.10), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -774,9 +776,9 @@ def build_scene():
             ]
             for etid, etx, ety in ext_torches:
                 import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
-                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.48), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
-                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.49), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
-                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.49), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
+                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.66), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
+                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.67), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
+                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.67), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
                     ep = 1.0 + 0.18 * math.sin(f_frame * 0.45 + etx)
                     ef_out.scale = (1.0, 1.0, ep)
