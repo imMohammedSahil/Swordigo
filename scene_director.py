@@ -1731,6 +1731,42 @@ def build_scene():
         bgm_strip.frame_final_duration = 2315
         bgm_strip.volume = 0.88
 
+    # 3. Fire Sound (Channel 3) - slowly cinematic fade-in at castle entrance
+    fire_path = os.path.join(base_dir, "audio", "fire_sound.wav")
+    if os.path.exists(fire_path):
+        fire_strip = se.strips.new_sound(name="Fire_Entrance", filepath=fire_path, channel=3, frame_start=1200)
+        fire_strip.frame_final_duration = 1100
+        fire_strip.volume = 0.0
+        fire_strip.keyframe_insert("volume", frame=1200)
+        fire_strip.volume = 0.12
+        fire_strip.keyframe_insert("volume", frame=1320)
+        fire_strip.volume = 0.42
+        fire_strip.keyframe_insert("volume", frame=1440)
+        fire_strip.volume = 0.42
+        fire_strip.keyframe_insert("volume", frame=1850)
+        fire_strip.volume = 0.15
+        fire_strip.keyframe_insert("volume", frame=2050)
+        fire_strip.volume = 0.0
+        fire_strip.keyframe_insert("volume", frame=2241)
+
+    # 4. Portal Magic SFX (Channel 4) - fades in cinematically as hero gets closer to portal
+    portal_path = os.path.join(base_dir, "audio", "portal_sfx.wav")
+    if os.path.exists(portal_path):
+        portal_strip = se.strips.new_sound(name="Portal_Magic_SFX", filepath=portal_path, channel=4, frame_start=1760)
+        portal_strip.frame_final_duration = 550
+        portal_strip.volume = 0.0
+        portal_strip.keyframe_insert("volume", frame=1760)
+        portal_strip.volume = 0.15
+        portal_strip.keyframe_insert("volume", frame=1920)
+        portal_strip.volume = 0.45
+        portal_strip.keyframe_insert("volume", frame=2100)
+        portal_strip.volume = 0.75
+        portal_strip.keyframe_insert("volume", frame=2230)
+        portal_strip.volume = 0.75
+        portal_strip.keyframe_insert("volume", frame=2241)
+        portal_strip.volume = 0.0
+        portal_strip.keyframe_insert("volume", frame=2268)
+
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
     bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     total_objects = len(bpy.data.objects)
