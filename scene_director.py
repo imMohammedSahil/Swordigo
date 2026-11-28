@@ -21,7 +21,7 @@ import random
 
 CONFIG = {
     "fps": 24,
-    "total_frames": 2448,
+    "total_frames": 2315,
     
     # --- SCENE 1: START (Frames 1 - 55) ---
     # Knight faces AWAY down the street.
@@ -1715,10 +1715,10 @@ def build_scene():
         amb_strip.volume = 0.0
         amb_strip.keyframe_insert("volume", frame=1500)
     
-    # 2. Main BGM Track (Channel 2) - peaks at 1:38 (F2352) as Hero jumps into portal, fades to silence at 1:42 (F2448)
+    # 2. Main BGM Track (Channel 2) - shifted by -142 frames so loud drop at 2383 hits exactly at frame 2241 (Hero disappearance)
     if os.path.exists(bgm_path):
-        bgm_strip = se.strips.new_sound(name="BGM_Main", filepath=bgm_path, channel=2, frame_start=0)
-        bgm_strip.frame_final_duration = 2448
+        bgm_strip = se.strips.new_sound(name="BGM_Main", filepath=bgm_path, channel=2, frame_start=-142)
+        bgm_strip.frame_final_duration = 2600
         bgm_strip.volume = 0.88
 
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
