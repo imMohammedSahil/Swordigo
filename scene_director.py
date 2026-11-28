@@ -1580,42 +1580,42 @@ def build_scene():
     key(hero, 2060, (0.00, 82.00, 2.98), (0, 0, 180))
     key(hero, 2120, (0.00, 86.00, 3.25), (0, 0, 180))
     key(hero, 2180, (0.00, 88.50, 3.45), (0, 0, 180))
-    key(hero, 2220, (0.00, 90.20, 3.58), (0, 0, 180)) # Reaches portal threshold (~1:32.5)
-    key(hero, 2240, (0.00, 91.35, 3.58), (0, 0, 180)) # Steps fluidly into glowing vortex (~1:33.3)
-    key(hero, 2255, (0.00, 92.20, 3.58), (0, 0, 180)) # Entering deep inside vortex
-    key(hero, 2268, (0.00, 92.60, 3.58), (0, 0, 180)) # Completely inside and vanished by ~1:34.5!
-    key(hero, 2352, (0.00, 92.60, 3.58), (0, 0, 180)) # Hero has ALREADY gone inside for ~3.5s when 1:38 loud climax hits
-    key(hero, 2448, (0.00, 92.60, 3.58), (0, 0, 180)) # Holds vanished until 1:42 loop restart
+    key(hero, 2215, (0.00, 90.05, 3.58), (0, 0, 180)) # Approaching portal threshold
+    key(hero, 2225, (0.00, 90.55, 3.58), (0, 0, 180)) # Stepping into portal frame
+    key(hero, 2233, (0.00, 91.05, 3.65), (0, 0, 180)) # Crossing vortex event horizon
+    key(hero, 2238, (0.00, 91.50, 3.82), (0, 0, 180)) # Pulled toward vortex center
+    key(hero, 2241, (0.00, 91.85, 4.00), (0, 0, 180)) # Fully inside vortex at climax drop
+    key(hero, 2315, (0.00, 91.85, 4.00), (0, 0, 180))
 
     # Hero character clips
     add_character_clip(hero, "Walking_C", 0, duration_f=72, scale=1.45, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 72, duration_f=208, blend_in=0, blend_out=0)
     add_character_clip(hero, "Walking_C", 280, duration_f=100, scale=1.35, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 380, duration_f=140, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 520, duration_f=1720, scale=1.35, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 2240, duration_f=208, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 520, duration_f=1740, scale=1.35, blend_in=0, blend_out=0) # Strides continuously into portal until vanished
+    add_character_clip(hero, "Idle", 2260, duration_f=208, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
 
-    # Dimensional suction scale: Hero vanishes by frame 2268 (~1:34.5), so at 1:38 (F2352) he has already been gone for 3.5s
+    # Dimensional suction scale: smooth natural suction curve syncing exactly with F2241 climax drop
     hero.scale = (1.0, 1.0, 1.0)
     hero.keyframe_insert("scale", frame=0)
-    for f in range(1, 2220, 120):
+    for f in range(1, 2215, 120):
         hero.scale = (1.0, 1.0, 1.0)
         hero.keyframe_insert("scale", frame=f)
-    hero.scale = (1.0, 1.0, 1.0)
-    hero.keyframe_insert("scale", frame=2220)
-    hero.scale = (0.75, 0.75, 0.75)
-    hero.keyframe_insert("scale", frame=2240)
-    hero.scale = (0.35, 0.35, 0.35)
-    hero.keyframe_insert("scale", frame=2255)
-    hero.scale = (0.001, 0.001, 0.001)
-    hero.keyframe_insert("scale", frame=2268)
-    hero.scale = (0.001, 0.001, 0.001)
-    hero.keyframe_insert("scale", frame=2352)
-    hero.scale = (0.001, 0.001, 0.001)
-    hero.keyframe_insert("scale", frame=2448)
+    hero.scale = (1.000, 1.000, 1.000)
+    hero.keyframe_insert("scale", frame=2215)
+    hero.scale = (0.950, 0.950, 0.980)
+    hero.keyframe_insert("scale", frame=2225)
+    hero.scale = (0.720, 0.780, 0.720)
+    hero.keyframe_insert("scale", frame=2233)
+    hero.scale = (0.300, 0.420, 0.300)
+    hero.keyframe_insert("scale", frame=2238)
+    hero.scale = (0.0001, 0.0001, 0.0001)
+    hero.keyframe_insert("scale", frame=2241)
+    hero.scale = (0.0001, 0.0001, 0.0001)
+    hero.keyframe_insert("scale", frame=2315)
 
     # --- CAMERA CHOREOGRAPHY ---
     cam_keys = [
