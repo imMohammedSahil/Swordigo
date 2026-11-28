@@ -1439,9 +1439,11 @@ def build_scene():
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
     # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
-    # 3. Sneaks across to Cover 2 before Guard turns, holds in cover, then strides north:
-    key(hero, 250, (-0.6, 1.2, 0.0), (0, 0, 160))
-    key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 150))
+    # 3. Slow, deliberate stealth sneak from Crate 1 across to Crate 2:
+    key(hero, 215, (-2.2, 0.6, 0.0), (0, 0, 180)) # Leaves Crate 1 as Guard turns back
+    key(hero, 240, (-1.1, 1.4, 0.0), (0, 0, 160))
+    key(hero, 265, (0.4, 3.2, 0.0), (0, 0, 155))
+    key(hero, 282, (1.5, 5.2, 0.0), (0, 0, 165))
     key(hero, 295, (2.35, 6.9, 0.0), (0, 0, 180)) # Snug tight against Crate 2 face
     key(hero, 345, (2.35, 6.9, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
     key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
@@ -1451,10 +1453,10 @@ def build_scene():
     key(hero, 520, (0.0, 26.5, 0.0), (0, 0, 180))
     key(hero, 560, (0.0, 31.5, 0.0), (0, 0, 180))
 
-    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Walking -> Idle behind Cover 2 -> Walking to end)
+    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking to end)
     add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 72, duration_f=158, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 230, duration_f=65, scale=1.45, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 72, duration_f=143, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 215, duration_f=80, scale=1.55, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
     add_character_clip(hero, "Walking_C", 345, duration_f=215, scale=1.45, blend_in=0, blend_out=0)
 
