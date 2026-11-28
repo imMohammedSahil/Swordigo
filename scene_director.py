@@ -495,6 +495,56 @@ def build_scene():
     cloud_small = os.path.join(env, "decoration", "nature", "cloud_small.fbx")
     proj_catapult = os.path.join(env, "buildings", "neutral", "projectile_catapult.fbx")
 
+    # Wind Animation for Flags and Banners
+    import bmesh as _bmesh
+    def animate_wind_flag(flag_obj, phase, speed, amp=0.028, k=26.0):
+        if not flag_obj or flag_obj.type != 'MESH':
+            return
+        flag_obj.data = flag_obj.data.copy()
+        bm = _bmesh.new()
+        bm.from_mesh(flag_obj.data)
+        cloth_edges = [e for e in bm.edges if any(v.co.y > 0.022 for v in e.verts)]
+        if cloth_edges:
+            _bmesh.ops.subdivide_edges(bm, edges=cloth_edges, cuts=3, use_grid_fill=True)
+        bm.to_mesh(flag_obj.data)
+        bm.free()
+        for p in flag_obj.data.polygons:
+            p.use_smooth = True
+
+        for v in flag_obj.data.vertices:
+            if v.co.y <= 0.022:
+                v.co.x *= 0.32
+                v.co.y *= 0.32
+        flag_obj.data.update()
+
+        flag_obj.shape_key_add(name="Basis", from_mix=False)
+        sk_sin = flag_obj.shape_key_add(name="Wind_Sin", from_mix=False)
+        sk_cos = flag_obj.shape_key_add(name="Wind_Cos", from_mix=False)
+        sk_sin.slider_min = -1.5
+        sk_sin.slider_max = 1.5
+        sk_cos.slider_min = -1.5
+        sk_cos.slider_max = 1.5
+
+        for i, v in enumerate(flag_obj.data.vertices):
+            if v.co.y <= 0.022:
+                continue
+            t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
+            weight = t_cloth ** 1.25
+            d = v.co.y - 0.022
+            v.co.z -= weight * 0.020
+            sk_sin.data[i].co.x = v.co.x + weight * amp * math.sin(k * d)
+            sk_cos.data[i].co.x = v.co.x + weight * amp * math.cos(k * d)
+            sk_sin.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 + math.cos(k * d))
+            sk_cos.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 - math.sin(k * d))
+
+        for f_frame in range(1, CONFIG["total_frames"] + 1, 3):
+            gust = 0.72 + 0.38 * math.sin(f_frame * 0.065 + phase)
+            wt = f_frame * speed + phase
+            sk_sin.value = gust * math.cos(wt)
+            sk_cos.value = -gust * math.sin(wt)
+            sk_sin.keyframe_insert("value", frame=f_frame)
+            sk_cos.keyframe_insert("value", frame=f_frame)
+
     # =========================================================================
     # 1. ARCHITECTURE & TOWN BUILDINGS
     # =========================================================================
@@ -691,58 +741,6 @@ def build_scene():
             # 2. Forecourt Stone Balustrades & Dynamic Wind-Animated Royal Banners (middle two only)
             import_prop(fence_stone, "Palace_Balustrade_L1", (-5.0, 38.0, 0.0), (0, 0, 0.0), (4.5, 4.5, 4.5))
             import_prop(fence_stone, "Palace_Balustrade_R1", (5.0, 38.0, 0.0), (0, 0, math.radians(180)), (4.5, 4.5, 4.5))
-
-            def animate_wind_flag(flag_obj, phase, speed, amp=0.028, k=26.0):
-                if not flag_obj or flag_obj.type != 'MESH':
-                    return
-                flag_obj.data = flag_obj.data.copy()
-                # Subdivide cloth for smooth traveling wind ripples while keeping pole crisp
-                bm = _bmesh.new()
-                bm.from_mesh(flag_obj.data)
-                cloth_edges = [e for e in bm.edges if any(v.co.y > 0.022 for v in e.verts)]
-                if cloth_edges:
-                    _bmesh.ops.subdivide_edges(bm, edges=cloth_edges, cuts=3, use_grid_fill=True)
-                bm.to_mesh(flag_obj.data)
-                bm.free()
-                for p in flag_obj.data.polygons:
-                    p.use_smooth = True
-
-                # Slim down the wooden flagpole BEFORE creating Basis shape key
-                for v in flag_obj.data.vertices:
-                    if v.co.y <= 0.022:
-                        v.co.x *= 0.32
-                        v.co.y *= 0.32
-                flag_obj.data.update()
-
-                # Build orthogonal Sin/Cos shape keys for true traveling wave: sin(k*y - w*t)
-                flag_obj.shape_key_add(name="Basis", from_mix=False)
-                sk_sin = flag_obj.shape_key_add(name="Wind_Sin", from_mix=False)
-                sk_cos = flag_obj.shape_key_add(name="Wind_Cos", from_mix=False)
-                sk_sin.slider_min = -1.5
-                sk_sin.slider_max = 1.5
-                sk_cos.slider_min = -1.5
-                sk_cos.slider_max = 1.5
-
-                for i, v in enumerate(flag_obj.data.vertices):
-                    if v.co.y <= 0.022:
-                        continue  # Keep slimmed wooden flagpole 100% rigid
-                    t_cloth = max(0.0, min(1.0, (v.co.y - 0.022) / 0.22))
-                    weight = t_cloth ** 1.25
-                    d = v.co.y - 0.022
-                    # Natural gravity droop toward tip in Basis, lifted during gusts
-                    v.co.z -= weight * 0.020
-                    sk_sin.data[i].co.x = v.co.x + weight * amp * math.sin(k * d)
-                    sk_cos.data[i].co.x = v.co.x + weight * amp * math.cos(k * d)
-                    sk_sin.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 + math.cos(k * d))
-                    sk_cos.data[i].co.z = v.co.z + weight * (amp * 0.35) * (0.5 - math.sin(k * d))
-
-                for f_frame in range(1, CONFIG["total_frames"] + 1, 3):
-                    gust = 0.72 + 0.38 * math.sin(f_frame * 0.065 + phase)
-                    wt = f_frame * speed + phase
-                    sk_sin.value = gust * math.cos(wt)
-                    sk_cos.value = -gust * math.sin(wt)
-                    sk_sin.keyframe_insert("value", frame=f_frame)
-                    sk_cos.keyframe_insert("value", frame=f_frame)
 
             # Angled back-diagonal away from center arch so torches & doorway stay unobstructed
             b_l1 = import_prop(flag_b, "Palace_Banner_L1", (-4.8, 37.8, 0.0), (0, 0, math.radians(52)), (10.8, 10.8, 12.8))
@@ -1088,8 +1086,10 @@ def build_scene():
     # 10. ZONE: NORTH EXIT GATE & FORTRESS (X=-6..6, Y=24.0..30.0)
     # Clear central corridor (X=-1.2..1.2) for Hero's final escape!
     # =========================================================================
-    import_prop(flag_b, "GateFlag_L", (-4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
-    import_prop(flag_b, "GateFlag_R", (4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
+    g_fl = import_prop(flag_b, "GateFlag_L", (-4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
+    g_fr = import_prop(flag_b, "GateFlag_R", (4.2, 26.0, 0), scale=(3.0, 3.0, 3.0))
+    animate_wind_flag(g_fl, phase=1.1, speed=0.24, amp=0.028, k=26.0)
+    animate_wind_flag(g_fr, phase=3.4, speed=0.25, amp=0.028, k=26.0)
     import_prop(barrel, "GateBarrel_L", (-3.5, 25.5, 0), scale=(4.5, 4.5, 4.5))
     import_prop(barrel, "GateBarrel_R", (3.5, 25.5, 0), scale=(4.5, 4.5, 4.5))
     import_prop(barrel, "GateBarrel_L2", (-4.2, 25.5, 0), scale=(4.2, 4.2, 4.2))
@@ -1108,8 +1108,10 @@ def build_scene():
     import_prop(target, "GateTarget_R", (5.5, 24.0, 0), (0, 0, math.radians(-90)), scale=(4.5, 4.5, 4.5))
     import_prop(sack, "GateSack_R", (3.8, 24.8, 0), scale=(4.5, 4.5, 4.5))
     import_prop(stone, "GateStone_R", (5.0, 27.2, 0), scale=(4.0, 4.0, 4.0))
-    import_prop(flag_r, "GateFlag_TopL", (-2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
-    import_prop(flag_r, "GateFlag_TopR", (2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
+    g_ftl = import_prop(flag_r, "GateFlag_TopL", (-2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
+    g_ftr = import_prop(flag_r, "GateFlag_TopR", (2.5, 28.0, 13.0), scale=(3.5, 3.5, 3.5))
+    animate_wind_flag(g_ftl, phase=0.7, speed=0.28, amp=0.035, k=28.0)
+    animate_wind_flag(g_ftr, phase=2.8, speed=0.29, amp=0.035, k=28.0)
 
     # North Main Exit Gate (Colossal Stone Archway at Y=28)
     gate_mat = bpy.data.materials.new("Gate_Stone_Mat")
