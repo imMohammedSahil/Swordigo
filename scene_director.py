@@ -1359,45 +1359,45 @@ def build_scene():
     # --- GUARD ANIMATION ---
     # 1. Start: Facing north (+Y) down the street away from Hero
     key(guard, 1, s1["guard_pos"], (0, 0, 180))
-    key(guard, 46, s1["guard_pos"], (0, 0, 180))
+    key(guard, 75, s1["guard_pos"], (0, 0, 180))
 
-    # 2. Smooth deliberate 180-degree pivot (Frames 46 to 82):
+    # 2. Smooth deliberate 180-degree pivot (Frames 75 to 118):
     # Completely rigid head-to-torso alignment (no separate head spin), smooth measured cadence
-    key(guard, 52, (0.01, 11.0, -0.010), (0.4, -0.4, 195))  # Smooth weight shift onto pivot foot
-    key(guard, 60, (0.02, 11.0, -0.018), (0.3, -0.8, 235))  # Mid-step pivot
-    key(guard, 68, (-0.01, 11.0, -0.018), (-0.2, -0.8, 285)) # Passing through perpendicular
-    key(guard, 76, (-0.01, 11.0, -0.008), (-0.3, -0.4, 340)) # Settles into stance
-    key(guard, 82, (0.0, 11.0, 0.0), (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
+    key(guard, 84, (0.01, 11.0, -0.010), (0.4, -0.4, 195))  # Smooth weight shift onto pivot foot
+    key(guard, 95, (0.02, 11.0, -0.018), (0.3, -0.8, 235))  # Mid-step pivot
+    key(guard, 105, (-0.01, 11.0, -0.018), (-0.2, -0.8, 285)) # Passing through perpendicular
+    key(guard, 112, (-0.01, 11.0, -0.008), (-0.3, -0.4, 340)) # Settles into stance
+    key(guard, 118, (0.0, 11.0, 0.0), (0.0, 0.0, 360))   # Settles squarely facing South (-Y)
     
-    # Extended Slow Cinematic Observation (Frames 82 to 142):
+    # Extended Slow Cinematic Observation (Frames 118 to 195):
     # Deep, tense, suspenseful pause where Knight slowly peers south toward Hero's entrance cover
-    key(guard, 105, s1["guard_pos"], (0.0, 0.0, 360))
-    key(guard, 122, s1["guard_pos"], (0.0, 0.0, 345))  # Very slow, subtle, ominous pan toward crate
-    key(guard, 142, s1["guard_pos"], (0.0, 0.0, 345))  # Lingering observation hold
+    key(guard, 140, s1["guard_pos"], (0.0, 0.0, 360))
+    key(guard, 165, s1["guard_pos"], (0.0, 0.0, 345))  # Very slow, subtle, ominous pan toward crate
+    key(guard, 195, s1["guard_pos"], (0.0, 0.0, 345))  # Lingering observation hold
     
-    # Deliberate, calm turnaround back North (Frames 142 to 168):
-    key(guard, 148, (-0.01, 11.0, -0.010), (-0.3, 0.6, 310))
-    key(guard, 156, (0.01, 11.0, -0.015), (0.2, 0.8, 250))
-    key(guard, 164, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
-    key(guard, 170, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+    # Deliberate, calm turnaround back North (Frames 195 to 228):
+    key(guard, 204, (-0.01, 11.0, -0.010), (-0.3, 0.6, 310))
+    key(guard, 214, (0.01, 11.0, -0.015), (0.2, 0.8, 250))
+    key(guard, 224, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
+    key(guard, 230, (0.0, 11.0, 0.0), (0.0, 0.0, 180))
 
     # 3. Walks forward north to junction facing north
-    key(guard, 210, s3["guard_junction"], (0, 0, 180))
+    key(guard, 285, s3["guard_junction"], (0, 0, 180))
 
-    # 4. Turn 90 degrees left into side alley with natural banked curvature (Frame 216 to 238):
-    key(guard, 222, (-0.2, 15.5, 0.0), (0.6, -1.5, 205))
-    key(guard, 230, (-0.8, 15.5, 0.0), (0.4, -2.0, 245))
-    key(guard, 238, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
-    key(guard, 350, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
+    # 4. Turn 90 degrees left into side alley with natural banked curvature (Frame 290 to 320):
+    key(guard, 298, (-0.2, 15.5, 0.0), (0.6, -1.5, 205))
+    key(guard, 308, (-0.8, 15.5, 0.0), (0.4, -2.0, 245))
+    key(guard, 320, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
+    key(guard, 440, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
     key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
     # Guard natural locomotion & idle clips:
     # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
-    add_character_clip(guard, "Idle", 1, duration_f=164, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Walking_B", 164, duration_f=50, blend_in=8, blend_out=0, extrap='HOLD_FORWARD') # Strides forward north to junction
-    add_character_clip(guard, "Idle", 208, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Walking_B", 218, duration_f=134, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
-    add_character_clip(guard, "Idle", 350, duration_f=210, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 1, duration_f=225, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_B", 225, duration_f=60, blend_in=8, blend_out=0, extrap='HOLD_FORWARD') # Strides forward north to junction
+    add_character_clip(guard, "Idle", 282, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Walking_B", 292, duration_f=150, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
+    add_character_clip(guard, "Idle", 440, duration_f=120, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
 
     # Anatomical Head & Spine setup:
     # First turn: ZERO separate head rotation (helmet stays locked to heavy armor plate).
@@ -1423,60 +1423,56 @@ def build_scene():
         key_bone_yaw(spine_bone, 1, 0.0)
         key_bone_yaw(spine_bone, 90, 0.0)
 
-        # Slow, tense, subtle crate observation (Frames 105 to 142):
-        key_bone_yaw(head_bone, 105, 0.0)
-        key_bone_yaw(head_bone, 122, -8.0, deg_pitch=1.5)  # Very subtle slow suspicious gaze
-        key_bone_yaw(chest_bone, 122, -3.0)
-        key_bone_yaw(head_bone, 142, -8.0, deg_pitch=1.5)
-        key_bone_yaw(head_bone, 150, 0.0)
-        key_bone_yaw(chest_bone, 150, 0.0)
+        # Slow, tense, subtle crate observation (Frames 140 to 195):
+        key_bone_yaw(head_bone, 140, 0.0)
+        key_bone_yaw(head_bone, 165, -8.0, deg_pitch=1.5)  # Very subtle slow suspicious gaze
+        key_bone_yaw(chest_bone, 165, -3.0)
+        key_bone_yaw(head_bone, 195, -8.0, deg_pitch=1.5)
+        key_bone_yaw(head_bone, 205, 0.0)
+        key_bone_yaw(chest_bone, 205, 0.0)
 
     # --- HERO ANIMATION ---
-    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT
+    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT (0.25x stealth creep cadence)
     key(hero, 1, s1["hero_start"], (0, 0, 180))
-    key(hero, 45, s1["hero_crate1"], (0, 0, 195))
+    key(hero, 72, s1["hero_crate1"], (0, 0, 195))
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
-    # Knight turns back north at 142-168 and walks away north toward junction (170-210).
-    # Hero patiently waits until Knight is fully facing North and walking away (frame 172) before moving!
-    key(hero, 172, s1["hero_crate1"], (0, 0, 195))
-    # 3. Sneaks slowly across to 2nd Crate on the right via cautious waypoints:
-    # Avoids Crate_1_Long (-1.3, 2.2) by staying south along Y=0.6 before cutting across wide open street!
-    key(hero, 185, (-1.2, 0.6, 0.0), (0, 0, 140))
-    key(hero, 202, (0.0, 2.8, 0.0), (0, 0, 160))
-    key(hero, 216, (0.8, 5.0, 0.0), (0, 0, 170))
-    key(hero, 228, s3["hero_crate2"], (0, 0, 180))
+    # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
+    key(hero, 230, s1["hero_crate1"], (0, 0, 195))
+    # 3. Sneaks slowly across to 2nd Crate on the right via cautious waypoints (0.25x slow stealth creep):
+    key(hero, 248, (-1.2, 0.6, 0.0), (0, 0, 140))
+    key(hero, 272, (0.0, 2.8, 0.0), (0, 0, 160))
+    key(hero, 292, (0.8, 5.0, 0.0), (0, 0, 170))
+    key(hero, 310, s3["hero_crate2"], (0, 0, 180))
     # PATIENT HOLD: Hero stays hidden crouched in cover until Knight turns and passes down the left alley!
-    key(hero, 265, s3["hero_crate2"], (0, 0, 180))
+    key(hero, 345, s3["hero_crate2"], (0, 0, 180))
     # 4. Once Knight has safely turned down the alley, Hero first steps WEST into open street before moving north:
-    # (Avoids Crate_2 at X>=1.4, Y>=7.2 and Bucket_Arrows_2 at (1.8, 8.0))
-    key(hero, 278, (0.8, 6.4, 0.0), (0, 0, 165))
-    key(hero, 292, (0.2, 7.5, 0.0), (0, 0, 180))
-    key(hero, 315, (0.0, 11.0, 0.0), (0, 0, 180))
-    key(hero, 338, s4["hero_junction"], (0, 0, 180))
+    key(hero, 362, (0.8, 6.4, 0.0), (0, 0, 165))
+    key(hero, 380, (0.2, 7.5, 0.0), (0, 0, 180))
+    key(hero, 408, (0.0, 11.0, 0.0), (0, 0, 180))
+    key(hero, 435, s4["hero_junction"], (0, 0, 180))
     # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and deep into castle!
-    key(hero, 375, (0.0, 21.0, 0.0), (0, 0, 180))
-    key(hero, 420, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
-    key(hero, 465, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
-    key(hero, 505, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
-    key(hero, 530, (0.0, 43.5, 0.08), (0, 0, 180))       # Progresses past first pair of torches in dark silhouette
-    key(hero, 548, (0.0, 45.8, 0.22), (0, 0, 180))       # Ascends stairs deeper into corridor
-    key(hero, 560, (0.0, 47.6, 0.42), (0, 0, 180))       # Deep in corridor toward third flame pair, holding dark silhouette
+    key(hero, 465, (0.0, 21.0, 0.0), (0, 0, 180))
+    key(hero, 495, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
+    key(hero, 520, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
+    key(hero, 538, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
+    key(hero, 550, (0.0, 43.5, 0.08), (0, 0, 180))       # Progresses past first pair of torches in dark silhouette
+    key(hero, 560, (0.0, 45.8, 0.22), (0, 0, 180))       # Deep in corridor toward third flame pair, holding dark silhouette
 
-    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
-    # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low during entire Knight scan -> rise
-    add_character_clip(hero, "Walking_C", 1, duration_f=44, blend_in=0, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 38, scale=1.4, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 168, scale=1.3, blend_in=0, blend_out=8)
+    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious 0.25x cadence)
+    # 1. Slow stealth creep to Cover 1 (scaled for slow deliberate steps) -> crouch descent -> hold low -> rise
+    add_character_clip(hero, "Walking_C", 1, duration_f=70, scale=1.45, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 64, scale=1.5, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(hero, "Sit_Floor_StandUp", 224, scale=1.3, blend_in=0, blend_out=8)
     
-    # 2. Quiet stealth cross to Cover 2 -> crouch descent -> hold low while Knight passes -> rise
-    add_character_clip(hero, "Walking_C", 176, duration_f=52, blend_in=8, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 222, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 265, scale=1.3, blend_in=0, blend_out=8)
+    # 2. Quiet slow stealth cross to Cover 2 -> crouch descent -> hold low while Knight passes -> rise
+    add_character_clip(hero, "Walking_C", 232, duration_f=78, scale=1.45, blend_in=8, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 305, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(hero, "Sit_Floor_StandUp", 345, scale=1.3, blend_in=0, blend_out=8)
     
-    # 3. Slow, quiet stealth sneak down clear street while Knight walks away
-    add_character_clip(hero, "Walking_C", 268, duration_f=68, blend_in=8, blend_out=8)
+    # 3. Slow, quiet stealth creep down clear street while Knight walks away
+    add_character_clip(hero, "Walking_C", 348, duration_f=87, scale=1.45, blend_in=8, blend_out=8)
     # 4. Resolute walking stride down royal red carpet through castle arch into keep!
-    add_character_clip(hero, "Walking_B", 330, duration_f=230, blend_in=8, blend_out=0)
+    add_character_clip(hero, "Walking_B", 435, duration_f=125, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1485,21 +1481,21 @@ def build_scene():
     cam_keys = [
         # Scene 1 & 2: Over Hero's right shoulder at Crate 1
         (1,   (-1.2, -5.2, 2.2)),
-        (45,  (-1.2, -2.4, 2.2)),
-        (172, (-1.2, -2.4, 2.2)),   # Holds behind Hero at Crate 1 through Knight's whole observation & turn-back
-        # Scene 3: Follows Hero across street to Cover 2
-        (200, (-0.2, 0.5, 2.4)),
-        (228, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
-        (265, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
+        (72,  (-1.2, -2.4, 2.2)),
+        (230, (-1.2, -2.4, 2.2)),   # Holds behind Hero at Crate 1 through Knight's whole observation & turn-back
+        # Scene 3: Follows Hero across street to Cover 2 (slow, cautious glide)
+        (265, (-0.2, 0.5, 2.4)),
+        (310, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
+        (345, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
         # Scene 4: Follows Hero slowly sneaking past junction
-        (292, (0.5, 5.0, 2.4)),
-        (338, (0.2, 10.5, 2.5)),
+        (380, (0.5, 5.0, 2.4)),
+        (435, (0.2, 10.5, 2.5)),
         # Scene 5: Cinematic tracking camera following Hero all the way into the castle
-        (375, (0.4, 15.0, 2.7)),    # Tracking down central avenue
-        (420, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
-        (465, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
-        (505, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
-        (535, (0.0, 37.0, 2.4)),    # Frame Hero entering torchlit corridor
+        (465, (0.4, 15.0, 2.7)),    # Tracking down central avenue
+        (495, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
+        (520, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
+        (538, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
+        (550, (0.0, 37.0, 2.4)),    # Frame Hero entering torchlit corridor
         (560, (0.0, 39.5, 2.45)),   # Looking down extended hallway with 8 torches as Hero walks deeper
     ]
     for f, loc in cam_keys:
@@ -1508,20 +1504,20 @@ def build_scene():
 
     target_keys = [
         (1,   (-1.8, 3.0, 1.4)),
-        (45,  (-0.5, 8.5, 1.4)),
-        (172, (-0.5, 8.5, 1.4)),    # Framing Knight's turn and walk north while Hero waits in cover
-        (200, (0.2, 5.5, 1.4)),
-        (228, (1.5, 8.5, 1.4)),
-        (245, (0.0, 12.0, 1.4)),
+        (72,  (-0.5, 8.5, 1.4)),
+        (230, (-0.5, 8.5, 1.4)),    # Framing Knight's turn and walk north while Hero waits in cover
+        (265, (0.2, 5.5, 1.4)),
+        (310, (1.5, 8.5, 1.4)),
+        (330, (0.0, 12.0, 1.4)),
         # Junction Split: Watch Knight walking away down left alley while Hero creeps forward
-        (265, (-1.5, 14.5, 1.4)),
-        (292, (0.2, 11.5, 1.4)),
-        (338, (0.0, 16.5, 1.5)),
-        (375, (0.0, 24.0, 1.6)),
-        (420, (0.0, 30.5, 1.7)),
-        (465, (0.0, 38.0, 1.8)),
-        (505, (0.0, 42.0, 1.8)),
-        (535, (0.0, 45.0, 1.8)),
+        (345, (-1.5, 14.5, 1.4)),
+        (380, (0.2, 11.5, 1.4)),
+        (435, (0.0, 16.5, 1.5)),
+        (465, (0.0, 24.0, 1.6)),
+        (495, (0.0, 30.5, 1.7)),
+        (520, (0.0, 38.0, 1.8)),
+        (538, (0.0, 42.0, 1.8)),
+        (550, (0.0, 45.0, 1.8)),
         (560, (0.0, 49.0, 1.9)),
     ]
     for f, loc in target_keys:
