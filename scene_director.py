@@ -203,9 +203,9 @@ def build_scene():
     if hasattr(scene.eevee, "shadow_pool_size"):
         scene.eevee.shadow_pool_size = '1024'
     if hasattr(scene.eevee, "shadow_ray_count"):
-        scene.eevee.shadow_ray_count = 4
+        scene.eevee.shadow_ray_count = 1
     if hasattr(scene.eevee, "shadow_step_count"):
-        scene.eevee.shadow_step_count = 16
+        scene.eevee.shadow_step_count = 8
     if hasattr(scene.eevee, "shadow_resolution_scale"):
         scene.eevee.shadow_resolution_scale = 2.0
     if hasattr(scene.eevee, "use_shadow_jitter_viewport"):
@@ -223,7 +223,7 @@ def build_scene():
     if hasattr(scene.eevee, "gi_glossy_clamp"):
         scene.eevee.gi_glossy_clamp = 2.0
     if hasattr(scene.eevee, "taa_samples"):
-        scene.eevee.taa_samples = 12  # Smooth 24+ fps real-time viewport playback
+        scene.eevee.taa_samples = 1  # 60+ fps real-time viewport playback
     if hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples = 32  # Pristine final render quality
     scene.view_settings.view_transform = 'AgX'
