@@ -157,6 +157,7 @@ def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
             new_root.animation_data_clear()
         new_root.name = name
         new_root.location = loc
+        new_root.rotation_mode = 'XYZ'
         new_root.rotation_euler = rot
         new_root.scale = scale
         col.objects.link(new_root)
@@ -180,6 +181,7 @@ def import_prop(filepath, name, loc=(0,0,0), rot=(0,0,0), scale=(1,1,1)):
         children = [o for o in new_objs if o != root]
         root.name = name
         root.location = loc
+        root.rotation_mode = 'XYZ'
         root.rotation_euler = rot
         root.scale = scale
         ASSET_CACHE[abs_path] = (root, children)
@@ -684,29 +686,34 @@ def build_scene():
                 return obj
 
             torch_mounts = [
-                ("L1", -1.36, 44.0, 1.95, -1),
-                ("R1",  1.36, 44.0, 1.95,  1),
-                ("L2", -1.36, 47.5, 2.35, -1),
-                ("R2",  1.36, 47.5, 2.35,  1),
-                ("L3", -1.36, 51.0, 2.75, -1),
-                ("R3",  1.36, 51.0, 2.75,  1),
-                ("L4", -1.36, 54.5, 3.15, -1),
-                ("R4",  1.36, 54.5, 3.15,  1),
+                ("L1", -1.34, 44.0, 1.95, -1),
+                ("R1",  1.34, 44.0, 1.95,  1),
+                ("L2", -1.34, 47.5, 2.35, -1),
+                ("R2",  1.34, 47.5, 2.35,  1),
+                ("L3", -1.34, 51.0, 2.75, -1),
+                ("R3",  1.34, 51.0, 2.75,  1),
+                ("L4", -1.34, 54.5, 3.15, -1),
+                ("R4",  1.34, 54.5, 3.15,  1),
             ]
             for tid, tx, ty, tz, side in torch_mounts:
                 rot_z = math.radians(90) if side == -1 else math.radians(-90)
-                import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
+                ht_obj = import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
+                if ht_obj:
+                    ht_obj.visible_shadow = False  # Eliminates sharp point-edge shadows cast by the sconce rim
+                    for c in ht_obj.children:
+                        c.visible_shadow = False
 
                 # Organic multi-tongue flame seated precisely inside the iron sconce cup
-                # In world space, cup rim is at X=tx, Y=ty - 0.186, Z=tz + 0.466
-                fx = tx
-                cy = ty - 0.186
-                fz = tz + 0.466
+                # Wall mount is flush at X=tx, torch arm projects into corridor, cup rim is at X = tx - side * 0.186, Y = ty
+                # Base is lowered by 0.08m below the rim (Z = tz + 0.406) so flame sits deep inside bowl
+                fx = tx - side * 0.186
+                cy = ty
+                fz = tz + 0.406
                 f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, cy, fz), 0.11, 0.34, 0.035 * -side, 0.02, flame_outer_mat)
-                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.02, cy + 0.02, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
-                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.015, cy - 0.02, fz + 0.025), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
-                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, cy - 0.01, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
-                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, cy - 0.02, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
+                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.015, cy + 0.015, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
+                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.015, cy - 0.015, fz + 0.025), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
+                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, cy, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
+                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, cy, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
 
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
                     p1 = 1.0 + 0.18 * math.sin(f_frame * 0.45 + ty)
@@ -727,7 +734,7 @@ def build_scene():
 
                 # Position light flush against wall sconce with tight cutoff
                 # Illuminates the stone walls and side steps while keeping center hallway corridor in dark silhouette
-                add_torch(f"Torch_Hallway_{tid}", (fx, cy, fz + 0.10), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
+                add_torch(f"Torch_Hallway_{tid}", (fx, cy, tz + 0.536), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -775,10 +782,14 @@ def build_scene():
                 ("Ext_R2",  6.8, 36.8),
             ]
             for etid, etx, ety in ext_torches:
-                import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
-                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.66), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
-                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.67), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
-                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.67), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
+                pt_obj = import_prop(torch_lit_path, f"Palace_Torch_{etid}", (etx, ety, 0.632), scale=(1.6, 1.6, 1.6))
+                if pt_obj:
+                    pt_obj.visible_shadow = False  # Eliminates rim edge shadows cast by the standing torch
+                    for c in pt_obj.children:
+                        c.visible_shadow = False
+                ef_out = make_flame_tongue(f"Palace_Flame_{etid}", (etx, ety, 1.58), 0.14, 0.42, 0.04, 0.02, flame_outer_mat)
+                ef_mid = make_flame_tongue(f"Palace_FlameMid_{etid}", (etx, ety - 0.01, 1.59), 0.10, 0.30, 0.025, 0.01, flame_mid_mat)
+                ef_in = make_flame_tongue(f"Palace_FlameCore_{etid}", (etx, ety - 0.02, 1.59), 0.06, 0.18, 0.01, 0.0, flame_inner_mat)
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
                     ep = 1.0 + 0.18 * math.sin(f_frame * 0.45 + etx)
                     ef_out.scale = (1.0, 1.0, ep)
