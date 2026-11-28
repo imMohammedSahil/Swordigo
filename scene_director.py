@@ -1447,8 +1447,9 @@ def build_scene():
     key(hero, 285, (2.0, 5.5, 0.0), (0, 0, 175))
     key(hero, 295, (2.35, 6.9, 0.0), (0, 0, 180)) # Snug tight against Crate 2 face
     key(hero, 345, (2.35, 6.9, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
-    key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
-    key(hero, 385, (0.0, 10.0, 0.0), (0, 0, 180))
+    key(hero, 358, (1.0, 7.0, 0.0), (0, 0, 150))  # Steps west out from behind Crate 2
+    key(hero, 365, (0.1, 7.6, 0.0), (0, 0, 165))  # Clear left of Crate 2 edge
+    key(hero, 380, (0.0, 9.5, 0.0), (0, 0, 180))  # Centers down main avenue
     key(hero, 420, (0.0, 14.5, 0.0), (0, 0, 180))
     key(hero, 470, (0.0, 20.5, 0.0), (0, 0, 180))
     key(hero, 520, (0.0, 26.5, 0.0), (0, 0, 180))
