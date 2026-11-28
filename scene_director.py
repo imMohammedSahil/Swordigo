@@ -1448,14 +1448,13 @@ def build_scene():
     key(hero, 510, (0.0, 25.0, 0.0), (0, 0, 180))
     key(hero, 560, (0.0, 30.0, 0.0), (0, 0, 180))
 
-    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious cadence)
-    # 1. Slow stealth creep to Cover 1 -> smooth crouch descent into cover without raising hands
+    # Hero stealth sneak (No crouch: walks to cover, stands hidden in Idle, then sneaks away)
+    # 1. Walk to Cover 1
     add_character_clip(hero, "Walking_C", 1, duration_f=55, scale=1.45, blend_in=0, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 50, scale=1.5, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 224, scale=1.3, blend_in=0, blend_out=8)
-    
-    # 2. Continuous slow cinematic stealth walk throughout (frame 232 to 560)
-    add_character_clip(hero, "Walking_C", 232, duration_f=328, scale=1.45, blend_in=8, blend_out=0)
+    # 2. Stand idle behind cover while Guard looks around
+    add_character_clip(hero, "Idle", 55, duration_f=170, blend_in=8, blend_out=8)
+    # 3. Continuous slow cinematic stealth walk throughout (frame 225 to 560)
+    add_character_clip(hero, "Walking_C", 225, duration_f=335, scale=1.45, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
