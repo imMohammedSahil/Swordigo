@@ -589,13 +589,13 @@ def build_scene():
             mesh_obj.data.update()
             bm.free()
 
-            # Realistic 3D interior castle hallway with stone stairs, pillars & deep darkness
+            # Realistic 3D interior castle hallway with stone stairs, pillars & warm torchlight
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            set_pbr_mat(hall_mat, (0.015, 0.015, 0.02, 1.0), roughness=0.92, specular=0.1)
+            set_pbr_mat(hall_mat, (0.07, 0.065, 0.06, 1.0), roughness=0.88, specular=0.1)
             stair_mat = bpy.data.materials.new("Hallway_Stair_Stone")
-            set_pbr_mat(stair_mat, (0.025, 0.025, 0.03, 1.0), roughness=0.90, specular=0.1)
+            set_pbr_mat(stair_mat, (0.09, 0.085, 0.08, 1.0), roughness=0.85, specular=0.1)
             shadow_prop_mat = bpy.data.materials.new("Hallway_Shadow_Prop")
-            set_pbr_mat(shadow_prop_mat, (0.035, 0.028, 0.02, 1.0), roughness=0.88, specular=0.1)
+            set_pbr_mat(shadow_prop_mat, (0.08, 0.065, 0.05, 1.0), roughness=0.88, specular=0.1)
 
             # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
             # Elongated hallway extending deep into castle interior (~32m deep, back wall at Y=72 into darkness)
@@ -732,9 +732,11 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                # Position light flush against wall sconce with tight cutoff
-                # Illuminates the stone walls and side steps while keeping center hallway corridor in dark silhouette
-                add_torch(f"Torch_Hallway_{tid}", (fx, cy, tz + 0.536), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
+                # Position light flush against wall sconce with balanced warm illumination
+                add_torch(f"Torch_Hallway_{tid}", (fx, cy, tz + 0.536), color=(1.0, 0.52, 0.15), energy=65.0, cutoff=8.0, cast_shadow=True)
+
+            # Soft warm hallway bounce/fill light to gently lift deep shadows without blowing out the room
+            add_torch("Hallway_Ambient_Fill", (0.0, 48.0, 3.2), color=(1.0, 0.72, 0.45), energy=18.0, cutoff=10.0, cast_shadow=False)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
