@@ -939,7 +939,7 @@ def build_scene():
 
     # Military & Crafting Goods
     import_prop(weaponrack, "Weaponrack_2", (3.9, 9.2, 0), (0, 0, math.radians(-80)), scale=(4.5, 4.5, 4.5))
-    import_prop(bucket_arrows, "Bucket_Arrows_2", (1.1, 7.3, 0), scale=(4.0, 4.0, 4.0))
+    import_prop(bucket_arrows, "Bucket_Arrows_2", (3.8, 9.0, 0), scale=(4.0, 4.0, 4.0))
     import_prop(lumber, "Lumber_2", (4.2, 9.5, 0), (0, 0, math.radians(35)), scale=(5.0, 5.0, 5.0))
     import_prop(ladder, "Ladder_2", (3.8, 10.2, 0), (math.radians(-10), 0, math.radians(-45)), scale=(3.5, 3.5, 4.0))
 
@@ -1433,34 +1433,36 @@ def build_scene():
         key_bone_yaw(chest_bone, 205, 0.0)
 
     # --- HERO ANIMATION ---
-    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT (0.25x stealth creep cadence)
-    key(hero, 1, s1["hero_start"], (0, 0, 180))
-    key(hero, 72, s1["hero_crate1"], (0, 0, 195))
+    # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT (0.036 u/f stealth creep cadence)
+    key(hero, 1, (-2.00, -2.00, 0.00), (0, 0, 180))
+    key(hero, 72, (-2.20, 0.60, 0.00), (0, 0, 180))
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
-    # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
-    key(hero, 230, s1["hero_crate1"], (0, 0, 195))
-    # 3. Slow, deliberate stealth sneak from Crate 1 across to Crate 2:
-    key(hero, 215, (-2.2, 0.6, 0.0), (0, 0, 180)) # Leaves Crate 1 as Guard turns back
-    key(hero, 230, (-1.0, 0.6, 0.0), (0, 0, 140)) # Steps directly East into open avenue south of crates
-    key(hero, 250, (0.5, 1.8, 0.0), (0, 0, 155))  # Moves diagonally northeast down avenue center
-    key(hero, 270, (1.5, 3.8, 0.0), (0, 0, 165))
-    key(hero, 285, (2.0, 5.5, 0.0), (0, 0, 175))
-    key(hero, 295, (2.35, 6.9, 0.0), (0, 0, 180)) # Snug tight against Crate 2 face
-    key(hero, 345, (2.35, 6.9, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
-    key(hero, 358, (1.0, 7.0, 0.0), (0, 0, 150))  # Steps west out from behind Crate 2
-    key(hero, 365, (0.1, 7.6, 0.0), (0, 0, 165))  # Clear left of Crate 2 edge
-    key(hero, 380, (0.0, 9.5, 0.0), (0, 0, 180))  # Centers down main avenue
-    key(hero, 420, (0.0, 14.5, 0.0), (0, 0, 180))
-    key(hero, 470, (0.0, 20.5, 0.0), (0, 0, 180))
-    key(hero, 520, (0.0, 26.5, 0.0), (0, 0, 180))
-    key(hero, 560, (0.0, 31.5, 0.0), (0, 0, 180))
+    key(hero, 198, (-2.20, 0.60, 0.00), (0, 0, 180))
+    # 3. Steady, deliberate stealth sneak from Crate 1 across to Crate 2:
+    key(hero, 215, (-1.55, 1.10, 0.00), (0, 0, 145))
+    key(hero, 235, (-0.60, 2.30, 0.00), (0, 0, 150))
+    key(hero, 255, (0.40, 3.70, 0.00), (0, 0, 160))
+    key(hero, 275, (1.40, 5.10, 0.00), (0, 0, 170))
+    key(hero, 295, (2.35, 6.60, 0.00), (0, 0, 180)) # Cover 2 hold
+    key(hero, 345, (2.35, 6.60, 0.00), (0, 0, 180)) # Holds in Idle while Guard passes down alley
+    # 4. Slow, measured exit out from Crate 2 (~0.04-0.05 u/f, perfectly matching stealth walk):
+    key(hero, 355, (2.15, 6.60, 0.00), (0, 0, 255)) # Torso turns West, slow first step
+    key(hero, 370, (1.45, 6.60, 0.00), (0, 0, 255)) # Steady walk west past crate
+    key(hero, 385, (0.75, 6.70, 0.00), (0, 0, 255)) # Clears west crate edge
+    key(hero, 400, (0.15, 7.40, 0.00), (0, 0, 220)) # Smooth curve northwest
+    key(hero, 415, (0.00, 8.50, 0.00), (0, 0, 180)) # Centers north in avenue
+    # 5. Main avenue stride towards castle:
+    key(hero, 450, (0.00, 11.50, 0.00), (0, 0, 180))
+    key(hero, 485, (0.00, 15.50, 0.00), (0, 0, 180))
+    key(hero, 525, (0.00, 21.00, 0.00), (0, 0, 180))
+    key(hero, 560, (0.00, 27.00, 0.00), (0, 0, 180))
 
     # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking to end)
     add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 72, duration_f=143, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 215, duration_f=80, scale=1.55, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 72, duration_f=126, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 198, duration_f=97, scale=1.35, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 345, duration_f=215, scale=1.45, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 345, duration_f=215, scale=1.35, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
