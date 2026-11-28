@@ -1438,23 +1438,23 @@ def build_scene():
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
     # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
-    # 3. Sneaks slowly down center avenue with continuous slow cinematic pace (no second crouch):
-    key(hero, 248, (-1.2, 0.6, 0.0), (0, 0, 140))
-    key(hero, 272, (0.0, 2.5, 0.0), (0, 0, 180))
-    key(hero, 310, (0.0, 6.0, 0.0), (0, 0, 180))
-    key(hero, 360, (0.0, 10.5, 0.0), (0, 0, 180))
-    key(hero, 410, (0.0, 15.0, 0.0), (0, 0, 180))
-    key(hero, 460, (0.0, 20.0, 0.0), (0, 0, 180))
-    key(hero, 510, (0.0, 25.0, 0.0), (0, 0, 180))
-    key(hero, 560, (0.0, 30.0, 0.0), (0, 0, 180))
+    # 3. Sneaks slowly down center avenue with continuous slow cinematic pace:
+    key(hero, 250, (-1.0, 1.2, 0.0), (0, 0, 160))
+    key(hero, 280, (0.0, 3.5, 0.0), (0, 0, 180))
+    key(hero, 330, (0.0, 8.5, 0.0), (0, 0, 180))
+    key(hero, 380, (0.0, 13.5, 0.0), (0, 0, 180))
+    key(hero, 430, (0.0, 18.5, 0.0), (0, 0, 180))
+    key(hero, 480, (0.0, 23.5, 0.0), (0, 0, 180))
+    key(hero, 530, (0.0, 28.5, 0.0), (0, 0, 180))
+    key(hero, 560, (0.0, 31.5, 0.0), (0, 0, 180))
 
     # Hero stealth sneak (No crouch: walks to cover, stands hidden in Idle, then sneaks away)
     # 1. Walk to Cover 1
-    add_character_clip(hero, "Walking_C", 1, duration_f=55, scale=1.45, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=4)
     # 2. Stand idle behind cover while Guard looks around
-    add_character_clip(hero, "Idle", 55, duration_f=170, blend_in=8, blend_out=8)
-    # 3. Continuous slow cinematic stealth walk throughout (frame 225 to 560)
-    add_character_clip(hero, "Walking_C", 225, duration_f=335, scale=1.45, blend_in=8, blend_out=0)
+    add_character_clip(hero, "Idle", 68, duration_f=164, blend_in=4, blend_out=4)
+    # 3. Continuous slow cinematic stealth walk throughout
+    add_character_clip(hero, "Walking_C", 230, duration_f=330, scale=1.45, blend_in=4, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1464,15 +1464,16 @@ def build_scene():
         # Scene 1 & 2: Over Hero's right shoulder at Crate 1
         (1,   (-1.2, -5.2, 2.2)),
         (72,  (-1.2, -2.4, 2.2)),
-        (230, (-1.2, -2.4, 2.2)),   # Holds behind Hero at Crate 1 through Knight's whole observation & turn-back
+        (230, (-1.2, -2.4, 2.2)),
         # Scene 3-5: Follows Hero at steady cinematic tracking pace
         (265, (-0.2, 0.5, 2.4)),
-        (310, (0.0, 1.5, 2.4)),
-        (360, (0.0, 6.0, 2.4)),
-        (410, (0.0, 10.5, 2.5)),
-        (460, (0.0, 15.5, 2.5)),
-        (510, (0.0, 20.5, 2.5)),
-        (560, (0.0, 25.5, 2.5)),
+        (280, (0.0, -1.0, 2.4)),
+        (330, (0.0, 4.0, 2.4)),
+        (380, (0.0, 9.0, 2.5)),
+        (430, (0.0, 14.0, 2.5)),
+        (480, (0.0, 19.0, 2.5)),
+        (530, (0.0, 24.0, 2.5)),
+        (560, (0.0, 27.0, 2.5)),
     ]
     for f, loc in cam_keys:
         cam.location = loc
