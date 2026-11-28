@@ -1441,8 +1441,8 @@ def build_scene():
     # 3. Sneaks across to Cover 2 before Guard turns, holds in cover, then strides north:
     key(hero, 250, (-0.6, 1.2, 0.0), (0, 0, 160))
     key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 150))
-    key(hero, 295, (2.35, 6.2, 0.0), (0, 0, 180)) # Tucked safely right behind Crate 2
-    key(hero, 345, (2.35, 6.2, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
+    key(hero, 295, (2.35, 6.9, 0.0), (0, 0, 180)) # Snug tight against Crate 2 face
+    key(hero, 345, (2.35, 6.9, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
     key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
     key(hero, 385, (0.0, 10.0, 0.0), (0, 0, 180))
     key(hero, 420, (0.0, 14.5, 0.0), (0, 0, 180))
