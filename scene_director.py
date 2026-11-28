@@ -21,7 +21,7 @@ import random
 
 CONFIG = {
     "fps": 24,
-    "total_frames": 1100,
+    "total_frames": 1760,
     
     # --- SCENE 1: START (Frames 1 - 55) ---
     # Knight faces AWAY down the street.
@@ -193,7 +193,7 @@ def build_scene():
     
     scene = bpy.context.scene
     scene.render.fps = CONFIG["fps"]
-    scene.frame_start = 1
+    scene.frame_start = 0
     scene.frame_end = CONFIG["total_frames"]
     scene.sync_mode = 'FRAME_DROP'  # Locks playback to real-time 24 FPS target
 
@@ -209,9 +209,9 @@ def build_scene():
     if hasattr(scene.eevee, "shadow_resolution_scale"):
         scene.eevee.shadow_resolution_scale = 2.0
     if hasattr(scene.eevee, "use_shadow_jitter_viewport"):
-        scene.eevee.use_shadow_jitter_viewport = True
+        scene.eevee.use_shadow_jitter_viewport = False  # Zero temporal shadow jitter across animation frames
     if hasattr(scene.eevee, "use_raytracing"):
-        scene.eevee.use_raytracing = True
+        scene.eevee.use_raytracing = False  # Completely eliminates screen-space raytracing noise/fireflies in motion
     if hasattr(scene.eevee, "use_fast_gi"):
         scene.eevee.use_fast_gi = True
     if hasattr(scene.eevee, "fast_gi_method"):
@@ -418,8 +418,8 @@ def build_scene():
             t_path = hex_road_path if is_alley_road else hex_grass_path
             import_prop(t_path, f"HexGround_{row}_{col}", (tx, ty, -0.01), scale=(tile_s, tile_s, tile_s))
 
-    # Atmospheric Midnight Sky Backdrop
-    bpy.ops.mesh.primitive_plane_add(size=180, location=(0, 75, 28))
+    # Atmospheric Midnight Sky Backdrop (cleanly behind castle and back mountains)
+    bpy.ops.mesh.primitive_plane_add(size=180, location=(0, 140, 28))
     sky_backdrop = bpy.context.active_object
     sky_backdrop.name = "Sky_Backdrop"
     sky_backdrop.rotation_euler = (math.radians(90), 0, 0)
@@ -576,15 +576,18 @@ def build_scene():
         if mesh_obj:
             bm = bmesh.new()
             bm.from_mesh(mesh_obj.data)
-            # Remove closed wooden door faces, handles, and recessed back wall to keep castle door open
-            del_indices = [2299, 2300, 2301, 2302, 2304] + [
-                f.index for f in bm.faces 
-                if abs(f.calc_center_median().x) < 0.22 
-                and -0.86 < f.calc_center_median().y < -0.80 
-                and f.calc_center_median().z < 0.52
+            mw = castle_obj.matrix_world
+            # Remove closed wooden door and any interior castle walls/floors that penetrate the extended hallway corridor
+            del_verts = [
+                v for v in bm.verts
+                if -1.60 <= (mw @ v.co).x <= 1.60
+                and 40.2 <= (mw @ v.co).y <= 70.0
+                and -0.5 <= (mw @ v.co).z <= 8.5
             ]
-            del_faces = [f for f in bm.faces if f.index in del_indices]
-            bmesh.ops.delete(bm, geom=del_faces, context='FACES_ONLY')
+            del_indices = {2299, 2300, 2301, 2302, 2304}
+            door_faces = [f for f in bm.faces if f.index in del_indices]
+            bmesh.ops.delete(bm, geom=door_faces, context='FACES_ONLY')
+            bmesh.ops.delete(bm, geom=del_verts, context='VERTS')
             bm.to_mesh(mesh_obj.data)
             mesh_obj.data.update()
             bm.free()
@@ -598,34 +601,35 @@ def build_scene():
             set_pbr_mat(shadow_prop_mat, (0.08, 0.065, 0.05, 1.0), roughness=0.88, specular=0.1)
 
             # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
-            # Elongated hallway extending deep into castle interior (~32m deep, back wall at Y=72 into darkness)
+            # Elongated grand colonnade extending deep into castle interior (~52.5m deep, back wall at Y=92.5)
             corridor_parts = [
-                ("Hallway_Wall_L", (-1.75, 56.0, 2.5), (0.3, 32.0, 5.5)),
-                ("Hallway_Wall_R", (1.75, 56.0, 2.5), (0.3, 32.0, 5.5)),
-                ("Hallway_Ceiling", (0.0, 56.0, 5.2), (3.8, 32.0, 0.3)),
-                ("Hallway_Floor", (0.0, 56.0, -0.02), (3.8, 32.0, 0.1)),
-                ("Hallway_BackWall", (0.0, 72.0, 2.5), (3.8, 0.3, 5.5)),
+                ("Hallway_Wall_L", (-1.75, 66.4, 4.0), (0.3, 52.5, 8.5)),
+                ("Hallway_Wall_R", (1.75, 66.4, 4.0), (0.3, 52.5, 8.5)),
+                ("Hallway_Ceiling", (0.0, 66.4, 7.8), (3.8, 52.5, 0.3)),
+                ("Hallway_Floor", (0.0, 66.4, -0.02), (3.8, 52.5, 0.1)),
+                ("Hallway_BackWall", (0.0, 92.5, 4.2), (3.8, 0.3, 8.5)),
             ]
             for w_name, w_loc, w_scale in corridor_parts:
-                bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc, scale=w_scale)
+                bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc)
                 w_obj = bpy.context.active_object
                 w_obj.name = w_name
+                w_obj.dimensions = w_scale
+                w_obj.location = w_loc
                 w_obj.data.materials.append(hall_mat)
 
-            # Stone pillars framing the interior corridor along the elongated hallway
-            pillar_ys = [44.0, 47.0, 50.0, 53.0, 56.0, 59.0, 62.0]
-            for idx, py in enumerate(pillar_ys):
+            # 16 pairs of framing stone pillars along corridor
+            for idx, py in enumerate(range(44, 92, 3)):
                 for sx in [-1.50, 1.50]:
-                    bpy.ops.mesh.primitive_cube_add(size=1, location=(sx, py, 2.5), scale=(0.30, 0.45, 5.0))
+                    bpy.ops.mesh.primitive_cube_add(size=1, location=(sx, float(py), 4.2), scale=(0.30, 0.45, 8.0))
                     p = bpy.context.active_object
                     p.name = f"Hallway_Pillar_{idx}_{sx}"
                     p.data.materials.append(stair_mat)
 
-            # Grand stone staircase ascending into the deep dark castle keep (Y=44.5 to 68.0)
-            for s_idx in range(40):
-                sy = 44.5 + s_idx * 0.55
-                sz = 0.14 + s_idx * 0.12
-                bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.6, 0.60, sz))
+            # Grand stone staircase ascending into the deep dark castle keep (Y=44.5 to 91.5)
+            for s_idx in range(88):
+                sy = 44.5 + s_idx * 0.54
+                sz = 0.14 + s_idx * 0.04
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.6, 0.58, sz))
                 st = bpy.context.active_object
                 st.name = f"Hallway_Stair_{s_idx}"
                 st.data.materials.append(stair_mat)
@@ -633,7 +637,6 @@ def build_scene():
             # Interior props pushed deeper into shadow with darkened materials (subtle silhouettes)
             for p_obj in [
                 import_prop(weaponrack, "Hallway_Weaponrack", (-0.82, 43.2, 0.0), (0, 0, math.radians(82)), (3.3, 3.3, 3.3)),
-                import_prop(crate_long, "Hallway_Chest", (0.88, 43.5, 0.0), (0, 0, math.radians(90)), (3.4, 3.4, 3.4)),
                 import_prop(bucket_arrows, "Hallway_Arrows", (0.85, 42.6, 0.0), (0, 0, math.radians(-20)), (3.2, 3.2, 3.2)),
             ]:
                 if p_obj:
@@ -685,16 +688,14 @@ def build_scene():
                 obj.data.materials.append(mat)
                 return obj
 
-            torch_mounts = [
-                ("L1", -1.34, 44.0, 1.95, -1),
-                ("R1",  1.34, 44.0, 1.95,  1),
-                ("L2", -1.34, 47.5, 2.35, -1),
-                ("R2",  1.34, 47.5, 2.35,  1),
-                ("L3", -1.34, 51.0, 2.75, -1),
-                ("R3",  1.34, 51.0, 2.75,  1),
-                ("L4", -1.34, 54.5, 3.15, -1),
-                ("R4",  1.34, 54.5, 3.15,  1),
-            ]
+            torch_mounts = []
+            y_torch_positions = [47.0, 56.0, 65.0, 74.0, 83.0]  # 5 flame pairs along the corridor leading to the glowing portal
+            for i, ty in enumerate(y_torch_positions):
+                step_idx = max(0, min(75, int((ty - 44.5) / 0.54)))
+                stair_z = 0.14 + step_idx * 0.04
+                tz = stair_z + 1.85
+                torch_mounts.append((f"L{i+1}", -1.34, ty, tz, -1))
+                torch_mounts.append((f"R{i+1}",  1.34, ty, tz,  1))
             for tid, tx, ty, tz, side in torch_mounts:
                 rot_z = math.radians(90) if side == -1 else math.radians(-90)
                 ht_obj = import_prop(torch_mounted_path, f"Hallway_Torch_{tid}", (tx, ty, tz), (0.0, 0.0, rot_z), (0.75, 0.75, 0.75))
@@ -704,16 +705,17 @@ def build_scene():
                         c.visible_shadow = False
 
                 # Organic multi-tongue flame seated precisely inside the iron sconce cup
-                # Wall mount is flush at X=tx, torch arm projects into corridor, cup rim is at X = tx - side * 0.186, Y = ty
+                # Wall mount is flush at X=tx, torch arm projects into corridor, cup rim center is at X = tx - side * 0.225 (±1.115), Y = ty
                 # Base is lowered by 0.08m below the rim (Z = tz + 0.406) so flame sits deep inside bowl
-                fx = tx - side * 0.186
+                fx = tx - side * 0.225
                 cy = ty
                 fz = tz + 0.406
-                f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, cy, fz), 0.11, 0.34, 0.035 * -side, 0.02, flame_outer_mat)
-                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.015, cy + 0.015, fz + 0.02), 0.06, 0.24, -0.04 * side, 0.03, flame_outer_mat, rot_z=0.5)
-                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.015, cy - 0.015, fz + 0.025), 0.055, 0.22, 0.03 * side, -0.025, flame_mid_mat, rot_z=-0.6)
-                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, cy, fz + 0.01), 0.08, 0.25, 0.02 * -side, 0.015, flame_mid_mat)
-                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, cy, fz + 0.01), 0.05, 0.15, 0.01, 0.0, flame_inner_mat)
+                bend_main = 0.065 if side == 1 else 0.045  # Tip curves cleanly up and to the TOP-LEFT
+                f_out = make_flame_tongue(f"Hallway_Torch_Flame_{tid}", (fx, cy, fz), 0.11, 0.34, bend_main, 0.02, flame_outer_mat)
+                f_wisp_a = make_flame_tongue(f"Hallway_Torch_WispA_{tid}", (fx - side * 0.015, cy + 0.015, fz + 0.02), 0.06, 0.24, bend_main * 0.85, 0.03, flame_outer_mat, rot_z=0.5)
+                f_wisp_b = make_flame_tongue(f"Hallway_Torch_WispB_{tid}", (fx + side * 0.015, cy - 0.015, fz + 0.025), 0.055, 0.22, bend_main * 0.75, -0.025, flame_mid_mat, rot_z=-0.6)
+                f_mid = make_flame_tongue(f"Hallway_Torch_Mid_{tid}", (fx, cy, fz + 0.01), 0.08, 0.25, bend_main * 0.7, 0.015, flame_mid_mat)
+                f_in = make_flame_tongue(f"Hallway_Torch_Core_{tid}", (fx, cy, fz + 0.01), 0.05, 0.15, bend_main * 0.3, 0.0, flame_inner_mat)
 
                 for f_frame in range(1, CONFIG["total_frames"] + 1, 5):
                     p1 = 1.0 + 0.18 * math.sin(f_frame * 0.45 + ty)
@@ -732,11 +734,91 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                # Position light flush against wall sconce with balanced warm illumination
-                add_torch(f"Torch_Hallway_{tid}", (fx, cy, tz + 0.536), color=(1.0, 0.52, 0.15), energy=65.0, cutoff=8.0, cast_shadow=True)
+                # Position light flush against wall sconce with balanced warm illumination (cast_shadow=False eliminates 10-way shadow flutter)
+                add_torch(f"Torch_Hallway_{tid}", (fx, cy, tz + 0.536), color=(1.0, 0.52, 0.15), energy=55.0, cutoff=8.0, cast_shadow=False)
 
             # Soft warm hallway bounce/fill light to gently lift deep shadows without blowing out the room
             add_torch("Hallway_Ambient_Fill", (0.0, 48.0, 3.2), color=(1.0, 0.72, 0.45), energy=18.0, cutoff=10.0, cast_shadow=False)
+
+            # Mystic warm golden-amber portal at the top of the corridor stairs (pushed deeper to Y=91.0)
+            p_arch_mat = bpy.data.materials.new("Hallway_Portal_Stone")
+            set_pbr_mat(p_arch_mat, (0.08, 0.07, 0.065, 1.0), roughness=0.85, specular=0.1)
+            for px in (-0.85, 0.85):
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(px, 91.0, 5.24), scale=(0.35, 0.35, 3.32))
+                pil = bpy.context.active_object
+                pil.name = f"Hallway_Portal_Pillar_{px}"
+                pil.data.materials.append(p_arch_mat)
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, 91.0, 7.09), scale=(2.1, 0.45, 0.38))
+            lin = bpy.context.active_object
+            lin.name = "Hallway_Portal_Lintel"
+            lin.data.materials.append(p_arch_mat)
+
+            # Procedural magical portal plasma filling the rectangular stone archway opening
+            portal_vortex_mat = bpy.data.materials.new("Hallway_Portal_Vortex")
+            portal_vortex_mat.use_nodes = True
+            p_nodes = portal_vortex_mat.node_tree.nodes
+            p_links = portal_vortex_mat.node_tree.links
+            p_nodes.clear()
+            n_out = p_nodes.new('ShaderNodeOutputMaterial')
+            n_emit = p_nodes.new('ShaderNodeEmission')
+            n_coord = p_nodes.new('ShaderNodeTexCoord')
+            n_map = p_nodes.new('ShaderNodeMapping')
+
+            n_noise = p_nodes.new('ShaderNodeTexNoise')
+            n_noise.inputs['Scale'].default_value = 4.2
+            n_noise.inputs['Detail'].default_value = 4.0
+            n_noise.inputs['Roughness'].default_value = 0.55
+
+            n_voronoi = p_nodes.new('ShaderNodeTexVoronoi')
+            n_voronoi.voronoi_dimensions = '3D'
+            n_voronoi.feature = 'SMOOTH_F1'
+            n_voronoi.inputs['Scale'].default_value = 3.6
+
+            n_mix = p_nodes.new('ShaderNodeMix')
+            n_mix.data_type = 'FLOAT'
+            n_mix.inputs['Factor'].default_value = 0.5
+
+            n_grad = p_nodes.new('ShaderNodeTexGradient')
+            n_grad.gradient_type = 'QUADRATIC_SPHERE'
+            n_gmap = p_nodes.new('ShaderNodeMapping')
+            n_gmap.inputs['Location'].default_value = (-0.5, -0.5, 0.0)
+
+            n_mult = p_nodes.new('ShaderNodeMath')
+            n_mult.operation = 'MULTIPLY'
+
+            n_ramp = p_nodes.new('ShaderNodeValToRGB')
+            n_ramp.color_ramp.interpolation = 'EASE'
+            cr = n_ramp.color_ramp
+            cr.elements[0].position = 0.08
+            cr.elements[0].color = (0.18, 0.03, 0.0, 1.0) # Deep fiery ember rim
+            cr.elements[1].position = 0.52
+            cr.elements[1].color = (1.0, 0.42, 0.05, 1.0) # Vibrant amber plasma flow
+            el2 = cr.elements.new(0.85)
+            el2.color = (1.0, 0.90, 0.50, 1.0) # Incandescent golden core
+
+            p_links.new(n_coord.outputs['UV'], n_map.inputs['Vector'])
+            p_links.new(n_map.outputs['Vector'], n_noise.inputs['Vector'])
+            p_links.new(n_map.outputs['Vector'], n_voronoi.inputs['Vector'])
+            p_links.new(n_noise.outputs['Fac'], n_mix.inputs[2])
+            p_links.new(n_voronoi.outputs['Distance'], n_mix.inputs[3])
+            p_links.new(n_coord.outputs['UV'], n_gmap.inputs['Vector'])
+            p_links.new(n_gmap.outputs['Vector'], n_grad.inputs['Vector'])
+            p_links.new(n_mix.outputs['Result'], n_mult.inputs[0])
+            p_links.new(n_grad.outputs['Fac'], n_mult.inputs[1])
+            p_links.new(n_mult.outputs['Value'], n_ramp.inputs['Fac'])
+            p_links.new(n_ramp.outputs['Color'], n_emit.inputs['Color'])
+            n_emit.inputs['Strength'].default_value = 8.5
+            p_links.new(n_emit.outputs['Emission'], n_out.inputs['Surface'])
+
+            bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0.0, 90.95, 5.24), rotation=(math.radians(90), 0, 0))
+            p_mesh = bpy.context.active_object
+            p_mesh.name = "Hallway_Portal_Vortex_Mesh"
+            p_mesh.scale = (1.38, 3.30, 1.0)
+            p_mesh.data.materials.append(portal_vortex_mat)
+
+            p_light = add_torch("Hallway_Portal_Light", (0.0, 90.92, 5.24), color=(1.0, 0.58, 0.16), energy=95.0, cutoff=14.0, cast_shadow=True)
+            if p_light and p_light.data:
+                p_light.data.shadow_soft_size = 0.35  # Smooth, rock-steady shadow edges without flicker
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -1157,8 +1239,8 @@ def build_scene():
     import_prop(rock_b, "Rock_R2", (11.0, 7.0, 0), scale=(4.0, 4.0, 4.0))
     import_prop(rock_c, "Rock_R3", (11.5, 26.0, 0), scale=(4.5, 4.5, 4.5))
 
-    # Distant Mountain Center Framing Castle (cleanly behind elongated hallway)
-    import_prop(mountain, "BackMountain_Center", (0.0, 85.0, -2.0), scale=(8.0, 8.0, 8.0))
+    # Distant Mountain Center Framing Castle (cleanly behind elongated hallway at Y=110.0)
+    import_prop(mountain, "BackMountain_Center", (0.0, 110.0, -2.0), scale=(8.0, 8.0, 8.0))
 
     # =========================================================================
     # 11C. ZONE: CATAPULT PROJECTILES & SIEGE FORTIFICATIONS
@@ -1375,6 +1457,7 @@ def build_scene():
 
     # --- GUARD ANIMATION ---
     # 1. Start: Facing north (+Y) down the street away from Hero
+    key(guard, 0, s1["guard_pos"], (0, 0, 180))
     key(guard, 1, s1["guard_pos"], (0, 0, 180))
     key(guard, 75, s1["guard_pos"], (0, 0, 180))
 
@@ -1411,7 +1494,7 @@ def build_scene():
 
     # Guard natural locomotion & idle clips:
     # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
-    add_character_clip(guard, "Idle", 1, duration_f=225, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
+    add_character_clip(guard, "Idle", 0, duration_f=226, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Walking_C", 225, duration_f=60, scale=1.45, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Idle", 282, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Walking_B", 292, duration_f=150, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
@@ -1451,6 +1534,7 @@ def build_scene():
 
     # --- HERO ANIMATION ---
     # 1. Enters slowly & quietly slips behind Crate 1 on the LEFT (0.036 u/f stealth creep cadence)
+    key(hero, 0, (-2.00, -2.00, 0.00), (0, 0, 180))
     key(hero, 1, (-2.00, -2.00, 0.00), (0, 0, 180))
     key(hero, 72, (-2.20, 0.60, 0.00), (0, 0, 180))
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
@@ -1483,21 +1567,52 @@ def build_scene():
     key(hero, 1010, (0.00, 40.00, 0.08), (0, 0, 180)) # Under castle archway
     key(hero, 1050, (0.00, 42.50, 0.00), (0, 0, 180)) # Interior corridor
     key(hero, 1075, (0.00, 44.50, 0.08), (0, 0, 180)) # Reaches grand staircase
-    key(hero, 1100, (0.00, 46.00, 0.28), (0, 0, 180)) # Ascends stairs into darkness
+    key(hero, 1100, (0.00, 46.00, 0.28), (0, 0, 180)) # Ascends stairs into grand colonnade
+    key(hero, 1160, (0.00, 50.50, 0.60), (0, 0, 180))
+    key(hero, 1220, (0.00, 55.00, 0.95), (0, 0, 180))
+    key(hero, 1280, (0.00, 59.50, 1.30), (0, 0, 180))
+    key(hero, 1340, (0.00, 64.00, 1.65), (0, 0, 180))
+    key(hero, 1400, (0.00, 68.50, 2.00), (0, 0, 180))
+    key(hero, 1460, (0.00, 73.00, 2.35), (0, 0, 180))
+    key(hero, 1520, (0.00, 77.50, 2.68), (0, 0, 180))
+    key(hero, 1580, (0.00, 83.00, 2.98), (0, 0, 180)) # Passes 5th flame pair
+    key(hero, 1640, (0.00, 88.00, 3.35), (0, 0, 180)) # Walks through atmospheric dark corridor stretch
+    key(hero, 1675, (0.00, 90.50, 3.58), (0, 0, 180)) # Reaches deeper portal threshold
+    key(hero, 1690, (0.00, 91.35, 3.58), (0, 0, 180)) # Steps fluidly into glowing vortex
+    key(hero, 1705, (0.00, 92.20, 3.58), (0, 0, 180)) # Enters fully inside the portal
+    key(hero, 1715, (0.00, 92.60, 3.58), (0, 0, 180)) # Completely through and vanished
+    key(hero, 1760, (0.00, 92.60, 3.58), (0, 0, 180)) # Holds inside portal for 2s before loop replay
 
     # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Slow Walk -> Idle behind Cover 2 -> Walking into castle)
-    add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 0, duration_f=72, scale=1.45, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 72, duration_f=126, blend_in=0, blend_out=0)
     add_character_clip(hero, "Walking_C", 198, duration_f=97, scale=1.35, blend_in=0, blend_out=0)
     add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Walking_C", 345, duration_f=705, scale=1.35, blend_in=0, blend_out=0)
-    add_character_clip(hero, "Idle", 1050, duration_f=50, blend_in=15, blend_out=0)
+    add_character_clip(hero, "Walking_C", 345, duration_f=1375, scale=1.35, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
 
+    # Dimensional suction scale as Hero enters portal vortex (clean vanishing with 0 dither dots)
+    hero.scale = (1.0, 1.0, 1.0)
+    hero.keyframe_insert("scale", frame=0)
+    for f in range(1, 1686, 100):
+        hero.scale = (1.0, 1.0, 1.0)
+        hero.keyframe_insert("scale", frame=f)
+    hero.scale = (1.0, 1.0, 1.0)
+    hero.keyframe_insert("scale", frame=1686)
+    hero.scale = (0.75, 0.75, 0.75)
+    hero.keyframe_insert("scale", frame=1695)
+    hero.scale = (0.35, 0.35, 0.35)
+    hero.keyframe_insert("scale", frame=1704)
+    hero.scale = (0.001, 0.001, 0.001)
+    hero.keyframe_insert("scale", frame=1712)
+    hero.scale = (0.001, 0.001, 0.001)
+    hero.keyframe_insert("scale", frame=1760)
+
     # --- CAMERA CHOREOGRAPHY ---
     cam_keys = [
+        (0,   (-1.20, -5.20, 2.20)),
         (1,   (-1.20, -5.20, 2.20)),
         (72,  (-1.20, -2.40, 2.20)),
         (198, (-1.20, -2.40, 2.20)),
@@ -1521,14 +1636,22 @@ def build_scene():
         (950, ( 0.00, 33.00, 2.55)),
         (1010, ( 0.00, 36.50, 2.55)), # Outside arch looking into lit hallway
         (1050, ( 0.00, 39.00, 2.55)), # Dolly into arch
-        (1075, ( 0.00, 41.00, 2.55)),
-        (1100, ( 0.00, 42.50, 2.65)), # Framed behind Hero looking up stairs
+        (1100, ( 0.00, 42.50, 2.75)),
+        (1160, ( 0.00, 47.00, 3.10)),
+        (1220, ( 0.00, 51.50, 3.45)),
+        (1280, ( 0.00, 56.00, 3.80)),
+        (1340, ( 0.00, 60.50, 3.95)),
+        (1400, ( 0.00, 64.50, 4.05)),
+        (1440, ( 0.00, 66.80, 4.10)),
+        (1460, ( 0.00, 67.50, 4.10)),
+        (1760, ( 0.00, 67.50, 4.10)), # Stationary locked-off camera at frame 1460 watching hero walk into portal
     ]
     for f, loc in cam_keys:
         cam.location = loc
         cam.keyframe_insert("location", frame=f)
 
     target_keys = [
+        (0,   (-1.80,  3.00, 1.40)),
         (1,   (-1.80,  3.00, 1.40)),
         (72,  (-0.50,  8.50, 1.40)),
         (198, (-0.50,  8.50, 1.40)),
@@ -1554,8 +1677,15 @@ def build_scene():
         (950, ( 0.00, 40.00, 1.60)),
         (1010, ( 0.00, 43.50, 1.65)),
         (1050, ( 0.00, 46.00, 1.70)),
-        (1075, ( 0.00, 48.00, 1.75)),
-        (1100, ( 0.00, 49.50, 1.80)),
+        (1100, ( 0.00, 49.50, 1.90)),
+        (1160, ( 0.00, 54.00, 2.25)),
+        (1220, ( 0.00, 58.50, 2.60)),
+        (1280, ( 0.00, 63.00, 2.95)),
+        (1340, ( 0.00, 68.00, 3.35)),
+        (1400, ( 0.00, 74.00, 3.80)),
+        (1440, ( 0.00, 80.00, 4.10)),
+        (1460, ( 0.00, 91.00, 4.74)),
+        (1760, ( 0.00, 91.00, 4.74)), # Rock-steady deeper portal focus
     ]
     for f, loc in target_keys:
         look_target.location = loc
