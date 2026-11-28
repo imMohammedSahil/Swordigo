@@ -546,12 +546,13 @@ def build_scene():
             set_pbr_mat(shadow_prop_mat, (0.035, 0.028, 0.02, 1.0), roughness=0.88, specular=0.1)
 
             # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
+            # Elongated hallway extending deep into castle interior (~32m deep, back wall at Y=72 into darkness)
             corridor_parts = [
-                ("Hallway_Wall_L", (-1.55, 44.35, 2.0), (0.3, 8.0, 4.4)),
-                ("Hallway_Wall_R", (1.55, 44.35, 2.0), (0.3, 8.0, 4.4)),
-                ("Hallway_Ceiling", (0.0, 44.35, 4.1), (3.4, 8.0, 0.3)),
-                ("Hallway_Floor", (0.0, 44.35, -0.02), (3.4, 8.0, 0.1)),
-                ("Hallway_BackWall", (0.0, 47.8, 2.0), (3.4, 0.3, 4.4)),
+                ("Hallway_Wall_L", (-1.75, 56.0, 2.5), (0.3, 32.0, 5.5)),
+                ("Hallway_Wall_R", (1.75, 56.0, 2.5), (0.3, 32.0, 5.5)),
+                ("Hallway_Ceiling", (0.0, 56.0, 5.2), (3.8, 32.0, 0.3)),
+                ("Hallway_Floor", (0.0, 56.0, -0.02), (3.8, 32.0, 0.1)),
+                ("Hallway_BackWall", (0.0, 72.0, 2.5), (3.8, 0.3, 5.5)),
             ]
             for w_name, w_loc, w_scale in corridor_parts:
                 bpy.ops.mesh.primitive_cube_add(size=1, location=w_loc, scale=w_scale)
@@ -559,19 +560,20 @@ def build_scene():
                 w_obj.name = w_name
                 w_obj.data.materials.append(hall_mat)
 
-            # Stone pillars framing the interior corridor (Y=43.8, 46.2)
-            for idx, py in enumerate([43.8, 46.2]):
-                for sx in [-1.30, 1.30]:
-                    bpy.ops.mesh.primitive_cube_add(size=1, location=(sx, py, 2.0), scale=(0.28, 0.45, 4.0))
+            # Stone pillars framing the interior corridor along the elongated hallway
+            pillar_ys = [44.0, 47.0, 50.0, 53.0, 56.0, 59.0, 62.0]
+            for idx, py in enumerate(pillar_ys):
+                for sx in [-1.50, 1.50]:
+                    bpy.ops.mesh.primitive_cube_add(size=1, location=(sx, py, 2.5), scale=(0.30, 0.45, 5.0))
                     p = bpy.context.active_object
                     p.name = f"Hallway_Pillar_{idx}_{sx}"
                     p.data.materials.append(stair_mat)
 
-            # Grand stone staircase ascending into the dark castle keep (Y=44.5 to 48.0)
-            for s_idx in range(7):
+            # Grand stone staircase ascending into the deep dark castle keep (Y=44.5 to 68.0)
+            for s_idx in range(40):
                 sy = 44.5 + s_idx * 0.55
-                sz = 0.14 + s_idx * 0.22
-                bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.3, 0.60, sz))
+                sz = 0.14 + s_idx * 0.12
+                bpy.ops.mesh.primitive_cube_add(size=1, location=(0.0, sy, sz / 2.0), scale=(2.6, 0.60, sz))
                 st = bpy.context.active_object
                 st.name = f"Hallway_Stair_{s_idx}"
                 st.data.materials.append(stair_mat)
@@ -632,10 +634,14 @@ def build_scene():
                 return obj
 
             torch_mounts = [
-                ("L1", -1.16, 43.8, 1.95, -1),
-                ("R1",  1.16, 43.8, 1.95,  1),
-                ("L2", -1.16, 46.2, 2.35, -1),
-                ("R2",  1.16, 46.2, 2.35,  1),
+                ("L1", -1.36, 44.0, 1.95, -1),
+                ("R1",  1.36, 44.0, 1.95,  1),
+                ("L2", -1.36, 47.5, 2.35, -1),
+                ("R2",  1.36, 47.5, 2.35,  1),
+                ("L3", -1.36, 51.0, 2.75, -1),
+                ("R3",  1.36, 51.0, 2.75,  1),
+                ("L4", -1.36, 54.5, 3.15, -1),
+                ("R4",  1.36, 54.5, 3.15,  1),
             ]
             for tid, tx, ty, tz, side in torch_mounts:
                 rot_z = math.radians(90) if side == -1 else math.radians(-90)
@@ -667,10 +673,9 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                # Position hallway light behind wall sconce shields (+0.12 Y) so light illuminates walls and stairs ahead
-                # without directly front-lighting Hero's hood and cape from behind, preserving deep silhouette
-                t_y_off = 0.15 if "2" in tid else -0.05
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty + t_y_off, fz + 0.15), color=(1.0, 0.58, 0.20), energy=70.0, cutoff=12.0, cast_shadow=True)
+                # Position light flush against wall sconce with tight cutoff
+                # Illuminates the stone walls and side steps while keeping center hallway corridor in dark silhouette
+                add_torch(f"Torch_Hallway_{tid}", (fx, ty + 0.10, fz + 0.12), color=(1.0, 0.52, 0.15), energy=35.0, cutoff=4.2, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -1135,8 +1140,8 @@ def build_scene():
     import_prop(rock_b, "Rock_R2", (11.0, 7.0, 0), scale=(4.0, 4.0, 4.0))
     import_prop(rock_c, "Rock_R3", (11.5, 26.0, 0), scale=(4.5, 4.5, 4.5))
 
-    # Distant Mountain Center Framing Castle (cleanly behind castle wall)
-    import_prop(mountain, "BackMountain_Center", (0.0, 60.0, -2.0), scale=(8.0, 8.0, 8.0))
+    # Distant Mountain Center Framing Castle (cleanly behind elongated hallway)
+    import_prop(mountain, "BackMountain_Center", (0.0, 85.0, -2.0), scale=(8.0, 8.0, 8.0))
 
     # =========================================================================
     # 11C. ZONE: CATAPULT PROJECTILES & SIEGE FORTIFICATIONS
@@ -1448,13 +1453,14 @@ def build_scene():
     key(hero, 292, (0.2, 7.5, 0.0), (0, 0, 180))
     key(hero, 315, (0.0, 11.0, 0.0), (0, 0, 180))
     key(hero, 338, s4["hero_junction"], (0, 0, 180))
-    # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and into castle!
+    # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and deep into castle!
     key(hero, 375, (0.0, 21.0, 0.0), (0, 0, 180))
     key(hero, 420, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
-    key(hero, 470, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
-    key(hero, 515, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
-    key(hero, 538, (0.0, 42.66, 0.06), (0, 0, 180))      # Reaches hallway threshold in dramatic dark silhouette
-    key(hero, 560, (0.0, 43.60, 0.14), (0, 0, 180))      # Slow suspenseful advance into dark keep, preserving dark hood silhouette
+    key(hero, 465, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
+    key(hero, 505, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
+    key(hero, 530, (0.0, 43.5, 0.08), (0, 0, 180))       # Progresses past first pair of torches in dark silhouette
+    key(hero, 548, (0.0, 45.8, 0.22), (0, 0, 180))       # Ascends stairs deeper into corridor
+    key(hero, 560, (0.0, 47.6, 0.42), (0, 0, 180))       # Deep in corridor toward third flame pair, holding dark silhouette
 
     # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious)
     # 1. Slow sneak approach to Cover 1 -> crouch descent -> hold low during entire Knight scan -> rise
@@ -1491,9 +1497,10 @@ def build_scene():
         # Scene 5: Cinematic tracking camera following Hero all the way into the castle
         (375, (0.4, 15.0, 2.7)),    # Tracking down central avenue
         (420, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
-        (470, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
-        (515, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
-        (560, (0.0, 37.5, 2.4)),    # Framing Hero stepping through castle portal into dark interior
+        (465, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
+        (505, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
+        (535, (0.0, 37.0, 2.4)),    # Frame Hero entering torchlit corridor
+        (560, (0.0, 39.5, 2.45)),   # Looking down extended hallway with 8 torches as Hero walks deeper
     ]
     for f, loc in cam_keys:
         cam.location = loc
@@ -1512,9 +1519,10 @@ def build_scene():
         (338, (0.0, 16.5, 1.5)),
         (375, (0.0, 24.0, 1.6)),
         (420, (0.0, 30.5, 1.7)),
-        (470, (0.0, 38.0, 1.8)),
-        (515, (0.0, 42.0, 1.8)),
-        (560, (0.0, 45.5, 1.8)),
+        (465, (0.0, 38.0, 1.8)),
+        (505, (0.0, 42.0, 1.8)),
+        (535, (0.0, 45.0, 1.8)),
+        (560, (0.0, 49.0, 1.9)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
