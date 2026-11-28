@@ -584,14 +584,22 @@ def build_scene():
             # Remove closed wooden door and any interior castle walls/floors that penetrate the extended hallway corridor
             del_verts = [
                 v for v in bm.verts
-                if -1.60 <= (mw @ v.co).x <= 1.60
-                and 40.2 <= (mw @ v.co).y <= 70.0
-                and -0.5 <= (mw @ v.co).z <= 8.5
+                if abs((mw @ v.co).x) <= 2.2
+                and 39.0 <= (mw @ v.co).y <= 75.0
+                and -1.0 <= (mw @ v.co).z <= 9.0
             ]
             del_indices = {2299, 2300, 2301, 2302, 2304}
             door_faces = [f for f in bm.faces if f.index in del_indices]
             bmesh.ops.delete(bm, geom=door_faces, context='FACES_ONLY')
             bmesh.ops.delete(bm, geom=del_verts, context='VERTS')
+            # Additional cleanup of any residual crossing faces
+            del_faces = [
+                f for f in bm.faces
+                if abs((mw @ f.calc_center_median()).x) < 2.0
+                and 39.0 <= (mw @ f.calc_center_median()).y <= 75.0
+                and -1.0 <= (mw @ f.calc_center_median()).z <= 9.0
+            ]
+            bmesh.ops.delete(bm, geom=del_faces, context='FACES')
             bm.to_mesh(mesh_obj.data)
             mesh_obj.data.update()
             bm.free()
