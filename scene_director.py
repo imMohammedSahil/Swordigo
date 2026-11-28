@@ -1384,10 +1384,10 @@ def build_scene():
     # 3. Walks forward north to junction facing north
     key(guard, 285, s3["guard_junction"], (0, 0, 180))
 
-    # 4. Turn 90 degrees left into side alley with natural banked curvature (Frame 290 to 320):
-    key(guard, 298, (-0.2, 15.5, 0.0), (0.6, -1.5, 205))
-    key(guard, 308, (-0.8, 15.5, 0.0), (0.4, -2.0, 245))
-    key(guard, 320, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
+    # 4. Glance our way at f303, then turn 90 degrees left into side alley:
+    key(guard, 303, (0.0, 15.5, 0.0), (0.0, 0.0, 170))
+    key(guard, 314, (-0.6, 15.5, 0.0), (0.4, -1.5, 220))
+    key(guard, 325, (-1.6, 15.5, 0.0), (0.0, 0.0, 270))
     key(guard, 440, s4["guard_side_alley"], (0, 0, 270)) # Walks away facing forward down side alley!
     key(guard, 560, s4["guard_side_alley"], (0, 0, 270))
 
@@ -1441,8 +1441,8 @@ def build_scene():
     # 3. Sneaks across to Cover 2 before Guard turns, holds in cover, then strides north:
     key(hero, 250, (-0.6, 1.2, 0.0), (0, 0, 160))
     key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 150))
-    key(hero, 295, (2.0, 6.2, 0.0), (0, 0, 180)) # Tucked safely behind Crate 2 before Guard turns at f301
-    key(hero, 345, (2.0, 6.2, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
+    key(hero, 295, (2.35, 6.2, 0.0), (0, 0, 180)) # Tucked safely right behind Crate 2
+    key(hero, 345, (2.35, 6.2, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
     key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
     key(hero, 385, (0.0, 10.0, 0.0), (0, 0, 180))
     key(hero, 420, (0.0, 14.5, 0.0), (0, 0, 180))
