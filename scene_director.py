@@ -195,25 +195,25 @@ def build_scene():
     scene.render.fps = CONFIG["fps"]
     scene.frame_start = 0
     scene.frame_end = CONFIG["total_frames"]
-    scene.sync_mode = 'FRAME_DROP'  # Locks playback to real-time 24 FPS target
+    scene.sync_mode = 'NONE'  # Play every frame smoothly without frame-drop stutter
 
     # Cinematic EEVEE Next + Clean Raytraced AO + High-Precision Shadows + AgX
     scene.render.engine = 'BLENDER_EEVEE'
     scene.eevee.use_shadows = True
     if hasattr(scene.eevee, "shadow_pool_size"):
-        scene.eevee.shadow_pool_size = '1024'
+        scene.eevee.shadow_pool_size = '512'
     if hasattr(scene.eevee, "shadow_ray_count"):
         scene.eevee.shadow_ray_count = 1
     if hasattr(scene.eevee, "shadow_step_count"):
         scene.eevee.shadow_step_count = 8
     if hasattr(scene.eevee, "shadow_resolution_scale"):
-        scene.eevee.shadow_resolution_scale = 2.0
+        scene.eevee.shadow_resolution_scale = 0.5
     if hasattr(scene.eevee, "use_shadow_jitter_viewport"):
         scene.eevee.use_shadow_jitter_viewport = False  # Zero temporal shadow jitter across animation frames
     if hasattr(scene.eevee, "use_raytracing"):
         scene.eevee.use_raytracing = False  # Completely eliminates screen-space raytracing noise/fireflies in motion
     if hasattr(scene.eevee, "use_fast_gi"):
-        scene.eevee.use_fast_gi = True
+        scene.eevee.use_fast_gi = False
     if hasattr(scene.eevee, "fast_gi_method"):
         scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'  # Clean AO shadows, zero fireflies/red noise dots
     if hasattr(scene.eevee, "fast_gi_distance"):
