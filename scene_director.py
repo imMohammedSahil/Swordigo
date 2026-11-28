@@ -198,7 +198,8 @@ def build_scene():
     scene.render.fps = CONFIG["fps"]
     scene.frame_start = 0
     scene.frame_end = CONFIG["total_frames"]
-    scene.sync_mode = 'NONE'  # Play every frame smoothly without frame-drop stutter
+    scene.sync_mode = 'AUDIO_SYNC'  # Lock real-time audio playback to animation frames at all times
+    scene.use_audio_scrub = True
 
     # Cinematic EEVEE Next + Clean Raytraced AO + High-Precision Shadows + AgX
     scene.render.engine = 'BLENDER_EEVEE'
@@ -1715,10 +1716,11 @@ def build_scene():
         amb_strip.volume = 0.0
         amb_strip.keyframe_insert("volume", frame=1500)
     
-    # 2. Main BGM Track (Channel 2) - shifted by -142 frames so loud drop at 2383 hits exactly at frame 2241 (Hero disappearance)
-    if os.path.exists(bgm_path):
-        bgm_strip = se.strips.new_sound(name="BGM_Main", filepath=bgm_path, channel=2, frame_start=-142)
-        bgm_strip.frame_final_duration = 2600
+    # 2. Main BGM Track (Channel 2) - frame 0 starts cleanly, loud drop hits exactly at frame 2241 (Hero disappearance)
+    bgm_synced_path = os.path.join(base_dir, "audio", "bgm_synced.wav")
+    if os.path.exists(bgm_synced_path):
+        bgm_strip = se.strips.new_sound(name="BGM_Main", filepath=bgm_synced_path, channel=2, frame_start=0)
+        bgm_strip.frame_final_duration = 2315
         bgm_strip.volume = 0.88
 
     out_blend = os.path.join(base_dir, "Swordigo_Stealth_Escape.blend")
