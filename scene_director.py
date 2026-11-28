@@ -1395,7 +1395,7 @@ def build_scene():
     # Guard natural locomotion & idle clips:
     # Idle throughout entire observation and turnaround (keeps feet planted firmly, no weird leg flailing)
     add_character_clip(guard, "Idle", 1, duration_f=225, blend_in=0, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(guard, "Walking_C", 225, duration_f=60, blend_in=8, blend_out=0, extrap='HOLD_FORWARD') # Measured patrol stride to junction (no high kick)
+    add_character_clip(guard, "Walking_C", 225, duration_f=60, scale=1.45, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Idle", 282, duration_f=12, blend_in=6, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(guard, "Walking_B", 292, duration_f=150, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')# Turn into alley + march away
     add_character_clip(guard, "Idle", 440, duration_f=120, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
