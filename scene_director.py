@@ -1438,41 +1438,24 @@ def build_scene():
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
     # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
-    # 3. Sneaks slowly across to 2nd Crate on the right via cautious waypoints (0.25x slow stealth creep):
+    # 3. Sneaks slowly down center avenue with continuous slow cinematic pace (no second crouch):
     key(hero, 248, (-1.2, 0.6, 0.0), (0, 0, 140))
-    key(hero, 272, (0.0, 2.8, 0.0), (0, 0, 160))
-    key(hero, 292, (0.8, 5.0, 0.0), (0, 0, 170))
-    key(hero, 310, s3["hero_crate2"], (0, 0, 180))
-    # PATIENT HOLD: Hero stays hidden crouched in cover until Knight turns and passes down the left alley!
-    key(hero, 345, s3["hero_crate2"], (0, 0, 180))
-    # 4. Once Knight has safely turned down the alley, Hero first steps WEST into open street before moving north:
-    key(hero, 362, (0.8, 6.4, 0.0), (0, 0, 165))
-    key(hero, 380, (0.2, 7.5, 0.0), (0, 0, 180))
-    key(hero, 408, (0.0, 11.0, 0.0), (0, 0, 180))
-    key(hero, 435, s4["hero_junction"], (0, 0, 180))
-    # 5. Grand Castle Approach: Hero strides resolutely north up the avenue onto red carpet and deep into castle!
-    key(hero, 465, (0.0, 21.0, 0.0), (0, 0, 180))
-    key(hero, 495, s5["hero_carpet_start"], (0, 0, 180)) # Y=28.5 (steps onto red carpet)
-    key(hero, 520, (0.0, 35.0, 0.08), (0, 0, 180))       # Walking between royal banners & flaming torches
-    key(hero, 538, s5["hero_castle_gate"], (0, 0, 180))   # Y=40.5 (crosses castle arch threshold)
-    key(hero, 550, (0.0, 43.5, 0.08), (0, 0, 180))       # Progresses past first pair of torches in dark silhouette
-    key(hero, 560, (0.0, 45.8, 0.22), (0, 0, 180))       # Deep in corridor toward third flame pair, holding dark silhouette
+    key(hero, 272, (0.0, 2.5, 0.0), (0, 0, 180))
+    key(hero, 310, (0.0, 6.0, 0.0), (0, 0, 180))
+    key(hero, 360, (0.0, 10.5, 0.0), (0, 0, 180))
+    key(hero, 410, (0.0, 15.0, 0.0), (0, 0, 180))
+    key(hero, 460, (0.0, 20.0, 0.0), (0, 0, 180))
+    key(hero, 510, (0.0, 25.0, 0.0), (0, 0, 180))
+    key(hero, 560, (0.0, 30.0, 0.0), (0, 0, 180))
 
-    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious 0.25x cadence)
-    # 1. Slow stealth creep to Cover 1 (scaled for slow deliberate steps) -> crouch descent -> hold low -> rise
-    add_character_clip(hero, "Walking_C", 1, duration_f=70, scale=1.45, blend_in=0, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 64, scale=1.5, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
+    # Hero stealth sneak and smooth crouch sequences (Slow, quiet, cautious cadence)
+    # 1. Slow stealth creep to Cover 1 -> smooth crouch descent into cover without raising hands
+    add_character_clip(hero, "Walking_C", 1, duration_f=55, scale=1.45, blend_in=0, blend_out=8)
+    add_character_clip(hero, "Sit_Floor_Down", 50, scale=1.5, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
     add_character_clip(hero, "Sit_Floor_StandUp", 224, scale=1.3, blend_in=0, blend_out=8)
     
-    # 2. Quiet slow stealth cross to Cover 2 -> crouch descent -> hold low while Knight passes -> rise
-    add_character_clip(hero, "Walking_C", 232, duration_f=78, scale=1.45, blend_in=8, blend_out=8)
-    add_character_clip(hero, "Sit_Floor_Down", 305, scale=1.3, blend_in=8, blend_out=0, extrap='HOLD_FORWARD')
-    add_character_clip(hero, "Sit_Floor_StandUp", 345, scale=1.3, blend_in=0, blend_out=8)
-    
-    # 3. Slow, quiet stealth creep down clear street while Knight walks away
-    add_character_clip(hero, "Walking_C", 348, duration_f=87, scale=1.45, blend_in=8, blend_out=8)
-    # 4. Resolute walking stride down royal red carpet through castle arch into keep!
-    add_character_clip(hero, "Walking_B", 435, duration_f=125, blend_in=8, blend_out=0)
+    # 2. Continuous slow cinematic stealth walk throughout (frame 232 to 560)
+    add_character_clip(hero, "Walking_C", 232, duration_f=328, scale=1.45, blend_in=8, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1483,20 +1466,14 @@ def build_scene():
         (1,   (-1.2, -5.2, 2.2)),
         (72,  (-1.2, -2.4, 2.2)),
         (230, (-1.2, -2.4, 2.2)),   # Holds behind Hero at Crate 1 through Knight's whole observation & turn-back
-        # Scene 3: Follows Hero across street to Cover 2 (slow, cautious glide)
+        # Scene 3-5: Follows Hero at steady cinematic tracking pace
         (265, (-0.2, 0.5, 2.4)),
-        (310, (1.0, 3.5, 2.4)),     # Tucked behind Hero at Cover 2
-        (345, (1.0, 3.5, 2.4)),     # Tension hold: watching Knight pass down left alley
-        # Scene 4: Follows Hero slowly sneaking past junction
-        (380, (0.5, 5.0, 2.4)),
-        (435, (0.2, 10.5, 2.5)),
-        # Scene 5: Cinematic tracking camera following Hero all the way into the castle
-        (465, (0.4, 15.0, 2.7)),    # Tracking down central avenue
-        (495, (0.5, 21.5, 2.8)),    # Red carpet unfolding ahead
-        (520, (0.3, 28.5, 2.8)),    # Moving through royal banners & torches
-        (538, (0.0, 34.5, 2.5)),    # Low angle tracking Hero approaching archway
-        (550, (0.0, 37.0, 2.4)),    # Frame Hero entering torchlit corridor
-        (560, (0.0, 39.5, 2.45)),   # Looking down extended hallway with 8 torches as Hero walks deeper
+        (310, (0.0, 1.5, 2.4)),
+        (360, (0.0, 6.0, 2.4)),
+        (410, (0.0, 10.5, 2.5)),
+        (460, (0.0, 15.5, 2.5)),
+        (510, (0.0, 20.5, 2.5)),
+        (560, (0.0, 25.5, 2.5)),
     ]
     for f, loc in cam_keys:
         cam.location = loc
