@@ -1439,10 +1439,12 @@ def build_scene():
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
     key(hero, 198, (-2.20, 0.60, 0.00), (0, 0, 180))
     # 3. Steady, deliberate stealth sneak from Crate 1 across to Crate 2:
-    key(hero, 215, (-1.55, 1.10, 0.00), (0, 0, 145))
-    key(hero, 235, (-0.60, 2.30, 0.00), (0, 0, 150))
-    key(hero, 255, (0.40, 3.70, 0.00), (0, 0, 160))
-    key(hero, 275, (1.40, 5.10, 0.00), (0, 0, 170))
+    # Steps east along Y=0.60 first, clearing Crate 1 corner (at X=-1.04, Y=1.64) with zero clipping:
+    key(hero, 212, (-1.30, 0.60, 0.00), (0, 0, 135))
+    key(hero, 224, (-0.40, 0.70, 0.00), (0, 0, 145))
+    key(hero, 238, (0.35, 1.70, 0.00), (0, 0, 155))
+    key(hero, 258, (1.05, 3.30, 0.00), (0, 0, 165))
+    key(hero, 278, (1.75, 4.90, 0.00), (0, 0, 175))
     key(hero, 295, (2.35, 6.60, 0.00), (0, 0, 180)) # Cover 2 hold
     key(hero, 345, (2.35, 6.60, 0.00), (0, 0, 180)) # Holds in Idle while Guard passes down alley
     # 4. Slow, measured exit out from Crate 2 (~0.04-0.05 u/f, perfectly matching stealth walk):
@@ -1469,42 +1471,45 @@ def build_scene():
 
     # --- CAMERA CHOREOGRAPHY ---
     cam_keys = [
-        # Scene 1 & 2: Over Hero's right shoulder at Crate 1
-        (1,   (-1.2, -5.2, 2.2)),
-        (72,  (-1.2, -2.4, 2.2)),
-        (230, (-1.2, -2.4, 2.2)),
-        # Scene 3: Follows Hero across to Crate 2
-        (265, (-0.2, 0.5, 2.4)),
-        (295, (1.0, 3.5, 2.4)),
-        (345, (1.0, 3.5, 2.4)), # Tension hold at Crate 2 watching Guard walk down alley
-        # Scene 4-5: Follows Hero down central avenue into castle
-        (385, (0.0, 6.0, 2.4)),
-        (430, (0.0, 11.0, 2.5)),
-        (480, (0.0, 17.0, 2.5)),
-        (530, (0.0, 23.0, 2.5)),
-        (560, (0.0, 27.0, 2.5)),
+        (1,   (-1.20, -5.20, 2.20)),
+        (72,  (-1.20, -2.40, 2.20)),
+        (198, (-1.20, -2.40, 2.20)),
+        (212, (-1.00, -1.80, 2.25)), # Begins following Hero dynamically as he steps out
+        (224, (-0.60, -0.90, 2.30)), # Pushes forward behind Hero
+        (238, (-0.10,  0.10, 2.35)), # Centers over Hero's right shoulder
+        (260, ( 0.30,  1.60, 2.40)),
+        (295, ( 1.00,  3.50, 2.40)),
+        (345, ( 1.00,  3.50, 2.40)),
+        (385, ( 0.00,  6.00, 2.40)),
+        (430, ( 0.00, 11.00, 2.50)),
+        (480, ( 0.00, 17.00, 2.50)),
+        (530, ( 0.00, 23.00, 2.50)),
+        (560, ( 0.00, 27.00, 2.50)),
     ]
     for f, loc in cam_keys:
         cam.location = loc
         cam.keyframe_insert("location", frame=f)
 
     target_keys = [
-        (1,   (-1.8, 3.0, 1.4)),
-        (72,  (-0.5, 8.5, 1.4)),
-        (230, (-0.5, 8.5, 1.4)),    # Framing Knight's turn and walk north while Hero waits in cover
-        (265, (0.2, 5.5, 1.4)),
-        (310, (1.5, 8.5, 1.4)),
-        (330, (0.0, 12.0, 1.4)),
-        # Junction Split: Watch Knight walking away down left alley while Hero creeps forward
-        (345, (-1.5, 14.5, 1.4)),
-        (380, (0.2, 11.5, 1.4)),
-        (435, (0.0, 16.5, 1.5)),
-        (465, (0.0, 24.0, 1.6)),
-        (495, (0.0, 30.5, 1.7)),
-        (520, (0.0, 38.0, 1.8)),
-        (538, (0.0, 42.0, 1.8)),
-        (550, (0.0, 45.0, 1.8)),
-        (560, (0.0, 49.0, 1.9)),
+        (1,   (-1.80,  3.00, 1.40)),
+        (72,  (-0.50,  8.50, 1.40)),
+        (198, (-0.50,  8.50, 1.40)),
+        (212, (-0.80,  3.50, 1.40)), # Immediately locks focus on Hero as he leaves cover
+        (224, (-0.20,  3.80, 1.40)),
+        (238, ( 0.40,  4.80, 1.40)),
+        (265, ( 0.90,  6.20, 1.40)),
+        (295, ( 1.50,  8.50, 1.40)),
+        (310, ( 1.50,  8.50, 1.40)),
+        (330, ( 0.00, 12.00, 1.40)),
+        (345, (-1.50, 14.50, 1.40)),
+        (380, ( 0.20, 11.50, 1.40)),
+        (435, ( 0.00, 16.50, 1.50)),
+        (465, ( 0.00, 24.00, 1.60)),
+        (495, ( 0.00, 30.50, 1.70)),
+        (520, ( 0.00, 38.00, 1.80)),
+        (538, ( 0.00, 42.00, 1.80)),
+        (550, ( 0.00, 45.00, 1.80)),
+        (560, ( 0.00, 49.00, 1.90)),
     ]
     for f, loc in target_keys:
         look_target.location = loc
