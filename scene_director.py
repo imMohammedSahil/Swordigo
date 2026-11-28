@@ -1438,24 +1438,24 @@ def build_scene():
     # 2. Hides behind Crate 1 on left during guard's entire scan and turn-back:
     # Hero patiently waits until Knight is fully facing North and walking away (frame 230) before moving!
     key(hero, 230, s1["hero_crate1"], (0, 0, 195))
-    # 3. Sneaks slowly down center avenue with continuous slow cinematic pace:
+    # 3. Sneaks across to Cover 2 before Guard turns, holds in cover, then strides north:
     key(hero, 250, (-0.6, 1.2, 0.0), (0, 0, 160))
-    key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 180))
-    key(hero, 300, (0.4, 5.5, 0.0), (0, 0, 180))
-    key(hero, 330, (0.0, 8.5, 0.0), (0, 0, 180))
-    key(hero, 380, (0.0, 13.5, 0.0), (0, 0, 180))
-    key(hero, 430, (0.0, 18.5, 0.0), (0, 0, 180))
-    key(hero, 480, (0.0, 23.5, 0.0), (0, 0, 180))
-    key(hero, 530, (0.0, 28.5, 0.0), (0, 0, 180))
+    key(hero, 272, (0.6, 2.8, 0.0), (0, 0, 150))
+    key(hero, 295, (2.0, 6.2, 0.0), (0, 0, 180)) # Tucked safely behind Crate 2 before Guard turns at f301
+    key(hero, 345, (2.0, 6.2, 0.0), (0, 0, 180)) # Holds in Idle while Guard passes down alley
+    key(hero, 365, (0.8, 7.5, 0.0), (0, 0, 165)) # Steps into avenue once Guard is gone
+    key(hero, 385, (0.0, 10.0, 0.0), (0, 0, 180))
+    key(hero, 420, (0.0, 14.5, 0.0), (0, 0, 180))
+    key(hero, 470, (0.0, 20.5, 0.0), (0, 0, 180))
+    key(hero, 520, (0.0, 26.5, 0.0), (0, 0, 180))
     key(hero, 560, (0.0, 31.5, 0.0), (0, 0, 180))
 
-    # Hero stealth sneak (Direct cut to prevent NLA crossfade arm elevation)
-    # 1. Walk to Cover 1
+    # Hero stealth sneak (Walking -> Idle behind Cover 1 -> Walking -> Idle behind Cover 2 -> Walking to end)
     add_character_clip(hero, "Walking_C", 1, duration_f=71, scale=1.45, blend_in=0, blend_out=0)
-    # 2. Stand idle behind cover while Guard looks around
     add_character_clip(hero, "Idle", 72, duration_f=158, blend_in=0, blend_out=0)
-    # 3. Continuous slow cinematic stealth walk throughout
-    add_character_clip(hero, "Walking_C", 230, duration_f=330, scale=1.45, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 230, duration_f=65, scale=1.45, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Idle", 295, duration_f=50, blend_in=0, blend_out=0)
+    add_character_clip(hero, "Walking_C", 345, duration_f=215, scale=1.45, blend_in=0, blend_out=0)
 
     smooth_object_animation(hero)
     smooth_object_animation(guard)
@@ -1466,14 +1466,15 @@ def build_scene():
         (1,   (-1.2, -5.2, 2.2)),
         (72,  (-1.2, -2.4, 2.2)),
         (230, (-1.2, -2.4, 2.2)),
-        # Scene 3-5: Follows Hero at steady cinematic tracking pace
+        # Scene 3: Follows Hero across to Crate 2
         (265, (-0.2, 0.5, 2.4)),
-        (280, (0.0, -1.0, 2.4)),
-        (330, (0.0, 4.0, 2.4)),
-        (380, (0.0, 9.0, 2.5)),
-        (430, (0.0, 14.0, 2.5)),
-        (480, (0.0, 19.0, 2.5)),
-        (530, (0.0, 24.0, 2.5)),
+        (295, (1.0, 3.5, 2.4)),
+        (345, (1.0, 3.5, 2.4)), # Tension hold at Crate 2 watching Guard walk down alley
+        # Scene 4-5: Follows Hero down central avenue into castle
+        (385, (0.0, 6.0, 2.4)),
+        (430, (0.0, 11.0, 2.5)),
+        (480, (0.0, 17.0, 2.5)),
+        (530, (0.0, 23.0, 2.5)),
         (560, (0.0, 27.0, 2.5)),
     ]
     for f, loc in cam_keys:
