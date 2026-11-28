@@ -539,11 +539,11 @@ def build_scene():
 
             # Realistic 3D interior castle hallway with stone stairs, pillars & deep darkness
             hall_mat = bpy.data.materials.new("Hallway_Dark_Stone")
-            hall_mat.diffuse_color = (0.004, 0.005, 0.008, 1.0)
+            set_pbr_mat(hall_mat, (0.015, 0.015, 0.02, 1.0), roughness=0.92, specular=0.1)
             stair_mat = bpy.data.materials.new("Hallway_Stair_Stone")
-            stair_mat.diffuse_color = (0.009, 0.011, 0.016, 1.0)
+            set_pbr_mat(stair_mat, (0.025, 0.025, 0.03, 1.0), roughness=0.90, specular=0.1)
             shadow_prop_mat = bpy.data.materials.new("Hallway_Shadow_Prop")
-            shadow_prop_mat.diffuse_color = (0.032, 0.022, 0.016, 1.0)
+            set_pbr_mat(shadow_prop_mat, (0.035, 0.028, 0.02, 1.0), roughness=0.88, specular=0.1)
 
             # Start hallway at Y=40.35 (cleanly BEHIND castle arch at Y=39.74 so no rectangle artifact)
             corridor_parts = [
@@ -667,7 +667,7 @@ def build_scene():
                     f_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     f_in.keyframe_insert("scale", frame=f_frame)
 
-                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.55, 0.18), energy=30.0, cutoff=12.0, cast_shadow=True)
+                add_torch(f"Torch_Hallway_{tid}", (fx, ty - 0.1, fz + 0.15), color=(1.0, 0.58, 0.20), energy=85.0, cutoff=14.0, cast_shadow=True)
 
             # =================================================================
             # PALACE ENTRANCE FORECOURT, WINGS, BANNERS & EXTERIOR TORCHES
@@ -779,7 +779,9 @@ def build_scene():
                     ef_mid.keyframe_insert("scale", frame=f_frame)
                     ef_in.scale = (1.0, 1.0, 1.0 + 0.15 * math.sin(f_frame * 0.6))
                     ef_in.keyframe_insert("scale", frame=f_frame)
-                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=45.0, cutoff=14.0, cast_shadow=False)
+                is_front = "Ext_L1" in etid or "Ext_R1" in etid
+                t_nrg = 120.0 if is_front else 45.0
+                add_torch(f"Torch_Palace_{etid}", (etx, ety, 1.65), color=(1.0, 0.55, 0.18), energy=t_nrg, cutoff=16.0, cast_shadow=True)
 
             # 4. Full-Length Red Royal Carpet completely covering the entrance approach (Y=28.5 to Y=41.5)
             carpet_mat = bpy.data.materials.new("Royal_Carpet_Red")
