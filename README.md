@@ -6,7 +6,6 @@ A procedural 3D animation and cinematic cutscene engine implemented in Blender 5
 
 | Parameter | Specification |
 | :--- | :--- |
-| Production Release | [Download Swordigo_The_Ancient_Gate.mp4 (1080p FHD, 24.2 MB)](https://github.com/imMohammedSahil/Swordigo/releases/download/v1.0.0/Swordigo_The_Ancient_Gate.mp4) |
 | Core Engine | Blender 5.0.1 Python API (`bpy`, `bmesh`, `mathutils`) |
 | Render Engine | EEVEE Next (`BLENDER_EEVEE`) |
 | Color Management | AgX (Base Contrast, sRGB View Transform) |
