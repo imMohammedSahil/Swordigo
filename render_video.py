@@ -1,5 +1,5 @@
 """
-Fast 720p Video Renderer & MP4 Compiler for Swordigo Stealth Escape
+Master 1080p Video Renderer & MP4 Compiler for Swordigo Stealth Escape
 """
 import bpy
 import os
@@ -11,15 +11,14 @@ def render_and_encode():
     os.makedirs(frames_dir, exist_ok=True)
     
     scene = bpy.context.scene
-    scene.render.resolution_x = 1280
-    scene.render.resolution_y = 720
+    scene.render.resolution_x = 1920
+    scene.render.resolution_y = 1080
     scene.render.resolution_percentage = 100
     scene.render.fps = 24
     scene.frame_start = 1
-    # Maintain full timeline set by scene_director (e.g. 560 frames)
     total_frames = scene.frame_end
 
-    # EEVEE for cinematic lighting, ambient occlusion, shadows, and glowing torches
+    # EEVEE Next cinematic lighting, ambient occlusion, shadows
     scene.render.engine = 'BLENDER_EEVEE'
     if hasattr(scene.eevee, "fast_gi_method"):
         scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'
@@ -32,27 +31,27 @@ def render_and_encode():
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = os.path.join(frames_dir, "frame_")
 
-    print(f"[1/2] Rendering {total_frames} frames (720p)...")
+    print(f"[1/2] Rendering {total_frames} frames (1080p FHD)...")
     bpy.ops.render.render(animation=True)
     print("[1/2] Frames render complete!")
 
     # Encode with FFmpeg
-    output_mp4 = os.path.join(base_dir, "swordigo_stealth_escape_720p.mp4")
+    output_mp4 = os.path.join(base_dir, "swordigo_stealth_escape_1080p.mp4")
     input_pattern = os.path.join(frames_dir, "frame_%04d.png")
     
-    print(f"[2/2] Encoding MP4 video with FFmpeg to: {output_mp4} ...")
+    print(f"[2/2] Encoding 1080p MP4 video with FFmpeg to: {output_mp4} ...")
     cmd = [
         "ffmpeg", "-y",
         "-framerate", "24",
         "-i", input_pattern,
         "-c:v", "libx264",
         "-profile:v", "high",
-        "-crf", "20",
+        "-crf", "18",
         "-pix_fmt", "yuv420p",
         output_mp4
     ]
     subprocess.run(cmd, check=True)
-    print(f"\n[DONE] 720p Video ready at: {output_mp4}\n")
+    print(f"\n[DONE] 1080p Video ready at: {output_mp4}\n")
 
 if __name__ == "__main__":
     render_and_encode()
