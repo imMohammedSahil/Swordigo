@@ -31,26 +31,47 @@ def render_and_encode():
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = os.path.join(frames_dir, "frame_")
 
-    print(f"[1/2] Rendering {total_frames} frames (1080p FHD)...")
+    print(f"[1/3] Exporting synchronized audio mixdown from VSE...")
+    audio_mixdown = os.path.join(base_dir, "audio_mixdown.wav")
+    try:
+        bpy.ops.sound.mixdown(filepath=audio_mixdown, container='WAV', codec='PCM')
+        has_audio = os.path.exists(audio_mixdown) and os.path.getsize(audio_mixdown) > 0
+    except Exception as e:
+        print(f"[WARNING] Sound mixdown skipped: {e}")
+        has_audio = False
+
+    print(f"[2/3] Rendering {total_frames} frames (1080p FHD)...")
     bpy.ops.render.render(animation=True)
-    print("[1/2] Frames render complete!")
+    print("[2/3] Frames render complete!")
 
     # Encode with FFmpeg
     output_mp4 = os.path.join(base_dir, "swordigo_stealth_escape_1080p.mp4")
     input_pattern = os.path.join(frames_dir, "frame_%04d.png")
     
-    print(f"[2/2] Encoding 1080p MP4 video with FFmpeg to: {output_mp4} ...")
+    print(f"[3/3] Encoding 1080p MP4 video with FFmpeg to: {output_mp4} ...")
     cmd = [
         "ffmpeg", "-y",
         "-framerate", "24",
         "-i", input_pattern,
+    ]
+    if has_audio:
+        cmd.extend(["-i", audio_mixdown])
+
+    cmd.extend([
         "-c:v", "libx264",
         "-profile:v", "high",
         "-crf", "18",
         "-pix_fmt", "yuv420p",
-        output_mp4
-    ]
+    ])
+    if has_audio:
+        cmd.extend(["-c:a", "aac", "-b:a", "192k", "-shortest"])
+
+    cmd.append(output_mp4)
     subprocess.run(cmd, check=True)
+
+    if has_audio and os.path.exists(audio_mixdown):
+        os.remove(audio_mixdown)
+
     print(f"\n[DONE] 1080p Video ready at: {output_mp4}\n")
 
 if __name__ == "__main__":
