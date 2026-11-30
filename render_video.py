@@ -1,5 +1,5 @@
 """
-Master 1080p Video Renderer & MP4 Compiler for Swordigo Stealth Escape
+Master 1080p Video Renderer & MP4 Encoder for Swordigo Stealth Escape
 """
 import bpy
 import os

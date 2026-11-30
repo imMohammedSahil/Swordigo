@@ -1,8 +1,10 @@
 import bpy, os, subprocess
 
-blend_path = r"C:\Antigravity\Swordigo\render_tools\Swordigo_Guard_Lookback_Fix.blend"
-frames_dir = r"C:\Antigravity\Compiler_Automata_Project\render_frames"
-out_video = r"C:\Antigravity\Compiler_Automata_Project\video_assets\q2_guard_lookback.mp4"
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+blend_path = os.path.join(base_dir, "render_tools", "Swordigo_Guard_Lookback_Fix.blend")
+frames_dir = os.path.join(base_dir, "frames")
+os.makedirs(frames_dir, exist_ok=True)
+out_video = os.path.join(base_dir, "render_tools", "guard_lookback.mp4")
 
 scene = bpy.context.scene
 scene.render.image_settings.file_format = 'PNG'
