@@ -2,6 +2,11 @@
 
 A procedural 3D animation and cinematic cutscene engine implemented in Blender 5.0 Python (`bpy`). The system builds an entire low-poly medieval stealth scenario, orchestrating skeletal animation blend trees, dynamic Third-Person Perspective (TPP) camera kinematics, procedural volumetric lighting, and multi-channel synchronized audio.
 
+## Watch / Download Cutscene
+
+- **Direct Download (1080p 24 FPS MP4, ~48.6 MB):** [Download Swordigo_Stealth_Escape.mp4](https://github.com/imMohammedSahil/Swordigo/releases/latest/download/Swordigo_Stealth_Escape.mp4)
+- **All Releases:** [GitHub Releases](https://github.com/imMohammedSahil/Swordigo/releases)
+
 ## Technical Specifications
 
 | Parameter | Specification |
